@@ -1,4 +1,0 @@
-id,hp,script
-dummy,70,attack:12
-burst,80,attack:8;attack:8;attack:18
-tank,100,attack:16;block:10
