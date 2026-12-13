@@ -184,7 +184,7 @@ survivor_played,discard_card,forced_discard,tracked_card_discarded
 
 - `results.csv` 字段是 B/C 的接口；**改字段必须先改 `docs/实验技术决策.md` 并通知 B/C**。
 - CSV 用 ASCII 表头；不要写 `#` 注释行。
-- 正式 full run 在组长指定主实验机跑；其他人本地跑只算检查。
+- 正式 full run 可以在任何满足同一版本/种子的机器上跑，也可按 question 分片；建议指定一台跑 official full run，但不是硬性要求。
 - 不要把 `bin/obj`、大日志、游戏文件提交到 git；`results.csv` 可以提交。
 - 每次正式跑更新 `versions.md`；结果文件命名 `results_<date>_<tag>.csv`。
 

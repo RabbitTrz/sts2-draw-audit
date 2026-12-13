@@ -83,10 +83,17 @@ C# SimRunner（code/SimRunner）
 
 规则：
 
-- 正式 full run 只在一台主实验机上跑；其他人用导出的 CSV/JSON。
+- 正式 full run 可以由一台机器跑，也可以按 question 分片跑；任何机器只要同一 `sts2-sim` commit、.NET 9、同一 seed 集即可。每片记录 `versions.md`/`run_tag`，合并后核对行数与重叠 seed。
 - CSV 使用 ASCII 表头，不要写 `#` 注释行（北太天元 `readtable` 会读错）。
 - 同种子重跑必须逐字节一致；种子集固定为 `S00000`–`S00099`。
 - 不要提交 `bin/`、`obj/`、大日志；`results.csv`/`summary.csv` 可以提交。
+
+### 多机/分片跑法（可选）
+
+- 按 `question_id` 拆 `experiments.csv`：`experiments_Q1.csv`、`experiments_Q2.csv`……每台机器跑一片；
+- 输出 `results_Q1.csv` 等；合并时保留一份表头，核对总行数 = 各片之和；
+- 每台机器记录同一 `sts2-sim` commit、.NET 版本、seed 范围；
+- 选 1–2 个 experiment 在两台机器上重叠跑，确认结果逐字节一致。
 
 ## Git 协作
 
