@@ -1,0 +1,17 @@
+# .NET
+**/bin/
+**/obj/
+*.user
+.vs/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs / temp
+*.log
+tmp/

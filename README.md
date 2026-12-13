@@ -1,0 +1,131 @@
+# sts2-draw-audit
+
+《杀戮尖塔 2》抽牌系统设计审计：单战斗高保真模拟 + 蒙特卡洛 + 设计参数分析。
+
+- 组长：张佳铭
+- 组员：谢远方、上官嘉怡、余宣乐
+- 课程：数值方法期末大作业
+- 游戏基线：Slay the Spire 2 v0.114.0
+- 模拟器：`iRyougi/sts2-sim`（MIT，C#/.NET 9），以 git submodule 固定在 `vendor/sts2-sim`
+
+> 本仓库不包含任何游戏本体文件或美术资源。`sts2-sim` 是非官方模拟器，存在已知保真偏差；我们的结论是“设计代理”，不声称与客户端逐位一致。
+
+## 目录
+
+```text
+docs/                项目文档：选题说明、技术决策、全实验方案、需求文档
+code/SimRunner/      C# 批量单战斗模拟器（实验数据生成）
+sim_data/prototype/  当前原型数据与 smoke 结果
+sim_data/final/      正式实验数据（后续生成）
+results/             正式结果与 summary（后续生成）
+report/              报告草稿/图
+vendor/sts2-sim/     git submodule，固定 commit
+```
+
+## 环境
+
+- Windows 10/11
+- .NET 9 SDK
+- Git
+- 北太天元 2025 社区版（数值分析；岗位 B）
+- Python 3（可选，数据整理/dashboard）
+
+不需要安装游戏本体。
+
+## 克隆与初始化
+
+```bash
+git clone <your-repo-url>
+cd sts2-draw-audit
+git submodule update --init --recursive
+dotnet build code/SimRunner/SimRunner.csproj -c Release
+```
+
+如果 `vendor/sts2-sim` 是空目录，执行：
+
+```bash
+git submodule update --init --recursive
+```
+
+## 跑原型实验（Q1 能量 smoke）
+
+在仓库根目录执行：
+
+```bash
+dotnet run -c Release --project code/SimRunner -- \
+  --data sim_data/prototype \
+  --experiments experiments_q1_energy.csv \
+  --out results_q1_energy.csv
+```
+
+输出：`sim_data/prototype/results_q1_energy.csv`。
+
+北太天元汇总（在 `sim_data/prototype` 下）：
+
+```bash
+cd sim_data/prototype
+C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_analyze_q1_energy.m
+```
+
+输出：`summary_q1_energy.csv`。
+
+## 数据工作流
+
+```text
+experiments.csv / decks.csv / enemies.csv
+        ↓
+C# SimRunner（code/SimRunner）
+        ↓ results.csv
+北太天元（code/analysis 或 sim_data 下的 .m）
+        ↓ summary.csv
+预计算 dashboard（code/dashboard）
+```
+
+规则：
+
+- 正式 full run 只在一台主实验机上跑；其他人用导出的 CSV/JSON。
+- CSV 使用 ASCII 表头，不要写 `#` 注释行（北太天元 `readtable` 会读错）。
+- 同种子重跑必须逐字节一致；种子集固定为 `S00000`–`S00099`。
+- 不要提交 `bin/`、`obj/`、大日志；`results.csv`/`summary.csv` 可以提交。
+
+## Git 协作
+
+- `main` 保护；每个人从 `feat/<role>-<topic>` 分支开发，PR 至少一人 review。
+- 不要直接 push 到 `main`（除组长紧急修复）。
+- 改动 `experiments.csv` / `results.csv` / `summary.csv` 字段前先更新 `docs/实验技术决策.md` 并通知 B/C。
+- 每个 PR 描述：改了什么、怎么验证、影响哪些下游。
+- 不在仓库里放游戏文件、账号、个人隐私数据。
+
+## 文档
+
+- `docs/选题说明_第4组_抽牌系统.md`
+- `docs/实验技术决策.md`
+- `docs/全实验方案.md`
+- `docs/本阶段计划书_选岗_2026-12-04.md`
+- `docs/需求文档_A_模拟实验.md`
+
+## 已知坑
+
+- `sts2-sim` 是 submodule；首次 clone 后必须 `git submodule update --init --recursive`。
+- `BurningBlood` 的 `AfterCombatVictory` 不会被裸 `CombatEngine` 自动触发；runner 胜利后要显式调用 `Hook.AfterCombatVictory`。
+- 实际敌人 HP 会随机滚；为保持“洗牌唯一随机”，runner 需固定 HP。
+- Nibbit 必须设 `IsAlone=true`，否则走前后排分支。
+- Survivor 需要 `ICardSelectionDecisionSource`；默认 `Rejecting` 源会抛异常。
+- Random 策略已删除；保留 Aggressive/Defensive/Balanced。
+- 北太天元 `system`、`webread`、`histogram`/`histcounts` 不可用；绘图用 Python/btk 插件。CSV 用 `readtable`（带表头）或纯数值 `readmatrix`。
+
+## 创建远程仓库（由组长执行）
+
+在 GitHub 上新建一个空的 public 仓库（不要勾选 README/.gitignore），然后：
+
+```bash
+git remote add origin https://github.com/<your-username>/sts2-draw-audit.git
+git push -u origin main
+```
+
+之后在 GitHub Settings → Collaborators 里邀请组员。
+
+## License / attribution
+
+- `vendor/sts2-sim` 为 MIT License；保留其 LICENSE 与 attribution。
+- 本仓库代码与文档为课程作业使用；游戏内容版权归 Mega Crit 所有。

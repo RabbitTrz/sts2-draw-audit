@@ -1,0 +1,13 @@
+exp_id,policy,energy,draw,deck_id,enemy_id,seeds
+E0001,greedy,2,5,q1_bash,dummy,20
+E0002,greedy,2,5,q1_twin,dummy,20
+E0003,greedy,3,5,q1_bash,dummy,20
+E0004,greedy,3,5,q1_twin,dummy,20
+E0005,greedy,4,5,q1_bash,dummy,20
+E0006,greedy,4,5,q1_twin,dummy,20
+E0007,heuristic,2,5,q1_bash,dummy,20
+E0008,heuristic,2,5,q1_twin,dummy,20
+E0009,heuristic,3,5,q1_bash,dummy,20
+E0010,heuristic,3,5,q1_twin,dummy,20
+E0011,heuristic,4,5,q1_bash,dummy,20
+E0012,heuristic,4,5,q1_twin,dummy,20

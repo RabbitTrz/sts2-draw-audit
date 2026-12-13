@@ -1,0 +1,1 @@
+analyze_results('results_smoke.csv', 'summary_smoke.csv');
