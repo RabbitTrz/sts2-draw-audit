@@ -35,7 +35,7 @@ vendor/sts2-sim/     git submodule，固定 commit
 ## 克隆与初始化
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/RabbitTrz/sts2-draw-audit.git
 cd sts2-draw-audit
 git submodule update --init --recursive
 dotnet build code/SimRunner/SimRunner.csproj -c Release
@@ -114,16 +114,17 @@ C# SimRunner（code/SimRunner）
 - Random 策略已删除；保留 Aggressive/Defensive/Balanced。
 - 北太天元 `system`、`webread`、`histogram`/`histcounts` 不可用；绘图用 Python/btk 插件。CSV 用 `readtable`（带表头）或纯数值 `readmatrix`。
 
-## 创建远程仓库（由组长执行）
+## 远程仓库
 
-在 GitHub 上新建一个空的 public 仓库（不要勾选 README/.gitignore），然后：
+<https://github.com/RabbitTrz/sts2-draw-audit>
+
+- 组员直接 clone；首次 clone 后执行 `git submodule update --init --recursive`。
+- 组长在 GitHub Settings → Collaborators 邀请组员。
+- 维护者推送：
 
 ```bash
-git remote add origin https://github.com/<your-username>/sts2-draw-audit.git
-git push -u origin main
+git push origin main
 ```
-
-之后在 GitHub Settings → Collaborators 里邀请组员。
 
 ## License / attribution
 
