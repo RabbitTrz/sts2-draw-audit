@@ -1,456 +1,261 @@
+using System.Globalization;
 using System.Text;
 using Sts2Sim.Core.Combat;
-using Sts2Sim.Core.Commands;
 using Sts2Sim.Core.Content;
 using Sts2Sim.Core.Content.Acts;
 using Sts2Sim.Core.Entities.Cards;
 using Sts2Sim.Core.Entities.Creatures;
 using Sts2Sim.Core.Entities.Players;
 using Sts2Sim.Core.Entities.Relics;
+using Sts2Sim.Core.Hooks;
 using Sts2Sim.Core.Models;
 using Sts2Sim.Core.Models.Cards;
-using Sts2Sim.Core.Models.Powers;
-using Sts2Sim.Core.MonsterMoves;
-using Sts2Sim.Core.MonsterMoves.Intents;
+using Sts2Sim.Core.Models.Characters;
+using Sts2Sim.Core.Models.Monsters;
 using Sts2Sim.Core.Runs;
-using Sts2Sim.Core.ValueProps;
 
 namespace SimRunner;
 
-public sealed record EnemySpec(string Id, int Hp, string Script);
+public sealed record EnemySpec(string Id, int Hp, string Model);
 
 public sealed record ExperimentSpec(
     int ExpNum,
-    string ExpId,
-    string Policy,
-    int Energy,
-    int Draw,
+    string ExperimentId,
+    string QuestionId,
+    string CharacterId,
     string DeckId,
     string EnemyId,
-    int Seeds);
-
-public sealed record RunResult(
-    int ExpNum,
-    string ExpId,
-    int SeedNum,
-    bool Win,
-    int HpLoss,
-    int Turns,
-    int BashDrawTurn,
-    int EnergyWasted,
-    bool Timeout,
     string Policy,
     int Energy,
     int Draw,
-    string DeckId,
-    string EnemyId);
+    string UpgradeVariant,
+    string TrackedCard,
+    int Seeds);
 
-public static class SimTuning
-{
-    public static int Energy = 3;
-    public static int Draw = 5;
-}
+public sealed record CardMeta(
+    string CardId,
+    int Cost,
+    decimal Damage,
+    int Hits,
+    decimal Block,
+    int Draw,
+    int Energy,
+    int Vulnerable,
+    int Weak,
+    string Setup,
+    string Payoff,
+    bool Temporary,
+    bool Discard,
+    int Priority);
+
+public sealed record RunResult(
+    ExperimentSpec Experiment,
+    string Seed,
+    bool Win,
+    int CombatHpLoss,
+    int NetHpLoss,
+    decimal HpLossPct,
+    int Turns,
+    bool Death,
+    bool Timeout,
+    int FirstDrawTurn,
+    int FirstPlayTurn,
+    int EnergyWasted,
+    int FinalHp,
+    int MaxHp,
+    int EnemyHpRemaining,
+    SelectionAudit Selection);
 
 public static class SimCatalog
 {
-    public static IReadOnlyList<Type> CurrentDeckTypes = Array.Empty<Type>();
-    public static EnemySpec CurrentEnemy = new("dummy", 40, "attack:8");
+    public static readonly IReadOnlyDictionary<string, Type> CardTypes =
+        new Dictionary<string, Type>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["strike_ironclad"] = typeof(StrikeIronclad),
+            ["defend_ironclad"] = typeof(DefendIronclad),
+            ["bash"] = typeof(Bash),
+            ["twin_strike"] = typeof(TwinStrike),
+            ["strike_silent"] = typeof(StrikeSilent),
+            ["defend_silent"] = typeof(DefendSilent),
+            ["neutralize"] = typeof(Neutralize),
+            ["survivor"] = typeof(Survivor),
+            ["shrug_it_off"] = typeof(ShrugItOff),
+            ["setup_strike"] = typeof(SetupStrike),
+            ["dismantle"] = typeof(Dismantle),
+            ["anticipate"] = typeof(Anticipate),
+            ["flechettes"] = typeof(Flechettes),
+        };
 
-    public static readonly Dictionary<string, Type> CardTypes = new(StringComparer.OrdinalIgnoreCase)
+    public static IReadOnlyDictionary<string, CardMeta> Cards { get; private set; } =
+        new Dictionary<string, CardMeta>(StringComparer.OrdinalIgnoreCase);
+
+    public static IReadOnlyDictionary<Type, CardMeta> CardsByType { get; private set; } =
+        new Dictionary<Type, CardMeta>();
+
+    public static void SetCards(IReadOnlyDictionary<string, CardMeta> cards)
     {
-        ["strike"] = typeof(StrikeIronclad),
-        ["defend"] = typeof(DefendIronclad),
-        ["bash"] = typeof(Bash),
-        ["twin"] = typeof(TwinStrike),
-        ["pommel"] = typeof(PommelStrike),
-        ["shrug"] = typeof(ShrugItOff),
-        ["blood"] = typeof(Bloodletting),
-    };
+        Cards = cards;
+        CardsByType = cards.Values.ToDictionary(meta => CardTypes[meta.CardId], meta => meta);
+    }
+
+    public static CardMeta Meta(CardModel card) =>
+        CardsByType.TryGetValue(card.GetType(), out CardMeta? meta)
+            ? meta
+            : throw new InvalidOperationException($"Missing AI metadata for {card.GetType().Name}.");
+
+    public static string CardId(CardModel card) => Meta(card).CardId;
 }
 
-public sealed class SimCharacter : CharacterModel
+public sealed class ExperimentTuningRelic : RelicModel
 {
-    public override int StartingHp => 50;
-    public override int StartingGold => 0;
-    public override int MaxEnergy => 3;
-    public override IReadOnlyList<Type> StartingDeck => SimCatalog.CurrentDeckTypes;
-    public override IReadOnlyList<Type> StartingRelics => new[] { typeof(SimTuningRelic) };
-}
+    public int EnergyDelta { get; set; }
+    public int DrawDelta { get; set; }
 
-public sealed class SimTuningRelic : RelicModel
-{
     public override RelicRarity Rarity => RelicRarity.Starter;
     public override bool ShouldReceiveCombatHooks => true;
 
     public override decimal ModifyMaxEnergy(Player player, decimal amount) =>
-        ReferenceEquals(player, Owner) ? amount + (SimTuning.Energy - 3) : amount;
+        ReferenceEquals(player, Owner) ? amount + EnergyDelta : amount;
 
     public override decimal ModifyHandDraw(Player player, decimal originalCardCount) =>
-        ReferenceEquals(player, Owner) ? originalCardCount + (SimTuning.Draw - 5) : originalCardCount;
-}
-
-public sealed class SimScriptMonster : MonsterModel
-{
-    public override int MinInitialHp => SimCatalog.CurrentEnemy.Hp;
-    public override int MaxInitialHp => SimCatalog.CurrentEnemy.Hp;
-
-    protected override MonsterMoveStateMachine GenerateMoveStateMachine()
-    {
-        string[] parts = SimCatalog.CurrentEnemy.Script
-            .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-        if (parts.Length == 0)
-        {
-            throw new InvalidOperationException($"Enemy '{SimCatalog.CurrentEnemy.Id}' has an empty script.");
-        }
-
-        var moves = new List<MoveState>(parts.Length);
-        for (int i = 0; i < parts.Length; i++)
-        {
-            string[] kv = parts[i].Split(':', StringSplitOptions.TrimEntries);
-            if (kv.Length != 2 || !int.TryParse(kv[1], out int amount) || amount < 0)
-            {
-                throw new InvalidOperationException($"Bad enemy move '{parts[i]}'.");
-            }
-
-            string kind = kv[0].ToLowerInvariant();
-            MoveState move = kind switch
-            {
-                "attack" => new MoveState(
-                    $"A{amount}_{i}",
-                    _ => AttackMove(amount),
-                    new SingleAttackIntent(amount)),
-                "block" => new MoveState(
-                    $"B{amount}_{i}",
-                    _ => BlockMove(amount)),
-                _ => throw new InvalidOperationException($"Unknown enemy move kind '{kind}'."),
-            };
-            moves.Add(move);
-        }
-
-        for (int i = 0; i < moves.Count; i++)
-        {
-            moves[i].FollowUpState = moves[(i + 1) % moves.Count];
-        }
-
-        return new MonsterMoveStateMachine(
-            moves.Cast<MonsterState>().ToArray(),
-            moves[0]);
-    }
-
-    private async Task AttackMove(int amount)
-    {
-        await DamageCmd.Attack(amount).FromMonster(this).Execute();
-    }
-
-    private async Task BlockMove(int amount)
-    {
-        await CreatureCmd.GainBlock(Creature.CombatState!, Creature, amount, ValueProp.Move, null, null);
-    }
-}
-
-public interface IPolicy
-{
-    CardModel? Choose(Player player, Creature enemy, int turn);
-}
-
-internal static class PolicyHelpers
-{
-    public static List<CardModel> Playable(Player player) =>
-        player.PlayerCombatState!.Hand.Cards
-            .Where(card => card.CanPlay(out _))
-            .ToList();
-}
-
-public sealed class RandomPolicy : IPolicy
-{
-    private readonly Random _rng;
-
-    public RandomPolicy(string seed) => _rng = new Random(StableHash(seed));
-
-    public CardModel? Choose(Player player, Creature enemy, int turn)
-    {
-        List<CardModel> playable = PolicyHelpers.Playable(player);
-        return playable.Count == 0 ? null : playable[_rng.Next(playable.Count)];
-    }
-
-    private static int StableHash(string text)
-    {
-        unchecked
-        {
-            uint hash = 2166136261;
-            foreach (char c in text)
-            {
-                hash ^= c;
-                hash *= 16777619;
-            }
-
-            return (int)(hash & 0x7fffffff);
-        }
-    }
-}
-
-public sealed class GreedyPolicy : IPolicy
-{
-    public CardModel? Choose(Player player, Creature enemy, int turn)
-    {
-        List<CardModel> playable = PolicyHelpers.Playable(player);
-        if (playable.Count == 0)
-        {
-            return null;
-        }
-
-        return playable
-            .OrderByDescending(card => Score(card, player, enemy))
-            .ThenBy(card => card.GetType().Name, StringComparer.Ordinal)
-            .First();
-    }
-
-    private static int Score(CardModel card, Player player, Creature enemy)
-    {
-        if (card is Bash)
-        {
-            return HasVulnerable(enemy) ? 60 : 100;
-        }
-
-        if (card is PommelStrike)
-        {
-            return 90;
-        }
-
-        if (card is ShrugItOff)
-        {
-            return 80;
-        }
-
-        if (card is TwinStrike)
-        {
-            return 75;
-        }
-
-        if (card is StrikeIronclad)
-        {
-            return 70;
-        }
-
-        if (card is DefendIronclad)
-        {
-            return 50;
-        }
-
-        if (card is Bloodletting)
-        {
-            return player.Creature.CurrentHp > 12 ? 40 : 5;
-        }
-
-        return 0;
-    }
-
-    internal static bool HasVulnerable(Creature enemy) =>
-        enemy.GetPower<VulnerablePower>() is { Amount: > 0 };
-}
-
-public sealed class HeuristicPolicy : IPolicy
-{
-    public CardModel? Choose(Player player, Creature enemy, int turn)
-    {
-        List<CardModel> playable = PolicyHelpers.Playable(player);
-        if (playable.Count == 0)
-        {
-            return null;
-        }
-
-        int incoming = IncomingDamage(enemy, player);
-        bool lowHp = player.Creature.CurrentHp <= player.Creature.MaxHp / 2;
-
-        CardModel? blood = playable.OfType<Bloodletting>().FirstOrDefault();
-        if (blood is not null && !lowHp && player.PlayerCombatState!.Energy <= 1)
-        {
-            return blood;
-        }
-
-        CardModel? draw = playable.FirstOrDefault(card => card is PommelStrike or ShrugItOff);
-        if (draw is not null)
-        {
-            return draw;
-        }
-
-        CardModel? bash = playable.OfType<Bash>().FirstOrDefault();
-        if (bash is not null && !GreedyPolicy.HasVulnerable(enemy))
-        {
-            return bash;
-        }
-
-        if (incoming > player.Creature.Block)
-        {
-            CardModel? block = playable.FirstOrDefault(card => card is DefendIronclad or ShrugItOff);
-            if (block is not null)
-            {
-                return block;
-            }
-        }
-
-        CardModel? attack = playable
-            .Where(card => card is StrikeIronclad or Bash or PommelStrike or TwinStrike)
-            .OrderByDescending(card => BashScore(card, enemy))
-            .FirstOrDefault();
-        if (attack is not null)
-        {
-            return attack;
-        }
-
-        CardModel? defend = playable.OfType<DefendIronclad>().FirstOrDefault();
-        if (defend is not null)
-        {
-            return defend;
-        }
-
-        if (blood is not null && !lowHp)
-        {
-            return blood;
-        }
-
-        return playable[0];
-    }
-
-    private static int BashScore(CardModel card, Creature enemy)
-    {
-        if (card is Bash)
-        {
-            return GreedyPolicy.HasVulnerable(enemy) ? 50 : 100;
-        }
-
-        if (card is PommelStrike)
-        {
-            return 90;
-        }
-
-        if (card is TwinStrike)
-        {
-            return 75;
-        }
-
-        return 70;
-    }
-
-    private static int IncomingDamage(Creature enemy, Player player)
-    {
-        MoveState? move = enemy.Monster?.NextMove;
-        if (move is null)
-        {
-            return 0;
-        }
-
-        int total = 0;
-        foreach (AbstractIntent intent in move.Intents)
-        {
-            if (intent is AttackIntent attack)
-            {
-                total += attack.GetTotalDamage(new[] { player.Creature }, enemy);
-            }
-        }
-
-        return total;
-    }
-}
-
-public static class PolicyFactory
-{
-    public static IPolicy Create(string policy, string seed) => policy.Trim().ToLowerInvariant() switch
-    {
-        "random" => new RandomPolicy(seed),
-        "greedy" => new GreedyPolicy(),
-        "heuristic" => new HeuristicPolicy(),
-        _ => throw new InvalidOperationException($"Unknown policy '{policy}'."),
-    };
+        ReferenceEquals(player, Owner) ? originalCardCount + DrawDelta : originalCardCount;
 }
 
 public static class Program
 {
-    public static async Task Main(string[] args)
+    public const string ResultsHeader =
+        "experiment_id,question_id,seed,character_id,deck_id,enemy_id,policy,energy,draw," +
+        "upgrade_variant,tracked_card,win,combat_hp_loss,net_hp_loss,hp_loss_pct,turns,death," +
+        "timeout,first_draw_turn,first_play_turn,energy_wasted,final_hp,max_hp,enemy_hp_remaining," +
+        "survivor_played,discard_card,forced_discard,tracked_card_discarded";
+
+    public static async Task<int> Main(string[] args)
     {
-        string dataDir = arg(args, "--data", "sim_data");
-        string experimentsFile = arg(args, "--experiments", "experiments_smoke.csv");
+        string dataDir = arg(args, "--data", "sim_data/final");
+        string experimentsFile = arg(args, "--experiments", "experiments.csv");
         string outFile = arg(args, "--out", "results.csv");
-        int maxTurns = int.Parse(arg(args, "--max-turns", "50"));
+        int maxTurns = int.Parse(arg(args, "--max-turns", "50"), CultureInfo.InvariantCulture);
 
-        string enemiesPath = Path.Combine(dataDir, "enemies.csv");
-        string decksPath = Path.Combine(dataDir, "decks.csv");
-        string experimentsPath = Path.Combine(dataDir, experimentsFile);
-        string outPath = Path.Combine(dataDir, outFile);
+        InitializeModelDb();
+        Dictionary<string, CardMeta> cards = LoadCards(Path.Combine(dataDir, "cards.csv"));
+        SimCatalog.SetCards(cards);
 
-        Dictionary<string, EnemySpec> enemies = LoadEnemies(enemiesPath);
-        Dictionary<string, IReadOnlyList<Type>> decks = LoadDecks(decksPath);
-        List<ExperimentSpec> experiments = LoadExperiments(experimentsPath);
-
-        ModelDb.ResetForTests();
-        ModelDb.Init(ContentRegistry.AllTypes.Concat(new[]
+        if (args.Contains("--self-test", StringComparer.OrdinalIgnoreCase))
         {
-            typeof(SimCharacter),
-            typeof(SimTuningRelic),
-            typeof(SimScriptMonster),
-        }));
+            return await SelfTests.RunAllAsync() ? 0 : 1;
+        }
 
-        using var writer = new StreamWriter(outPath, false, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-        writer.WriteLine("exp_num,exp_id,seed_num,win,hp_loss,turns,bash_draw_turn,energy_wasted,timeout,policy,energy,draw,deck_id,enemy_id");
+        string experimentsPath = Path.Combine(dataDir, experimentsFile);
+        string outPath = Path.GetFullPath(Path.Combine(dataDir, outFile));
+        Directory.CreateDirectory(Path.GetDirectoryName(outPath)!);
+        string runLogPath = Path.Combine(
+            Path.GetDirectoryName(outPath)!,
+            $"run_log_{Path.GetFileNameWithoutExtension(outPath)}.txt");
 
+        Dictionary<string, EnemySpec> enemies = LoadEnemies(Path.Combine(dataDir, "enemies.csv"));
+        Dictionary<string, IReadOnlyList<Type>> decks = LoadDecks(Path.Combine(dataDir, "decks.csv"));
+        List<ExperimentSpec> experiments = LoadExperiments(experimentsPath);
+        DateTimeOffset started = DateTimeOffset.Now;
         int totalRuns = experiments.Sum(e => e.Seeds);
         int done = 0;
 
-        foreach (ExperimentSpec experiment in experiments)
+        using var writer = new StreamWriter(outPath, false, new UTF8Encoding(false));
+        using var runLog = new StreamWriter(runLogPath, false, new UTF8Encoding(false));
+        runLog.WriteLine($"command=dotnet run -c Release --project code/SimRunner -- {string.Join(" ", args)}");
+        runLog.WriteLine($"started={started:O}");
+        runLog.WriteLine($"experiments={experimentsPath}");
+        runLog.WriteLine($"results={outPath}");
+        runLog.WriteLine($"planned_rows={totalRuns}");
+        runLog.WriteLine($"max_turns={maxTurns}");
+
+        try
         {
-            if (!enemies.TryGetValue(experiment.EnemyId, out EnemySpec? enemySpec))
+            writer.WriteLine(ResultsHeader);
+            foreach (ExperimentSpec experiment in experiments)
             {
-                throw new InvalidOperationException($"Unknown enemy '{experiment.EnemyId}'.");
+                ValidateExperiment(experiment, enemies, decks);
+                for (int seedNum = 0; seedNum < experiment.Seeds; seedNum++)
+                {
+                    string seed = $"S{seedNum:D5}";
+                    try
+                    {
+                        RunResult result = await RunOneAsync(experiment, seed, maxTurns);
+                        WriteResult(writer, result);
+                        done++;
+                    }
+                    catch (Exception ex)
+                    {
+                        runLog.WriteLine($"error={experiment.ExperimentId}/{seed}: {ex}");
+                        runLog.Flush();
+                        throw;
+                    }
+                }
+
+                writer.Flush();
+                runLog.WriteLine($"completed={experiment.ExperimentId};rows={experiment.Seeds};total={done}");
+                runLog.Flush();
+                Console.WriteLine($"exp {experiment.ExpNum}/{experiments.Count} ({done}/{totalRuns} runs)");
             }
 
-            if (!decks.TryGetValue(experiment.DeckId, out IReadOnlyList<Type>? deckTypes))
-            {
-                throw new InvalidOperationException($"Unknown deck '{experiment.DeckId}'.");
-            }
-
-            SimTuning.Energy = experiment.Energy;
-            SimTuning.Draw = experiment.Draw;
-            SimCatalog.CurrentDeckTypes = deckTypes;
-            SimCatalog.CurrentEnemy = enemySpec;
-
-            for (int seedNum = 0; seedNum < experiment.Seeds; seedNum++)
-            {
-                string seed = $"S{seedNum:D5}";
-                RunResult result = await RunOneAsync(experiment, seedNum, seed, maxTurns);
-                WriteResult(writer, result);
-                done++;
-            }
-
-            writer.Flush();
-            Console.WriteLine($"exp {experiment.ExpNum}/{experiments.Count} ({done}/{totalRuns} runs)");
+            runLog.WriteLine($"completed_rows={done}");
+            runLog.WriteLine("exceptions=0");
+            runLog.WriteLine("skipped=0");
+        }
+        catch
+        {
+            runLog.WriteLine($"failed_after_rows={done}");
+            throw;
+        }
+        finally
+        {
+            runLog.WriteLine($"ended={DateTimeOffset.Now:O}");
         }
 
         Console.WriteLine($"done: {outPath}");
+        return 0;
     }
 
-    private static async Task<RunResult> RunOneAsync(
+    internal static void InitializeModelDb()
+    {
+        ModelDb.ResetForTests();
+        ModelDb.Init(ContentRegistry.AllTypes.Concat(new[] { typeof(ExperimentTuningRelic) }));
+    }
+
+    internal static async Task<RunResult> RunOneAsync(
         ExperimentSpec experiment,
-        int seedNum,
         string seed,
         int maxTurns)
     {
         var runState = new RunState(seed, new Overgrowth());
-        Player player = Player.CreateForNewRun(ModelDb.Character<SimCharacter>(), runState);
+        CharacterModel character = experiment.CharacterId.ToLowerInvariant() switch
+        {
+            "ironclad" => ModelDb.Character<Ironclad>(),
+            "silent" => ModelDb.Character<Silent>(),
+            _ => throw new InvalidOperationException($"Unknown character '{experiment.CharacterId}'."),
+        };
+        Player player = Player.CreateForNewRun(character, runState);
         runState.AddPlayer(player);
+        ReplaceDeck(player, experiment.DeckId, experiment.UpgradeVariant);
+        AddTuningRelic(player, experiment.Energy - 3, experiment.Draw - 5);
 
         var combatState = new CombatState(runState);
-        var monster = (SimScriptMonster)ModelDb.Monster<SimScriptMonster>().MutableClone();
-        Creature enemy = combatState.AddMonster(monster, CombatSide.Enemy);
+        var selection = new SelectionAudit();
+        var selectionSource = new PolicyCardSelectionSource(
+            experiment.Policy,
+            experiment.TrackedCard,
+            selection);
+        combatState.CardSelectionSource = selectionSource;
+        IPolicy policy = PolicyFactory.Create(experiment.Policy, experiment.TrackedCard, selectionSource);
+        Creature enemy = AddEnemy(combatState, experiment.EnemyId);
         var engine = new CombatEngine(combatState);
-        IPolicy policy = PolicyFactory.Create(experiment.Policy, seed);
 
         await engine.StartCombatAsync();
 
         int turn = 1;
-        int bashDrawTurn = 0;
+        int firstDrawTurn = -1;
+        int firstPlayTurn = -1;
         int energyWasted = 0;
-        CheckBash(player, turn, ref bashDrawTurn);
+        CheckTrackedDraw(player, experiment.TrackedCard, turn, ref firstDrawTurn);
 
         while (engine.IsInProgress && turn <= maxTurns)
         {
@@ -459,12 +264,30 @@ public static class Program
                 CardModel? card = policy.Choose(player, enemy, turn);
                 if (card is null || !card.CanPlay(out _))
                 {
+                    selectionSource.CancelForcedDiscard();
                     break;
                 }
 
+                bool isSurvivor = card is Survivor;
                 Creature? target = card.TargetType == TargetType.Self ? null : enemy;
                 await engine.PlayCardAsync(player, card, target);
-                CheckBash(player, turn, ref bashDrawTurn);
+                if (engine.IsEnding)
+                {
+                    engine.CheckWinCondition();
+                }
+
+                if (isSurvivor)
+                {
+                    selection.SurvivorPlayed = true;
+                }
+
+                if (firstPlayTurn < 0 && IsTracked(card, experiment.TrackedCard))
+                {
+                    firstPlayTurn = turn;
+                }
+
+                selectionSource.CancelForcedDiscard();
+                CheckTrackedDraw(player, experiment.TrackedCard, turn, ref firstDrawTurn);
             }
 
             if (!engine.IsInProgress)
@@ -474,66 +297,208 @@ public static class Program
 
             energyWasted += player.PlayerCombatState!.Energy;
             await engine.EndPlayerTurnAsync();
-
             if (!engine.IsInProgress)
             {
                 break;
             }
 
             turn++;
-            CheckBash(player, turn, ref bashDrawTurn);
+            CheckTrackedDraw(player, experiment.TrackedCard, turn, ref firstDrawTurn);
         }
 
         bool timeout = engine.IsInProgress;
-        int hpLoss = player.Creature.MaxHp - player.Creature.CurrentHp;
+        int finalHp = player.Creature.CurrentHp;
+        int maxHp = player.Creature.MaxHp;
+        int combatHpLoss = maxHp - finalHp;
+        if (engine.Won)
+        {
+            await Hook.AfterCombatVictory(combatState);
+        }
+
+        int netHpLoss = engine.Won && player.Character is Ironclad
+            ? Math.Max(0, combatHpLoss - 6)
+            : combatHpLoss;
+        int completedTurn = timeout ? maxTurns : turn;
 
         return new RunResult(
-            experiment.ExpNum,
-            experiment.ExpId,
-            seedNum,
+            experiment,
+            seed,
             engine.Won,
-            hpLoss,
-            turn,
-            bashDrawTurn,
-            energyWasted,
+            combatHpLoss,
+            netHpLoss,
+            maxHp == 0 ? 0m : (decimal)combatHpLoss / maxHp,
+            completedTurn,
+            player.Creature.IsDead,
             timeout,
-            experiment.Policy,
-            experiment.Energy,
-            experiment.Draw,
-            experiment.DeckId,
-            experiment.EnemyId);
+            firstDrawTurn,
+            firstPlayTurn,
+            energyWasted,
+            finalHp,
+            maxHp,
+            enemy.CurrentHp,
+            selection);
     }
 
-    private static void CheckBash(Player player, int turn, ref int bashDrawTurn)
+    internal static Creature AddEnemy(CombatState combatState, string enemyId)
     {
-        if (bashDrawTurn != 0)
+        EnemySpec spec = combatState == null
+            ? throw new ArgumentNullException(nameof(combatState))
+            : CurrentEnemies.TryGetValue(enemyId, out EnemySpec? value)
+                ? value
+                : throw new InvalidOperationException($"Unknown enemy '{enemyId}'.");
+
+        MonsterModel model;
+        switch (spec.Model.ToLowerInvariant())
         {
-            return;
+            case "nibbit":
+                var nibbit = (Nibbit)ModelDb.Monster<Nibbit>().MutableClone();
+                nibbit.IsAlone = true;
+                nibbit.IsFront = true;
+                model = nibbit;
+                break;
+            case "shrinkerbeetle":
+                model = (MonsterModel)ModelDb.Monster<ShrinkerBeetle>().MutableClone();
+                break;
+            case "seapunk":
+                model = (MonsterModel)ModelDb.Monster<Seapunk>().MutableClone();
+                break;
+            default:
+                throw new InvalidOperationException($"Unsupported enemy model '{spec.Model}'.");
         }
 
-        if (player.PlayerCombatState!.Hand.Cards.Any(card => card is Bash))
+        Creature enemy = combatState.AddMonster(model, CombatSide.Enemy);
+        enemy.SetMaxHpInternal(spec.Hp);
+        enemy.SetCurrentHpInternal(spec.Hp);
+        return enemy;
+    }
+
+    private static Dictionary<string, EnemySpec> CurrentEnemies = new(StringComparer.OrdinalIgnoreCase);
+
+    private static void ReplaceDeck(Player player, string deckId, string upgradeVariant)
+    {
+        if (!CurrentDecks.TryGetValue(deckId, out IReadOnlyList<Type>? deck))
         {
-            bashDrawTurn = turn;
+            throw new InvalidOperationException($"Unknown deck '{deckId}'.");
+        }
+
+        foreach (CardModel card in player.Deck.Cards.ToList())
+        {
+            player.Deck.RemoveInternal(card);
+        }
+
+        foreach (Type cardType in deck)
+        {
+            var card = (CardModel)ModelDb.GetById<CardModel>(ModelDb.GetId(cardType)).MutableClone();
+            card.AssignOwner(player);
+            player.Deck.AddInternal(card);
+        }
+
+        Type? upgradeType = upgradeVariant.ToLowerInvariant() switch
+        {
+            "none" => null,
+            "defend" => typeof(DefendIronclad),
+            "shrug" => typeof(ShrugItOff),
+            _ => throw new InvalidOperationException($"Unknown upgrade variant '{upgradeVariant}'."),
+        };
+        if (upgradeType is not null)
+        {
+            CardModel card = player.Deck.Cards.FirstOrDefault(card => card.GetType() == upgradeType)
+                ?? throw new InvalidOperationException($"Deck '{deckId}' has no {upgradeType.Name} to upgrade.");
+            card.Upgrade();
+            if (player.Deck.Cards.Count(card => card.IsUpgraded) != 1)
+            {
+                throw new InvalidOperationException("Q5 requires exactly one upgraded card.");
+            }
+        }
+        else if (player.Deck.Cards.Any(card => card.IsUpgraded))
+        {
+            throw new InvalidOperationException("Unexpected upgraded cards are not allowed in this experiment.");
         }
     }
+
+    private static void AddTuningRelic(Player player, int energyDelta, int drawDelta)
+    {
+        var tuning = (ExperimentTuningRelic)ModelDb.Relic<ExperimentTuningRelic>().MutableClone();
+        tuning.EnergyDelta = energyDelta;
+        tuning.DrawDelta = drawDelta;
+        tuning.AssignOwner(player);
+        player.AddRelicInternal(tuning);
+    }
+
+    private static void CheckTrackedDraw(
+        Player player,
+        string trackedCard,
+        int turn,
+        ref int firstDrawTurn)
+    {
+        if (firstDrawTurn < 0 && player.PlayerCombatState!.Hand.Cards.Any(card => IsTracked(card, trackedCard)))
+        {
+            firstDrawTurn = turn;
+        }
+    }
+
+    private static bool IsTracked(CardModel card, string trackedCard) =>
+        !string.Equals(trackedCard, "none", StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(SimCatalog.CardId(card), trackedCard, StringComparison.OrdinalIgnoreCase);
 
     private static void WriteResult(StreamWriter writer, RunResult result)
     {
-        writer.WriteLine(string.Join(",",
-            result.ExpNum,
-            result.ExpId,
-            result.SeedNum,
-            result.Win ? 1 : 0,
-            result.HpLoss,
-            result.Turns,
-            result.BashDrawTurn,
-            result.EnergyWasted,
-            result.Timeout ? 1 : 0,
-            result.Policy,
-            result.Energy,
-            result.Draw,
-            result.DeckId,
-            result.EnemyId));
+        ExperimentSpec e = result.Experiment;
+        string[] values =
+        [
+            e.ExperimentId, e.QuestionId, result.Seed, e.CharacterId, e.DeckId, e.EnemyId,
+            e.Policy, I(e.Energy), I(e.Draw), e.UpgradeVariant, e.TrackedCard,
+            I(result.Win), I(result.CombatHpLoss), I(result.NetHpLoss),
+            result.HpLossPct.ToString("0.######", CultureInfo.InvariantCulture),
+            I(result.Turns), I(result.Death), I(result.Timeout), I(result.FirstDrawTurn),
+            I(result.FirstPlayTurn), I(result.EnergyWasted), I(result.FinalHp), I(result.MaxHp),
+            I(result.EnemyHpRemaining), I(result.Selection.SurvivorPlayed),
+            string.Join(";", result.Selection.DiscardCards),
+            I(result.Selection.ForcedDiscard), I(result.Selection.TrackedCardDiscarded),
+        ];
+        writer.WriteLine(string.Join(',', values));
+    }
+
+    private static string I(int value) => value.ToString(CultureInfo.InvariantCulture);
+    private static string I(bool value) => value ? "1" : "0";
+
+    private static Dictionary<string, CardMeta> LoadCards(string path)
+    {
+        var result = new Dictionary<string, CardMeta>(StringComparer.OrdinalIgnoreCase);
+        foreach (Dictionary<string, string> row in ReadCsv(path))
+        {
+            string id = row["card_id"];
+            if (!SimCatalog.CardTypes.ContainsKey(id))
+            {
+                throw new InvalidOperationException($"Unknown card id '{id}'.");
+            }
+
+            result.Add(id, new CardMeta(
+                id,
+                ParseInt(row, "cost"),
+                ParseDecimal(row, "damage"),
+                ParseInt(row, "hits"),
+                ParseDecimal(row, "block"),
+                ParseInt(row, "draw"),
+                ParseInt(row, "energy"),
+                ParseInt(row, "vulnerable"),
+                ParseInt(row, "weak"),
+                row["setup"],
+                row["payoff"],
+                ParseFlag(row, "temporary"),
+                ParseFlag(row, "discard"),
+                ParseInt(row, "priority")));
+        }
+
+        foreach (string id in SimCatalog.CardTypes.Keys)
+        {
+            if (!result.ContainsKey(id))
+            {
+                throw new InvalidOperationException($"cards.csv is missing '{id}'.");
+            }
+        }
+
+        return result;
     }
 
     private static Dictionary<string, EnemySpec> LoadEnemies(string path)
@@ -542,10 +507,10 @@ public static class Program
         foreach (Dictionary<string, string> row in ReadCsv(path))
         {
             string id = row["id"];
-            int hp = int.Parse(row["hp"]);
-            result[id] = new EnemySpec(id, hp, row["script"]);
+            result.Add(id, new EnemySpec(id, ParseInt(row, "hp"), row["model"]));
         }
 
+        CurrentEnemies = result;
         return result;
     }
 
@@ -556,8 +521,7 @@ public static class Program
         {
             string deckId = row["deck_id"];
             string cardId = row["card_id"];
-            int count = int.Parse(row["count"]);
-
+            int count = ParseInt(row, "count");
             if (!SimCatalog.CardTypes.TryGetValue(cardId, out Type? cardType))
             {
                 throw new InvalidOperationException($"Unknown card id '{cardId}'.");
@@ -575,69 +539,101 @@ public static class Program
             }
         }
 
-        return grouped.ToDictionary(
+        CurrentDecks = grouped.ToDictionary(
             pair => pair.Key,
             pair => (IReadOnlyList<Type>)pair.Value,
             StringComparer.OrdinalIgnoreCase);
+        return CurrentDecks;
     }
+
+    private static Dictionary<string, IReadOnlyList<Type>> CurrentDecks =
+        new Dictionary<string, IReadOnlyList<Type>>(StringComparer.OrdinalIgnoreCase);
 
     private static List<ExperimentSpec> LoadExperiments(string path)
     {
         var result = new List<ExperimentSpec>();
-        int n = 0;
         foreach (Dictionary<string, string> row in ReadCsv(path))
         {
-            n++;
             result.Add(new ExperimentSpec(
-                n,
-                row["exp_id"],
-                row["policy"],
-                int.Parse(row["energy"]),
-                int.Parse(row["draw"]),
+                result.Count + 1,
+                row["experiment_id"],
+                row["question_id"],
+                row["character_id"],
                 row["deck_id"],
                 row["enemy_id"],
-                int.Parse(row["seeds"])));
+                row["policy"].ToLowerInvariant(),
+                ParseInt(row, "energy"),
+                ParseInt(row, "draw"),
+                row["upgrade_variant"],
+                row["tracked_card"],
+                ParseInt(row, "seeds")));
         }
 
         return result;
     }
 
-    private static IEnumerable<Dictionary<string, string>> ReadCsv(string path)
+    private static void ValidateExperiment(
+        ExperimentSpec e,
+        IReadOnlyDictionary<string, EnemySpec> enemies,
+        IReadOnlyDictionary<string, IReadOnlyList<Type>> decks)
+    {
+        if (!enemies.ContainsKey(e.EnemyId)) throw new InvalidOperationException($"Unknown enemy '{e.EnemyId}'.");
+        if (!decks.ContainsKey(e.DeckId)) throw new InvalidOperationException($"Unknown deck '{e.DeckId}'.");
+        if (e.Seeds < 1) throw new InvalidOperationException($"{e.ExperimentId}: seeds must be positive.");
+        if (e.QuestionId is not ("Q1" or "Q2" or "Q3a" or "Q4" or "Q5"))
+            throw new InvalidOperationException($"{e.ExperimentId}: invalid question '{e.QuestionId}'.");
+        if (e.Policy is not ("aggressive" or "defensive" or "balanced"))
+            throw new InvalidOperationException($"{e.ExperimentId}: invalid policy '{e.Policy}'.");
+        if (e.QuestionId == "Q5" && e.UpgradeVariant is not ("defend" or "shrug"))
+            throw new InvalidOperationException($"{e.ExperimentId}: Q5 requires defend/shrug upgrade.");
+        if (e.QuestionId != "Q5" && e.UpgradeVariant != "none")
+            throw new InvalidOperationException($"{e.ExperimentId}: only Q5 accepts upgrades.");
+        if (e.QuestionId == "Q4" && e.TrackedCard == "none")
+            throw new InvalidOperationException($"{e.ExperimentId}: Q4 requires a tracked card.");
+        if (e.QuestionId != "Q4" && e.TrackedCard != "none")
+            throw new InvalidOperationException($"{e.ExperimentId}: only Q4 accepts tracked cards.");
+        if (e.QuestionId == "Q4" && !decks[e.DeckId].Any(type =>
+                string.Equals(SimCatalog.CardsByType[type].CardId, e.TrackedCard, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException($"{e.ExperimentId}: tracked card is absent from deck.");
+    }
+
+    internal static IEnumerable<Dictionary<string, string>> ReadCsv(string path)
     {
         string[] lines = File.ReadAllLines(path);
-        if (lines.Length == 0)
-        {
-            yield break;
-        }
-
+        if (lines.Length == 0) throw new InvalidOperationException($"Empty CSV: {path}");
         string[] header = lines[0].Split(',').Select(value => value.Trim()).ToArray();
         for (int i = 1; i < lines.Length; i++)
         {
             string line = lines[i].Trim();
-            if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal))
-            {
-                continue;
-            }
-
+            if (line.Length == 0) continue;
+            if (line.StartsWith('#')) throw new InvalidOperationException($"CSV comments are forbidden: {path}:{i + 1}");
             string[] values = line.Split(',');
+            if (values.Length != header.Length)
+                throw new InvalidOperationException($"CSV column mismatch: {path}:{i + 1}");
             var row = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            for (int j = 0; j < header.Length; j++)
-            {
-                row[header[j]] = j < values.Length ? values[j].Trim() : string.Empty;
-            }
-
+            for (int j = 0; j < header.Length; j++) row[header[j]] = values[j].Trim();
             yield return row;
         }
     }
+
+    private static int ParseInt(Dictionary<string, string> row, string key) =>
+        int.Parse(row[key], NumberStyles.Integer, CultureInfo.InvariantCulture);
+
+    private static decimal ParseDecimal(Dictionary<string, string> row, string key) =>
+        decimal.Parse(row[key], NumberStyles.Number, CultureInfo.InvariantCulture);
+
+    private static bool ParseFlag(Dictionary<string, string> row, string key) => row[key] switch
+    {
+        "0" => false,
+        "1" => true,
+        _ => throw new InvalidOperationException($"{key} must be 0/1 for {row["card_id"]}."),
+    };
 
     private static string arg(string[] args, string name, string fallback)
     {
         for (int i = 0; i < args.Length - 1; i++)
         {
-            if (string.Equals(args[i], name, StringComparison.OrdinalIgnoreCase))
-            {
-                return args[i + 1];
-            }
+            if (string.Equals(args[i], name, StringComparison.OrdinalIgnoreCase)) return args[i + 1];
         }
 
         return fallback;

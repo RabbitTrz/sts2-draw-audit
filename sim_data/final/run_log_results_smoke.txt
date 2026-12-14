@@ -1,0 +1,22 @@
+command=dotnet run -c Release --project code/SimRunner -- --data sim_data/final --experiments experiments_smoke.csv --out results_smoke.csv
+started=2026-12-14T18:54:24.7890247+08:00
+experiments=sim_data/final\experiments_smoke.csv
+results=C:\Users\10373\Desktop\TRAE\sts2-draw-audit\sim_data\final\results_smoke.csv
+planned_rows=24
+max_turns=50
+completed=S001;rows=2;total=2
+completed=S002;rows=2;total=4
+completed=S003;rows=2;total=6
+completed=S004;rows=2;total=8
+completed=S005;rows=2;total=10
+completed=S006;rows=2;total=12
+completed=S007;rows=2;total=14
+completed=S008;rows=2;total=16
+completed=S009;rows=2;total=18
+completed=S010;rows=2;total=20
+completed=S011;rows=2;total=22
+completed=S012;rows=2;total=24
+completed_rows=24
+exceptions=0
+skipped=0
+ended=2026-12-14T18:54:25.2542475+08:00
