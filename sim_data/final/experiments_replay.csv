@@ -1,0 +1,11 @@
+experiment_id,question_id,character_id,deck_id,enemy_id,policy,energy,draw,upgrade_variant,tracked_card,seeds
+E0001,Q1,ironclad,q1_bash,seapunk,aggressive,2,4,none,none,100
+E0030,Q1,ironclad,q1_twin,seapunk,balanced,2,4,none,none,100
+E0061,Q2,silent,q2_plus,seapunk,aggressive,3,5,none,none,100
+E0064,Q3a,ironclad,ironclad_initial,nibbit,aggressive,3,5,none,none,100
+E0076,Q3a,silent,silent_initial,shrinker_beetle,aggressive,3,5,none,none,100
+E0082,Q4,ironclad,q4_iron_setup,nibbit,aggressive,3,5,none,setup_strike,100
+E0109,Q4,silent,q4_silent_flechettes,nibbit,aggressive,3,5,none,flechettes,100
+E0127,Q5,ironclad,q5_base,nibbit,aggressive,3,5,shrug,none,100
+E0145,Q5,ironclad,q5_atk,nibbit,aggressive,3,5,shrug,none,100
+E0154,Q5,ironclad,q5_def,nibbit,aggressive,3,5,defend,none,100
