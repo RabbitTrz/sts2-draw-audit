@@ -1,0 +1,17 @@
+outcome,term,coef,std_err,ci_lo,ci_hi,t_stat
+delta_hp_mean,intercept,-3.927407,1.526431,-7.122264,-0.732551,-2.572935
+delta_hp_mean,strike_count,0.510000,0.298720,-0.115228,1.135228,1.707284
+delta_hp_mean,enemy_nibbit,-0.226667,0.344932,-0.948618,0.495285,-0.657134
+delta_hp_mean,enemy_shrinker,-0.757778,0.344932,-1.479729,-0.035826,-2.196889
+delta_hp_mean,policy_aggressive,3.961667,2.140248,-0.517925,8.441258,1.851031
+delta_hp_mean,policy_defensive,3.965556,2.140248,-0.514036,8.445147,1.852848
+delta_hp_mean,strike_x_aggressive,-0.325000,0.422454,-1.209206,0.559206,-0.769314
+delta_hp_mean,strike_x_defensive,-0.733333,0.422454,-1.617540,0.150873,-1.735889
+delta_hp_q95,intercept,-9.314815,4.223623,-18.154958,-0.474671,-2.205409
+delta_hp_q95,strike_count,1.333333,0.826556,-0.396669,3.063335,1.613119
+delta_hp_q95,enemy_nibbit,0.666667,0.954425,-1.330968,2.664301,0.698501
+delta_hp_q95,enemy_shrinker,1.277778,0.954425,-0.719857,3.275412,1.338793
+delta_hp_q95,policy_aggressive,13.555556,5.922051,1.160560,25.950551,2.288997
+delta_hp_q95,policy_defensive,2.472222,5.922051,-9.922773,14.867218,0.417460
+delta_hp_q95,strike_x_aggressive,-2.000000,1.168927,-4.446592,0.446592,-1.710971
+delta_hp_q95,strike_x_defensive,-0.583333,1.168927,-3.029926,1.863259,-0.499033

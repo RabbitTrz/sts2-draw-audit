@@ -77,7 +77,15 @@ Balanced 下 `combat_hp_loss` 均值：
 - Balanced 下按牌组平均 delta：q5_base −1.74、q5_atk −1.18、q5_def −2.20；aggressive 下转为正（+0.3 ~ +0.9），说明“升级哪张”依赖玩家风格，而不是普适答案。
 - `q5_upgrade.csv` 含 ΔHP 均值/q95/turns、CI、`ci_excludes_0`、`better_hp_mean`；`delta_win` 全 0（胜率饱和）。
 
-## 7. 局限
+## 7. DDL2 可选进阶：响应面、优化与多重比较
+
+- **Q1 响应面**：按 `deck × policy` 分层拟合二次响应面（每层 9 格、6 参数）。`hp_mean` 的 R² 0.960–0.999、LOO RMSE 0.73–4.72；`hp_q95` 的 R² 0.966–0.995、LOO 2.78–8.86；线性/交互模型更差。见 `q1_response_surface.csv` / `q1_response_diagnostics.csv` / `q1_iso_curves.csv`。
+- **Q1 优化**：离散枚举 9 个格点（energy 2–4、draw 4–6），在 `hp_q95 <= 10/12/15` 约束下最小化预测 `hp_mean`；共 24 行，23 可行、1 不可行（q1_bash/aggressive q95≤10）。预测最优 vs 实际：`hp_mean` 误差 −0.55 ~ +0.08，`hp_q95` 误差 −1.94 ~ +0.89；最优设计多为 energy=4、draw=4–6。q95 约束在多数层不活跃。见 `q1_optimization.csv`。
+- **Q5 响应面**（可选）：`delta_hp_mean` 对 strike_count/enemy/policy 及 strike×policy 的线性模型 R² 0.769、LOO 0.902；仅探索性，不替代 `q5_upgrade.csv`。
+- **BH-FDR**：Q5 27 个配对 t 检验中 14/27 在 q=0.05 下显著（`q5_fdr.csv`）；主结论仍以效应量+CI 为准。
+- 未做：预算 6/2、10/4 子集（需要新模拟）、Sobol/ANOVA、BCa、seed 稳定性表；已用 Bootstrap 1000 次 CI。
+
+## 8. 局限
 
 - 胜率饱和；只分析战损/q95/回合/牌序，不能报告胜率平衡结论。
 - 单战斗、固定敌人 HP/序列、无遗物/药水/地图；三种固定 AI，不是真实玩家；结果是对设计参数的代理分析，不是因果或整局胜率。

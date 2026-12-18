@@ -81,4 +81,43 @@ C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q2.m
 C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q3.m
 C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q4.m
 C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q5.m
+C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_ddl2_q1.m
+C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_ddl2_q5.m
+C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_ddl2_fdr.m
 ```
+
+## 6. DDL2 可选进阶（已做的部分）
+
+### 6.1 Q1 响应面
+
+- 采用 `deck_id × policy` 分层拟合二次响应面（每层 9 格）：
+  `y = b0 + b1*e + b2*d + b3*e^2 + b4*d^2 + b5*e*d`；n=9, k=6, df=3；系数 CI 用 `t_{0.975,3}=3.182`。
+- `hp_mean`：R² 0.960–0.999，adj R² 0.895–0.997，LOO RMSE 0.73–4.72；`hp_q95`：R² 0.966–0.995，LOO RMSE 2.78–8.86。
+- 线性/交互模型明显更差（hp_mean R² 0.81–0.96，LOO 最高 12.9；q95 LOO 最高 18.0），因此采用二次面。
+- 每层仅 9 点、6 参数，响应面是探索性近似；不要外推到 2–4 能量 / 4–6 抽牌范围之外。
+- 输出：`q1_response_surface.csv`（系数/CI）、`q1_response_diagnostics.csv`（linear/interaction/quadratic 的 R²/adj/LOO）、`q1_iso_curves.csv`（486 个网格预测）。
+
+### 6.2 Q1 优化
+
+- energy/draw 是离散档位，直接枚举每层 9 个格点（离散约束优化；连续 `fmincon`/SA 不增加新的可行设计点）。
+- 约束：预测 `hp_q95 <= 10/12/15`；每层做无约束 + 3 个约束 = 4 行，共 24 行；23 行可行，1 行不可行（q1_bash/aggressive q95≤10）。
+- 预测最优 vs 实际网格：`hp_mean` 误差 −0.55 ~ +0.08，`hp_q95` 误差 −1.94 ~ +0.89；最优设计多为 energy=4、draw=4–6（各层不同）。
+- 注意：q95 约束在大多数层不活跃（最优预测均值与无约束相同）；q95 响应面误差大于 hp_mean，涉及尾部约束时要谨慎。
+- 输出：`q1_optimization.csv`（含 predicted/actual/error/feasible）。
+
+### 6.3 Q5 响应面（可选）
+
+- `delta_hp_mean ~ 1 + strike_count + enemy dummies + policy dummies + strike×policy`（27 个 deck×enemy×policy 层，8 参数）。
+- `delta_hp_mean`：R² 0.769，adj R² 0.684，LOO RMSE 0.902；`delta_hp_q95`：R² 0.587，adj 0.434，LOO 2.345。仅作探索性，不替代 `q5_upgrade.csv` 的决策图。
+- 输出：`q5_response_surface.csv`、`q5_response_diagnostics.csv`。
+
+### 6.4 多重比较（BH-FDR，探索性）
+
+- 对 Q5 27 个配对 t 检验（`delta_hp_mean`，df=99）做 Benjamini–Hochberg FDR（q=0.05）：**14/27 拒绝**；`q5_fdr.csv` 给出原始 p、BH q 值、reject 标记与排序。
+- 主结论仍以效应量 + 95% CI 为准；FDR 仅用于探索性筛选。
+
+### 6.5 未做/限制
+
+- Balanced 预算 6/2、10/4 子集需要新模拟，DDL2 未跑；未改实验矩阵。
+- Sobol/ANOVA 参数重要性、BCa 分位 CI、seed 重采样稳定性表未单独实现；已有 Bootstrap 1000 次 CI。
+- 响应面每层 n=9，属于小样本探索；q95 面比均值面更不稳；优化结果是设计建议，需真实模拟复核。

@@ -33,6 +33,9 @@ C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q2.m
 C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q3.m
 C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q4.m
 C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q5.m
+C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_ddl2_q1.m
+C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_ddl2_q5.m
+C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_ddl2_fdr.m
 ```
 
 辅助函数：`boot_mean_ci.m`、`boot_q95_ci.m`、`boot_diff_q95_ci.m`、`cellvec.m`。
@@ -52,6 +55,13 @@ C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q5.m
 | `q4_conditional.csv` | Q4 按首次抽到/打出回合条件统计 |
 | `q4_card_summary.csv` | Q4 四张研究牌汇总对比 |
 | `q5_upgrade.csv` | Q5 Defend−Shrug 配对差值/决策数据 |
+| `q1_response_surface.csv` | Q1 分层二次响应面系数/CI（DDL2） |
+| `q1_response_diagnostics.csv` | Q1 响应面模型 R²/adj/LOO（DDL2） |
+| `q1_iso_curves.csv` | Q1 响应面预测网格（DDL2） |
+| `q1_optimization.csv` | Q1 离散约束优化 + 实际验证（DDL2） |
+| `q5_response_surface.csv` | Q5 可选升级响应面（DDL2，探索性） |
+| `q5_response_diagnostics.csv` | Q5 响应面诊断（DDL2） |
+| `q5_fdr.csv` | Q5 27 个配对检验的 BH-FDR（DDL2） |
 | `data_qa.md` | 数据质检报告 |
 | `analysis_notes.md` | 口径、方法、限制 |
 | `analysis_report_draft.md` | 结果章节初稿 |
