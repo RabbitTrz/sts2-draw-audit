@@ -1,264 +1,185 @@
-# 需求文档 C：可视化
+# 需求文档 C：展示网页与可视化
 
-**岗位：** 可视化与展示  
-**状态：** v1.0
-**上游：** B 的 `summary.csv` / `q*.csv`；A 的 `results.csv`（直方图）；`experiments.csv`  
-**下游：** 报告图、dashboard；组长视频/排版
+**岗位：** 展示网页与可视化  
+**状态：** v2.0（2026-12-19；取代 v1.0 的 dashboard 需求）  
+**上游：** B 的 `results/*.csv`（含 Q5 方差补充）、`docs/展示要点.md`、`docs/展示讲解稿.md`、`docs/展示网页_逐页设计.md`、`sim_data/final/` 元数据  
+**下游：** 课堂展示网页（非 PPT）、组长主讲/视频/报告图复用  
 
 ## 写在前面
 
-- 整个part的DDL是下周一（12.21）晚上24:00。忽视下文DDL1和DDL2的表述。原型数据部分可以跳过。
-- 你的范围：**预计算 dashboard + 报告图 + dashboard 说明**；视频、报告排版/统稿由组长负责，不做 PPT。
-- 只做展示：**不做统计推断**；mean/q95/CI/配对差值等以 B 的 CSV 为准。直方图由你从 `results.csv` 分箱，B 只对账 `n`。
-- 上游未交付时**不要等**：先用 `sim_data/prototype` 的 Q1 数据把 dashboard 骨架、数据适配器、图表组件跑通。
-- 有问题随时在群里提出；完成后按第 11 节交付并在群里报告，组长验收通过后本岗位完成。
+- 展示日期：12 月 22 日（下周二）；**12 月 21 日 24:00 前交付可排练完整版**，12 月 22 日只做 bug/文案修补。
+- 本版任务以**课堂展示网页**为第一优先；v1.0 的 dashboard 要求**不再单独交付**。若 C 已有 dashboard 的图表组件/直方图/构建脚本，直接复用到展示网页的“课题详情/附录”页。
+- Live Demo 已冻结（`code/live-demo/` 与 `code/SimRunner/`，由组长维护）；**不要修改 Live 代码**。展示网页只需链接/截图/录屏备份 + 预计算表。
+- 你只做展示与数据呈现：**不做统计推断/不重算 CI/不改 A/B 的 CSV**；所有正式数字以 `results/` 的 CSV 为准；Live 探索数字以 `docs/展示要点.md` 为准并标注“探索性”。
+- 逐页内容、图表、数字、导航、验收细节见 **`docs/展示网页_逐页设计.md`**（本文件与它共同构成需求；冲突时以逐页设计 + `展示要点.md` 为准，并在群里确认）。
+- 有问题随时在群里提出；完成后按第 11 节交付并报告，组长验收后本岗位完成。
 
 ## 0. 一句话
 
-把 B 的统计结果和 A 的原始结果做成**离线、可交互的预计算 dashboard** 和**报告图**；不实时跑模拟、不做统计推断、不做视频/排版。
+做一个**离线、可导航、可投屏的展示网页**：围绕“蒙特卡洛能在多大程度上替代玩家测试、哪些不可替代”，完整呈现 Q1–Q5 五个课题（Q1/Q5 主讲、Q2/Q3/Q4 详情不能漏），把天鹅绒项圈对比实验与“删 Strike/Bash”预计算表放进来，并给出 Live Demo 的入口、启动说明和备份素材。
 
-## 1. 背景与上下游
+## 1. 展示主线与页面结构
 
-- 项目：用《杀戮尖塔 2》高保真单战斗模拟 + 蒙特卡洛，研究抽牌系统设计参数对胜率/战损/尾部风险的影响。
-- A 产 `results.csv`；B 产 `summary.csv` / `q*.csv`；你负责把它们变成可看的图/页面；组长做视频和报告排版。
-- 你的核心价值：让 171 个实验格、5 个问题、多种筛选条件能在一页里被直观比较；数字必须和 B 的 summary 一致。
-- 原型阶段：`sim_data/prototype/` 里有 Q1 能量 smoke 的 `results/summary`，可先做。
+- **总时长约 20 分钟**：开场（玩家测试 vs MC）→ 三条路线比较（玩家测试/静态 SVD/MC）→ MC 方法与数据（网页详写，讲述简略）→ Q1 能量悬崖 → 加费遗物实验（Fasting/Philosopher's Stone/Velvet Choker/合模性）→ Q5 升级决策（均值 + 方差/尾部两个点）→ Live Demo（工具工作台 + Choker 预计算 + 删 Strike/Bash）→ 局限与展望 → Q&A。
+- **五个课题 Q1–Q5 必须在展示网页全部出现**：Q1、Q5 是主叙事页；Q2、Q3a/Q3b、Q4 在 `topics` 详情页**完整**呈现（不能只有标题/占位/一句带过）；DDL2 作为探索性附录。
+- 推荐**单页滚动 + 固定导航 + anchor**（也可是多页，但 id 必须一致）：`overview / opening / routes / method / q1 / relics / q5 / live / limits / topics / appendix`。详情见 `展示网页_逐页设计.md` 第 1 节。
 
 ## 2. 你会拿到什么（输入）
 
-### 2.1 数据文件
+- **正式结果**（唯一统计来源）：
+  - `results/summary.csv`（171 格）
+  - `results/q1_curves.csv` / `q1_marginal.csv` / `q1_deck_contrast.csv`
+  - `results/q2_paired.csv`
+  - `results/q3_balance.csv` / `q3_enemy.csv`
+  - `results/q4_variance.csv` / `q4_conditional.csv` / `q4_card_summary.csv`
+  - `results/q5_upgrade.csv` / **`q5_variance.csv` / `q5_variance_summary.csv`**（2026-12-19 新增方差/尾部补充分析）/ `q5_fdr.csv`
+  - `results/q1_response_*.csv` / `q1_iso_curves.csv` / `q1_optimization.csv` / `q5_response_*.csv`（DDL2 附录，探索性）
+  - `results/analysis_notes.md`（口径/限制/新增方差分析说明）
+- **文字与数字契约**：
+  - `docs/展示要点.md`（20 分钟版；含 Q1/Q5 数字、天鹅绒项圈表、删 Strike/Bash 预跑表、方法要点、Q&A）
+  - `docs/展示讲解稿.md`（主讲顺序与逐字稿；页面 anchor 与它一致）
+  - `docs/展示网页_逐页设计.md`（逐页内容/图表/数据源/验收）
+  - `sim_data/final/data_dictionary.md`、`versions.md`（口径/版本/扩展卡与敌人说明）
+- **Live 相关**：
+  - `code/live-demo/index.html`（已冻结；可打开看样式/功能；不要改）
+  - 预计算数字：天鹅绒项圈表、旧 preset 表、删 Strike/Bash 500 seeds 表——全部已写在 `docs/展示要点.md` §4.1/§6 与附录 A；直接引用，标注“Live 探索性”。
+  - 截图/录屏备份由 C 或组长放入 `code/presentation/assets/`（见交付）。
 
-- `summary.csv`（B 交付）：每实验格一行（171 格），字段见 B 文档 3.1；
-  - 关键列：`experiment_id, question_id, character_id, deck_id, enemy_id, policy, energy, draw, upgrade_variant, tracked_card, n, win_rate, hp_mean, hp_median, hp_q95, hp_win_mean, turns_mean, first_draw_rate, first_play_mean, *ci*`。
-- `q1_curves.csv` / `q2_paired.csv` / `q3_balance.csv` / `q3_enemy.csv` / `q4_variance.csv` / `q5_upgrade.csv`；
-- `experiments.csv`：元数据；筛选项/标签用；
-- `results.csv`（或分片）：原始结果，17,100 行；**你只在构建脚本里用它做直方图/ECDF 分箱**；
-- `versions.md`：数据版本/seed/commit；dashboard 上显示数据来源用。
-- 原型样例：`sim_data/prototype/results_q1_energy.csv`、`summary_q1_energy.csv`、`experiments_q1_energy.csv`。
-
-### 2.2 文档（必须读）
-
-- `docs/实验技术决策.md`：指标定义、AI、字段、种子、已知坑。
-- `docs/全实验方案.md`：Q1–Q5 的问题、矩阵、预期分析。
-- `docs/需求文档_B_数值分析.md`：`summary.csv`/`q*.csv` 的列定义（你的数据契约）。
-- 本文件：你的功能清单与验收。
-
-## 3. 你要产出什么（输出）
+## 3. 你要产出什么（交付物）
 
 ```text
-code/dashboard/
-  dashboard.html          单页多 tab，离线打开
-  dashboard_data.js       由 build_dashboard.py 生成；预计算数据
-  build_dashboard.py      读 CSV → 生成 dashboard_data.js
-  README.md              如何重建、数据来源、指标定义、限制
-figures/
-  q1_*.svg / q1_*.png     报告图（每问题至少 1 张）
-  q2_*.svg / ...
-  q3_*.svg / ...
-  q4_*.svg / ...
-  q5_*.svg / ...
-report/figures/           如组长需要，可放副本；以实际约定为准
+code/presentation/
+  index.html                展示网页（单页滚动或 pages/ 多页，anchor 与逐页设计一致）
+  styles.css / app.js       本地样式与交互（可合并；无 CDN/网络依赖）
+  presentation_data.js      由 build_presentation_data.py（或等价脚本）从 results/*.csv 生成
+  build_presentation_data.py  可重复生成 presentation_data.js（仅读取/格式化，不做统计推断）
+  assets/                   Live Demo 截图/录屏占位（如 live-baseline.png、live-choker.png、live-bash.png；或录屏 mp4/gif 本地文件）
+  README.md                 如何重建数据、如何离线打开、anchor 列表、数据来源、限制
+figures/presentation/       关键图 SVG/PNG 导出（供网页回退/报告/视频复用；可选但推荐）
 ```
 
-- `dashboard_data.js` 里包含：
-  - `meta`：生成时间、`versions.md` 摘要、seed 数、数据来源；
-  - `experiments` / `summary`（171 格）；
-  - `hist`（每格直方图/ECDF 分箱）；
-  - `analysis`（q1–q5 的分析表）。
-- 不生成 `results.csv`/`summary.csv`；不改 A/B 的文件。
-- 不做视频/PPT/报告排版。
+- 不生成/不修改 `results.csv` / `summary.csv` / `q*.csv`；不改 `code/live-demo/` 与 `code/SimRunner/`；不做视频/PPT/报告排版/统稿（组长负责；但图表资产可复用）。
+- 页面数据全部来自本地文件；支持 `file://` 双击打开（不要依赖 `fetch` 本地 JSON，见第 8 节）。
 
-## 4. 功能清单
+## 4. 功能清单（按逐页设计；必须逐条覆盖）
 
-### 4.1 DDL1：骨架（用原型数据）
+### 4.1 页面与内容
 
-- [ ] 建 `code/dashboard/` 目录与 `dashboard.html` 单页框架：Overview / Q1 / Q2 / Q3 / Q4 / Q5 / 数据表 的 tab。
-- [ ] 写 `build_dashboard.py`：从 `sim_data/prototype/summary_q1_energy.csv` + `experiments_q1_energy.csv` + `results_q1_energy.csv` 生成 `dashboard_data.js`。
-- [ ] Q1 页面：牌组/policy/energy/draw 筛选；指标切换（胜率/战损均值/q95）；至少一个图（曲线或热图）+ 数据表。
-- [ ] 直方图组件：从原型 `results_q1_energy.csv` 分箱；确认每格 counts 之和 = summary 的 `n`。
-- [ ] 离线加载：`dashboard_data.js` 用 `<script src>` 引入；不依赖 CDN/网络/fetch 文件；Chrome/Edge 双击可开。
-- [ ] 指标定义/tooltip：战损、q95、CI、n、seed 数；页面标注“预计算，非实时”。
-- [ ] 空状态/无数据提示；控制台无报错。
-- [ ] `README.md`：如何重建、如何打开、数据来源。
+- [ ] **P0 `overview`**：主标题“蒙特卡洛能在多大程度上替代玩家测试？”+副标题“《杀戮尖塔 2》抽牌系统的设计审计”；主问题；17,100 场 / 5 个课题 / 2 个核心发现；正式矩阵 vs Live 扩展徽章；入口按钮。
+- [ ] **P1 `opening`**：Anthony/STS Early Access 方法、STS2 EA ±1 调整；玩家测试优点=体验与风格、缺点=成本高（样本量取决于投入）；个体开发者/mod 制作者极端情况；我们固定 3 AI 难覆盖不同牌组/玩家风格；MC 与玩家测试结构相似/不同；主线问题。
+- [ ] **P2 `routes`**：真实玩家测试 / 静态 SVD / 蒙特卡洛三路线对比表；静态 SVD 失败三点（非线性/共线不可识别/无 ground truth）；为什么转向 MC；三者分工而非替代。
+- [ ] **P3 `method`**：管线图（CSV→C# SimRunner→北太天元；Python 仅编码/QA）；实验矩阵与设定（171×100、单战斗、固定敌人、洗牌唯一随机源、3 策略、初始遗物、同种子配对）；MC 定义/估计量/LLN/CLT/Bootstrap/CI/q95/风险/CRN/分层/FDR/验证（self-test 11、replay 0 diff、E0015 逐行一致）；指标口径表；**Q1–Q5 总览表（五个课题齐全，链接详情）**；胜率饱和说明；DDL2 只作附录。
+- [ ] **P4 `q1`**：能量 2/3/4 折线/热图（Bash/Twin，均值+q95）；Twin−Bash 控制组图（energy 2/3/4 × draw 4/5/6）；边际效应、策略敏感性、尾部数字；结论“2 费牌在 2 能量下非线性”。
+- [ ] **P5 `relics`**：Fasting / Philosopher's Stone / Velvet Choker 旧牌组表；天鹅绒项圈新实验（卡组1/2 × 异鸟/珊瑚 × Free/Choker）完整表 + 0 费 Shiv 链/6 张上限解释；“合模性”参考框；新卡/新敌人卡片并标“Live 扩展，不进入正式矩阵”。
+- [ ] **P6 `q5`**：**两个点**并列：①均值与策略依赖（19/8；defensive/balanced 9/9 Defend，aggressive 8/9 Shrug；均值差 −1.41/−1.71/+0.63）；②方差/尾部（`q5_variance_summary.csv` 表；方差比图；`q5_def/seapunk/defensive` 0.28 与 `q5_atk/shrinker_beetle/balanced` 1.80 例子）；“不同统计量不同意义”；100 seeds 不确定性脚注。
+- [ ] **P7 `live`**：工具定位（不是求解器/不直接给数值答案）；启动命令 + 打开按钮（新标签 `http://localhost:5173`）+ 截图/录屏占位；功能清单（三页、模板库、牌组/升级、修正器、覆写含费用、追踪、基线/历史、直方图/CDF、风险阈值、配对 CI/bootstrap q95、1D 扫描、保存/导出）；Baseline E0015 校验；天鹅绒项圈预计算表；删 Strike/Bash 500 seeds 表与差 0.06 / +Predator 0.89、操作步骤、Anthony 梗；工具化结论。
+- [ ] **P8 `limits`**：两条主线（MC vs 玩家测试：可替代/不可替代、固定 3 AI 局限、模型边界/胜率饱和/尾部抽样；设计工具：当前边界 + 全部展望项：全角色/牌组/遗物、多幕/经济、自定义 AI、自定义卡牌、mod 作者 API、与玩家测试混合）。
+- [ ] **P9 `topics`（五个课题详情，不能漏）**：tabs Q1/Q2/Q3/Q4/Q5；Q2（q2_paired 柱/森林图+数字+解释）、Q3（Q3a combat vs net 翻转 + Q3b 均值 vs q95）、Q4（四牌 R²/late−early/never + 方差分解 + 176 never-played 说明）必须完整；Q1/Q5 可复用主页面板或链接；无数据组合显示空状态。
+- [ ] **P10 `appendix`**：术语表（覆盖页面所有英文/缩写：ground truth、deck、seed、CRN、q95、Bootstrap、BH-FDR、DDL2 等）；MC 公式/细节；DDL2 探索性附录（标小样本、非主线）；备用数字/Q&A 速查；版本/复现/数据来源。
+- [ ] 页脚/页面标注：`results_2026-12-14_official.csv · 171 格 × 100 seeds · 正式矩阵 13 卡/3 敌/3 策略`；Live 数字标注“探索性，非正式矩阵”。
 
-### 4.2 DDL2：正式版
+### 4.2 图表与交互
 
-- [ ] 接 B 的 `summary.csv`（171 格）与 `q*.csv`；数据适配器兼容列名；数值与 summary 一致。
-- [ ] 完成以下页面（见 4.3 表）。
-- [ ] 直方图/ECDF：
-  - 从 `results.csv` 分箱；每格 count 和 = n；
-  - 支持绝对战损；Q3a 角色对比额外支持战损占最大 HP 比例（或切换）；
-  - 原型 20 seeds 与正式 100 seeds 都要标注 n。
-- [ ] 表格视图：筛选/排序；显示 `n`、CI、Q4 的 `first_*`、Q5 的 upgrade 变体。
-- [ ] 统一风格：配色、字体、图例、单位、标题；色盲友好；中文显示正常。
-- [ ] 数据来源/版本/seed 数/日期显示在页脚或 Overview。
-- [ ] 报告图：Q1–Q5 每问题至少 1 张 SVG/PNG（见 4.4）；图注/数据来源；与 B 的 CSV 一致。
-- [ ] `build_dashboard.py` 可重复生成 `dashboard_data.js`；`README.md` 更新。
-- [ ] 浏览器验收（Chrome/Edge，离线）。
+- [ ] 图表用本地 SVG/Canvas/JS 或本地库；**不用 CDN/在线字体/外部图片**；关键图有静态 SVG/PNG 回退。
+- [ ] 所有图有标题、坐标轴/单位、图例、n、CI（如适用）、来源脚注；数值保留 2 位小数（按 CSV 显示）；不隐藏样本量。
+- [ ] 导航：固定顶栏/侧栏、当前章节高亮、hash 直达（`#q1`、`#q5`、`#live`、`#topics` 等）；`topics` 内 5 个 tab 可切换；可选 ←/→ 章节切换。
+- [ ] 可选交互：Q1 deck/policy 筛选、Q5 policy 筛选、图表 hover tooltip；不影响离线与静态可读性。
+- [ ] 投屏：1920×1080 与 1366×768 不破版；正文 ≥16px；关键数字大号；深色主题与 Live 工作台一致色系。
 
-### 4.3 Dashboard 页面
+## 5. 数据契约与口径
 
-| 页面 | 数据 | 交互 | 图/内容 |
-|---|---|---|---|
-| 概览 | meta + experiments | 无/少量 | 项目一句话、问题列表、171 格/100 seeds、指标定义、数据来源 |
-| Q1 参数弹性 | q1_curves / summary | deck / policy / metric | 能量×抽牌热图或曲线；Bash vs TwinStrike；CI |
-| Q2 Silent ± 一对 | q2_paired | policy / 对比方向 | 配对差值柱/森林图（带 CI） |
-| Q3 角色与敌人 | q3_balance / q3_enemy | 敌人 / policy / 角色 | 角色分布对比（mean/q95/胜率）；敌人 mean vs q95 散点；Q3b 不单独建页 |
-| Q4 牌序方差 | q4_variance | 研究牌 / 敌人 / policy | 首抽/首打回合条件均值/胜率；方差分解条形图 |
-| Q5 升级选择 | q5_upgrade | deck / 敌人 / policy / 指标 | 热图：Defend vs Shrug 的 Δ 战损/Δ 胜率/Δ q95 |
-| 数据表 | summary | 筛选/排序 | 可排序表；n、CI、指标、tracked/upgrade 字段 |
-| 直方图/分布 | results（构建时） | 选实验格/指标 | 战损直方图/ECDF；Q3a 可切换百分比 |
-
-- Q3b 是 Q3a 的 Ironclad 切片，放在 Q3 页面切换，不单独页面。
-- Q4 只有 tracked card 有 `first_*`；其他页面不要显示空字段。
-- Q5 只有 `upgrade_defend`/`upgrade_shrug` 两个变体；两两配对，展示 Δ。
-- 没有数据的组合显示空状态，不要留空白图。
-
-### 4.4 报告图（C 负责）
-
-- Q1：能量×抽牌热图/等值线；Bash vs TwinStrike 对比；可含 CI。
-- Q2：paired 差值森林图/柱状图（含 CI）。
-- Q3：Ironclad vs Silent 分布/均值-q95；敌人难度散点。
-- Q4：首次打出回合条件曲线；方差分解条形图；四牌对比。
-- Q5：升级决策热图（牌组×敌人或×策略）。
-- 要求：SVG/PNG 清晰（300 dpi 或矢量）；坐标轴/单位/图例/图注完整；颜色一致；可直接插入报告/视频。
-- 数字来源是 B 的 CSV；不要手工抄数字；图的数据可回溯。
-
-## 5. 数据契约与直方图
-
-### 5.1 `summary.csv` / `q*.csv`
-
-- 以 B 文档为准；C 不新增统计列；显示时只做筛选、排序、格式化。
-- `summary.csv` 171 行；每格 `n=100`（原型 20）；`n` 显示在 tooltip/表格。
-- CI 是 95% CI；分位/均值的 CI 可能宽；不要隐藏样本量。
-
-### 5.2 直方图由 C 从 `results.csv` 分箱
-
-- 输入：`results.csv` 的 `combat_hp_loss`（绝对）和 `hp_loss_pct`（可选）；
-- 每 `experiment_id` 一组；bins 固定（建议绝对：5 HP 一档；百分比：5% 一档）；输出到 `dashboard_data.js` 的 `hist`；
-- 校验：每格 counts 之和 = `summary.csv` 的 `n`；若不相等，先在 `data_qa`/群里报告；
-- B 的 `summary.csv` 仍是权威统计（mean/q95/CI）；C 的直方图只用于展示分布形状，不参与推断。
-- 原型阶段用 `results_q1_energy.csv` 先做；正式版换 `results.csv`。
-
-### 5.3 `dashboard_data.js`（C 定义）
-
-- 结构由 C 定，但至少包含：`meta`、`experiments`、`summary`、`hist`、`analysis`；
-- 构建脚本可重复生成；数据版本写入 `meta`；
-- 不要把 17k 行 raw 结果整份塞进页面；构建时预聚合/分箱；
-- 不依赖网络。
+- **正式数字**只读 `results/*.csv`（`summary.csv`、`q1_curves.csv`、`q1_marginal.csv`、`q1_deck_contrast.csv`、`q2_paired.csv`、`q3_balance.csv`、`q3_enemy.csv`、`q4_variance.csv`、`q4_conditional.csv`、`q4_card_summary.csv`、`q5_upgrade.csv`、`q5_variance.csv`、`q5_variance_summary.csv`、`q5_fdr.csv`、DDL2 文件）。不重新做统计推断/不重算 CI；`build_presentation_data.py` 只做读取、筛选、格式化、转 JS。
+- **Live 预计算数字**（Choker 表、Fasting/Philosopher 旧 preset、删 Strike/Bash 500 seeds）不在正式 `results/` 中；直接引用 `docs/展示要点.md` 的表格与数字，页面标注“Live 探索性 / 100 或 500 seeds / 非正式矩阵”，不要与正式表混排到同一“正式结论”区域。
+- **五个课题口径**：
+  - Q1：均值/q95 的配对差与曲线；2→3 悬崖、控制组、边际、策略敏感。
+  - Q2：`plus/minus − base` 同 seed 配对；负值=战损更低；q95 同向。
+  - Q3a：combat 与 net（BurningBlood 回 6）都要展示；dominance 由 `q3_balance.csv` 给出；Q3b 用 `q3_enemy.csv` 的 mean/q95 排名。
+  - Q4：R²/var_between/var_total（排除 first_play_turn=-1 的 176 行，保留 n_never）；late−early 定义 `first_play_turn>=3` vs `<=2`；四牌汇总在 `q4_card_summary.csv`。
+  - Q5：均值（`q5_upgrade.csv`）+ 方差/尾部（`q5_variance*.csv`）两个点并列；`delta = defend − shrug`，负=Defend 战损更低；方差比 CI 显著层仅 15/27，不能写成“Defend 全面更强”。
+- **版本/标注**：展示页页脚显示数据版本、171×100、正式 vs Live 边界；不修改 A/B 的 CSV；发现数字不一致记录并通知 B/组长。
+- **直方图**（若做）：可从 official results 分箱，counts 和必须等于 n=100；只用于展示分布形状，不作为推断；优先复用 `summary.csv`/`q1_curves.csv` 的预聚合数据。
 
 ## 6. 验收标准
 
-### 6.1 DDL1 骨架
+### 6.1 内容与数据
+1. P0–P10 全部存在且可从导航到达；`topics` 中 Q1–Q5 全部完整（Q2/Q3/Q4 不得为空/占位/只有一句话）；Q3a/Q3b 都在 Q3 中。
+2. 数字与 `results/` 抽查一致：Q1、Q5 均值/方差、Q2、Q3、Q4 各至少 3 个数字；Live 表与 `展示要点.md` 一致并标注探索性；无手工编造。
+3. Q5 同时呈现均值/策略与方差/尾部；Q1–Q5 总览表与详情页链接正确。
+4. 术语表覆盖页面英文/缩写；指标口径、n、CI、数据来源可见。
 
-1. 原型 dashboard 可离线打开（Chrome/Edge），无控制台错误；
-2. Q1 页面筛选/指标切换/图表/表格可用；
-3. 直方图 counts 之和 = 原型 summary 的 `n`；
-4. `README.md` 说明如何重建和打开。
-
-### 6.2 DDL2 正式版
-
-1. 171 格全部可查；Q1–Q5 页面/数据表完整；筛选无死路；
-2. 页面数字与 `summary.csv`/`q*.csv` 一致（抽查 + 脚本核对）；
-3. 直方图每格 count 和 = n；Q3a 支持绝对/百分比（或说明只做绝对）；
-4. CI、n、seed 数、数据来源/版本可见；页面标注“预计算，非实时”；
-5. Q4 无 tracked 的格子不显示空曲线；Q5 两升级变体完整；
-6. 报告图 Q1–Q5 至少各 1 张，图注/来源齐全；
-7. `build_dashboard.py` 可复现生成数据；`README.md` 完整；
-8. PR review 通过，main 上可离线打开。
+### 6.2 交互与展示
+5. 离线双击 Chrome/Edge 可打开；无外部网络请求；无 console error；`file://` 可用。
+6. 1920×1080 / 1366×768 投屏可读、不破版；关键表/图 10 秒内可读；深色主题与 Live 一致。
+7. 固定导航/hash 跳转正常；`topics` 五个 tab 可切换；`live` 区含启动命令、打开按钮、至少 2 张截图或录屏占位；后台未启动时页面仍完整可见。
+8. `README.md`：如何重建 `presentation_data.js`、如何离线打开、anchor 列表、数据来源与限制；build 脚本可重复运行。
+9. 关键图导出 SVG/PNG 到 `figures/presentation/`（至少 Q1 主图、Q5 方差/均值图、Q2/Q3a/Q4 图各 1 张；供报告/视频复用）。
+10. 不改 A/B CSV、不改 Live 代码；PR 到 main，至少一人 review；按第 11 节报告。
 
 ## 7. 环境
 
-- 任意笔记本 + 浏览器（Chrome/Edge）；离线可用；
-- Python 3（构建脚本）；不需要 .NET、北太天元、游戏本体；
-- 不依赖在线图表库/CDN/网络字体；使用系统字体/本地资源；
-- 若需要本地 HTTP 服务，`README` 说明；但推荐 `dashboard_data.js` + `<script>`，双击 `dashboard.html` 即可。
+- Windows 笔记本 + Chrome/Edge；离线可用；无需 .NET/北太天元/游戏本体（仅当主持人启动 Live Demo 时需要 .NET 9；展示网页本身不依赖）。
+- Python 3 仅用于构建数据脚本（可选）；无 CDN/在线字体/外部图片；系统字体。
+- 推荐页面自包含或在 `code/presentation/` 内引用本地 JS/CSS/图片；本地 `file://` 打开；必要时 README 说明本地 HTTP 打开方法（但不是必须）。
 
 ## 8. 已知坑
 
-- `file://` 下 `fetch('*.json')` 可能被浏览器拦截；用 `dashboard_data.js`（`window.DASHBOARD_DATA`）或本地 HTTP 服务。
-- 直方图 counts 要和 summary 的 `n` 对账；原型 20 seeds 与正式 100 seeds 不要混。
-- Q3b 没有独立行；不要显示成空页。
-- Q4 只有 tracked card 有 `first_*`；其他格子不要画空曲线。
-- Q5 只有两个 upgrade 变体；缺失要处理。
-- 不要改 A/B 的 CSV；发现数字不一致，记录并通知 B。
-- 不要用 CDN/在线字体/外部图片；离线演示会挂。
-- 6 页报告图不要过大；矢量优先；颜色/图例统一。
-- 不要自己算 p 值/CI 替代 B；显示 B 的结果。
-- 文件名/路径含中文时注意浏览器编码；建议数据字段 ASCII。
+- `file://` 下 `fetch('*.json')` 可能被浏览器拦截：用 `presentation_data.js`（`window.PRESENTATION_DATA`）或内联 JSON，不要把数据只放在 JSON 里靠 fetch 读。
+- 不要引入 CDN/在线字体/图标库；投屏现场可能没网。
+- 不要把 Live Demo 的 iframe 当唯一入口（本地服务未启动会空白/跨域）；必须同时有启动命令、按钮和截图/录屏。
+- `topics` 别把 Q2/Q3/Q4 做成空页；这是本版硬性验收点。Q3b 不是独立课题，放在 Q3 内；Q4 只有 tracked_card 有 `first_*`，无数据组合不要画空曲线。
+- Q5 不要只画均值热图：必须加 `q5_variance_summary.csv` 的方差/尾部表与解读；不要把“Defend 19 / Shrug 8”写成全面结论。
+- 正式矩阵（13 卡/3 敌）与 Live 扩展（20 卡/5 敌、Choker 实验、删牌实验）要明确分区/标注；Choker 表数字是 Live 探索性 100 seeds，不要写成正式实验。
+- 胜率在正式矩阵饱和（全胜）；不要用“胜率提升”讲故事，主指标是战损/q95/方差/回合。
+- 中文路径/编码：数据字段建议 ASCII；页面 UTF-8；文件名避免空格/特殊符号。
+- 图表数字不要手工抄 CSV 后改；发现不一致先报告。
+- 字体：不要依赖未安装字体；使用系统字体栈。
 
 ## 9. AI 使用建议
 
 **可以让 AI 做：**
-
-- HTML/CSS/JS 骨架、筛选器、图表组件（SVG/Canvas 或本地库）；
-- `build_dashboard.py` 的 CSV→JS 转换；
-- SVG/PNG 图模板、布局、配色；
-- README/图注草稿；
-- 浏览器报错排查。
+- HTML/CSS/JS 骨架、导航/章节切换、图表组件（SVG/Canvas/本地库）；
+- `build_presentation_data.py` 的 CSV→JS 转换（只读取/格式化）；
+- 图表布局、配色、图注/README 草稿、浏览器报错排查。
 
 **必须人工核对：**
-
-- 页面数字与 `summary.csv`/`q*.csv` 一致；
-- 直方图 counts 之和 = n；
-- 所有筛选组合不出现空白/错误；
-- 离线打开、无网络请求；
-- 图注/指标定义与 B 的口径一致；
-- 没有把相关性/预计算说成实时/因果。
+- 所有数字与 `results/` / `展示要点.md` 一致（尤其 Q1、Q5 方差、Q2/Q3/Q4 详情）；
+- 五个课题都不漏、Q5 两个点都在；
+- 离线打开、无网络请求、投屏字号/布局；
+- Live 链接/启动命令/截图占位可用；
+- 正式 vs Live 探索性标注正确；
+- 没有把预计算/探索性结果说成活/实时或正式结论。
 
 **不能让 AI：**
+- 编造数据/图；改 A/B 的 CSV；自行重算统计量替代 B；修改 Live 代码；引入 CDN/网络依赖；把 Q2/Q3/Q4 留空还宣称完成。
 
-- 编造数据/图；
-- 改 A/B 的 CSV；
-- 自己算一套统计结果替代 B；
-- 引入 CDN/在线依赖；
-- 把未完成页面说成完成。
+## 10. 预工作（不用等）
 
-**Prompt 模板：**
-
-```text
-上下文：这是 dashboard 的数据 schema / summary 列 / 页面需求…
-请只修改 <文件/组件>，保持数据来自 dashboard_data.js，不引入网络依赖。
-验收：离线打开、筛选 X/Y、数字与 summary 一致、无 console error。
-先说明改动，再给 patch；不要编造运行结果。
-```
-
-## 10. 上游未交付时的 C 预工作
-
-先做这些，不用等 B：
-
-- [ ] 用 `sim_data/prototype` 的 Q1 数据搭 dashboard 骨架；
-- [ ] 写 `build_dashboard.py` 和 `dashboard_data.js` 结构（用原型 CSV）；
-- [ ] 做可复用组件：折线/柱状带 CI、热图、直方图/ECDF、森林图、可排序表；
-- [ ] 搭 Q1–Q5 页面空状态/占位和筛选器；
-- [ ] 设计配色/字体/tooltip/指标定义；
-- [ ] 直方图组件用原型 `results_q1_energy.csv` 试跑，核对 counts = n；
-- [ ] 报告图模板（Q1–Q5）用原型数据/占位；
-- [ ] `README.md` 和离线打开验证。
-
-B 交付 `summary.csv`/`q*.csv` 后，只需换数据源、核对数字、补 Q2–Q5 图和报告图。
+- 先读 `展示要点.md`、`展示讲解稿.md`、`展示网页_逐页设计.md`；确认 anchor/页面顺序。
+- 用 `results/` 当前文件搭 `presentation_data.js` 结构和导航骨架；先做 P0/P3/Q1/Q5/Live 页；再补 P1/P2/relics/limits/topics/appendix。
+- 先截 Live Demo 图（Baseline 结果页、Choker 模板/结果、删 Strike/Bash 对比）放 assets；即使 Live 现场失败也能演示。
+- 按 `展示网页_逐页设计.md` 第 4 节验收清单自测；12/21 24:00 前让主讲能完整 20 分钟走一遍。
 
 ## 11. 交付与协作
 
-- 分支 `feat/viz-<topic>`；PR 到 `main`；至少一人 review。
-- 交付：`code/dashboard/`（`dashboard.html`、`dashboard_data.js`、`build_dashboard.py`、`README.md`）、`figures/`、报告图；DDL1/DDL2 分别报告。
-- 字段/数据契约变更：先通知 B/组长；以 B 的 summary 为准。
-- PR 描述：改了什么、怎么离线验证、影响哪些图/页面。
-- Definition of Done：DDL1/DDL2 对应验收通过 + PR 合并 + 群报告。
+- 分支 `feat/viz-presentation`（或约定分支）；PR 到 `main`，至少一人 review。
+- 交付：`code/presentation/`（`index.html`、本地 JS/CSS、`presentation_data.js`、build 脚本、`assets/`、`README.md`）+ `figures/presentation/` 关键图；PR 描述改了哪些页面、如何离线验证、数据来源。
+- 数据契约/数字疑问：先查 `展示要点.md` / `results/`，不一致在群里报告组长/B，不要自行改源 CSV 或 Live。
+- Definition of Done：第 6 节验收全过 + PR 合并 + 群里报告；12/21 24:00 前完成。
 
 ## 12. 非目标
 
-- 不做视频、PPT、报告排版/统稿（组长负责）。
-- 不做统计推断/重新算 CI/配对检验（B 负责）。
-- 不重新跑模拟、不改 A/B 的 CSV、不改实验矩阵。
-- 不做实时模拟；页面只用预计算数据。
-- 不引入在线 CDN/网络依赖。
-- 不因可视化改变 B 的统计口径。
+- 不修改 `code/live-demo/`、`code/SimRunner/`、A/B 的 CSV、实验矩阵；不重跑模拟。
+- 不做实时模拟/不在展示网页内实现 Live 工作台（Live 独立页面，链接+截图即可）。
+- 不做统计推断/重新计算 CI/配对检验（B 负责；q5_variance 是 B/分析组的输出，C 只展示）。
+- 不做视频/PPT/报告排版统稿（组长负责；图表资产可复用）。
+- 不引入在线 CDN/网络依赖；不把 DDL2 写成主线方法深度。
 
 ## 13. 参考
 
-- `docs/实验技术决策.md`
-- `docs/全实验方案.md`
-- `docs/需求文档_B_数值分析.md`
-- `sim_data/prototype/`（Q1 能量 smoke）
-- `README.md`
+- `docs/展示要点.md`（20 分钟版：数字/口径/备用 Q&A）
+- `docs/展示讲解稿.md`（主讲顺序与逐字稿）
+- `docs/展示网页_逐页设计.md`（逐页内容/图表/数据源/验收）
+- `docs/展示与live-demo构想.md`
+- `results/analysis_notes.md`、`code/analysis/README.md`
+- `sim_data/final/data_dictionary.md`、`sim_data/final/versions.md`
+- `code/live-demo/index.html`（只读参考/截图）
