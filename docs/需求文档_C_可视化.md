@@ -10,6 +10,7 @@
 - 展示日期：12 月 24 日（下周四）；**12 月 21 日 24:00 前交付可排练完整版**，之后只做 bug/文案修补。
 - 本版任务以**课堂展示网页**为第一优先；v1.0 的 dashboard 要求**不再单独交付**。若 C 已有 dashboard 的图表组件/直方图/构建脚本，直接复用到展示网页的“课题详情/附录”页。
 - Live Demo 已冻结（`code/live-demo/` 与 `code/SimRunner/`，由组长维护）；**不要修改 Live 代码**。展示网页只需链接/截图/录屏备份 + 预计算表。
+- **图片：C 先交付无图片版本**；真实游戏图片由主讲/组长后续插入。C 不找图/不下图/不处理图片，只需按 §4.3 预留槽位、约定路径、占位/fallback 与 manifest 模板。
 - 你只做展示与数据呈现：**不做统计推断/不重算 CI/不改 A/B 的 CSV**；所有正式数字以 `results/` 的 CSV 为准；Live 探索数字以 `docs/展示要点.md` 为准并标注“探索性”。
 - 逐页内容、图表、数字、导航、验收细节见 **`docs/展示网页_逐页设计.md`**（本文件与它共同构成需求；冲突时以逐页设计 + `展示要点.md` 为准，并在群里确认）。
 - 有问题随时在群里提出；完成后按第 11 节交付并报告，组长验收后本岗位完成。
@@ -86,21 +87,19 @@ figures/presentation/       关键图 SVG/PNG 导出（供网页回退/报告/�
 - [ ] 可选交互：Q1 deck/policy 筛选、Q5 policy 筛选、图表 hover tooltip；不影响离线与静态可读性。
 - [ ] 投屏：1920×1080 与 1366×768 不破版；正文 ≥16px；关键数字大号；深色主题与 Live 工作台一致色系。
 
-### 4.3 真实游戏图片（素材与落位；详见逐页设计 §1.1）
+### 4.3 真实游戏图片（后续由主讲插入；C 先做无图版，详见逐页设计 §1.1）
 
-- **素材范围（最少必要集）**：卡牌 20 张按 `cards.csv` 的 `card_id` 命名（`cards/card_<card_id>.png`）；遗物 4 个（BurningBlood、RingOfTheSnake、Philosopher's Stone、Velvet Choker；可选 Sozu/Ectoplasm）；敌人 5 个（Nibbit、ShrinkerBeetle、Seapunk、Byrdonis、SkulkingColony/coral）；**Fasting 不可假装成 StS2 官方内容**：用自定义徽章（`fallback/fasting_custom_badge.svg`）或纯文字并标注“StS1 / 自定义 modifier”。
-- **目录**：`code/presentation/assets/game/{cards,relics,enemies}/` + `assets_manifest.json`（file/label/source/gameVersion）+ `assets/live/`（Live 截图/录屏，与游戏原图分开）；命名必须与 manifest 同步。
-- **放置（按逐页设计 §1.1.2 表执行）**：
-  - P0：Bash、Twin Strike、Velvet Choker、Philosopher's Stone、Byrdonis、SkulkingColony 小拼贴（可减到 4 张）；
-  - P4：Bash/Twin 卡图（图例/标题下 44–80px）；
-  - P5（重点）：初始遗物小图标 + Philosopher's Stone/Velvet Choker 图标；卡组1（Dash/Predator/LegSweep）与卡组2（Sucker Punch/Cloak and Dagger+/Blade Dance+/Shiv）卡图 72–96px；Byrdonis/SkulkingColony 120–150px；
-  - P6：Defend/Shrug 卡图 72–88px；
-  - P7：Velvet Choker 表头 + Strike/Bash 删牌实验旁 56–72px（可选 Predator）；
-  - P9：Q2 的 Silent 四牌、Q3 的初始遗物 + 三敌人、Q4 的四张研究牌；Q1/Q5 复用；
-  - P1/P2/P3/P8 不放游戏图片，保持文字/图表密度。
-- **尺寸/回退**：卡图 `contain` 不拉伸；卡 44–80px（行内/图例）、96–120px（展示）、遗物 40–56px、敌人 96–144px；本地 PNG/WebP 单张尽量 ≤50–80KB、整页 ≤2MB；所有 `<img>` 有 `alt` 与相邻文字；`onerror` 回退到色块+名称，不出现破图。
-- **版权/仓库**：游戏美术版权归 Mega Crit，仅非商业课堂展示；**建议 `assets/game/` 不提交公开仓库**（`.gitignore`/主讲机本地提供），仓库保留 manifest、README 声明与 fallback；页面/README 写 `Images © Mega Crit; used for non-commercial classroom presentation only; not included in public repository.` 课程若要求提交完整网页先和组长确认，只保留最小必要缩略图并注明来源。
-- **素材来源**：C 可自行从官方/社区 wiki 或本地游戏资源查找（图片容易找到），但每个文件必须在 manifest 记录 source；图片只做识别锚点，不替代文字/数据。
+- **分工（2026-12-19 更新）**：**C 先交付无图片版本**；图片由主讲/组长后续插入，C 不找图/不下图/不处理图片，不要求 `assets/game/` 实际存在。
+- **C 的无图版必须做**：
+  - 按逐页设计 §1.1.2 的所有位置**预留固定尺寸图片槽位**（占位块显示色块 + 英文名/缩写，布局与有图时一致，避免插图后跳动）；
+  - 约定路径目录（供主讲放图）：`code/presentation/assets/game/{cards,relics,enemies}/`，文件名按 `card_<card_id>.png` / `relic_<id>.png` / `enemy_<id>.png`（清单见逐页设计 §1.1.1）；
+  - `<img>` 可直接指向约定路径（如 `assets/game/cards/card_bash.png`）并带 `alt`、相邻文字与 `onerror` 回退（或由 JS/manifest 统一挂图）；**主讲按路径放图后无需改代码即可显示**；
+  - `assets_manifest.json` 可先写占位模板（路径/标签；`source` 待主讲填）；`README.md` 写清“图片为本地后续插入、公开仓库不提交 `assets/game/`、版权声明 `Images © Mega Crit; used for non-commercial classroom presentation only; not included in public repository.`”；
+  - C 可用临时占位图自测“有图显示/删图回退”，自测完移除临时图，交付无图版。
+- **后续插图规范（主讲执行；不是 C 的交付要求）**：
+  - 卡牌 20 张（按 `cards.csv` 的 `card_id`）、遗物 4 个（BurningBlood、RingOfTheSnake、Philosopher's Stone、Velvet Choker；可选 Sozu/Ectoplasm）、敌人 5 个（Nibbit、ShrinkerBeetle、Seapunk、Byrdonis、SkulkingColony/coral）；**Fasting 不用伪造 StS2 官方图**：用 `fallback/fasting_custom_badge.svg` 或纯文字并标注“StS1 / 自定义 modifier”。
+  - 放置位置按逐页设计 §1.1.2 表（P0/P4/P5/P6/P7/P9；P1/P2/P3/P8 不放）；尺寸：卡 44–80px 行内/图例、96–120px 展示、遗物 40–56px、敌人 96–144px；PNG/WebP 单张 ≤50–80KB、整页 ≤2MB。
+  - 版权/仓库：`assets/game/` 不提交公开 GitHub（`.gitignore`/主讲机本地）；仓库只留 manifest/README/fallback；若课程要求提交完整网页先和组长确认并仅保留最小必要缩略图与来源。
 
 ## 5. 数据契约与口径
 
@@ -130,7 +129,7 @@ figures/presentation/       关键图 SVG/PNG 导出（供网页回退/报告/�
 8. `README.md`：如何重建 `presentation_data.js`、如何离线打开、anchor 列表、数据来源与限制；build 脚本可重复运行。
 9. 关键图导出 SVG/PNG 到 `figures/presentation/`（至少 Q1 主图、Q5 方差/均值图、Q2/Q3a/Q4 图各 1 张；供报告/视频复用）。
 10. 不改 A/B CSV、不改 Live 代码；PR 到 main，至少一人 review；按第 11 节报告。
-11. 图片按 4.3 落位：关键页有对应卡牌/遗物/敌人图；所有 `<img>` 有 alt/相邻文字；删掉任一图片时 fallback 正常无破图；`assets_manifest.json` 与版权声明/README 完整；`assets/game/` 不进入公开仓库（或按组长确认的替代方案执行）。
+11. 无图版图片槽位：所有 planned 图片位置有占位块 + 固定尺寸 + `alt`/相邻文字；无破图/无 console error；约定路径、`assets_manifest.json` 占位模板、README 声明齐全；用一张临时占位图放在约定路径测试能自动显示、删除后回退正常（测完移除）；不要求实际游戏图片接入。
 
 ## 7. 环境
 
