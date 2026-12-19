@@ -62,6 +62,18 @@
 - `delta_hp_y95` 的 CI 用配对 bootstrap（对 defend/shrug 各自重采样 q95 后取差）。
 - `delta_win` 全为 0（胜率饱和）。
 
+### Q5 方差与尾部补充（2026-12-19，`run_q5_variance.m`）
+
+- 背景：升级一张 Defend 与升级一张 Shrug 都是每次牌组循环 +3 格挡，总数值提升相同；只看均值容易漏掉“稳定性（方差）/尾部风险”差异。
+- 输出：`q5_variance.csv`（逐层方差、SD、方差比及配对 bootstrap CI、q95、P(loss>10)、均值差）+ `q5_variance_summary.csv`（按 policy/总体聚合）。
+- 总体（27 层）：Defend 方差更低 17/27；方差比 bootstrap CI 不含 1 的有 12 层偏向 Defend、3 层偏向 Shrug、12 层不显著；几何平均方差比 0.861、中位数 0.794；q95 更低：Defend 14 / Shrug 7 / 相等 6；P(loss>10) 更低：Defend 14 / Shrug 8；均值差（D−S）平均 −0.827。
+- 按策略：
+  - `defensive`：方差更低 8/9，显著 Defend 6 / Shrug 0；几何平均方差比 0.630（≈方差降 37%）、中位数 0.654；均值差平均 −1.407（9/9 Defend 更低）；q95 更低 Defend 7 / Shrug 1 / 相等 1；P(loss>10) 更低 6/1。
+  - `balanced`：方差更低 5/9，显著 Defend 4 / Shrug 1；几何平均比 0.926；均值差平均 −1.706（9/9 Defend 更低）；q95 更低 7/1/1；P(loss>10) 更低 5/1。
+  - `aggressive`：方差更低 4/9，显著 Defend 2 / Shrug 2；几何平均比 1.097；均值差平均 +0.631（Shrug 更低 8/9）；q95 更低 Defend 0 / Shrug 5 / 相等 4；P(loss>10) 更低 3/6。
+- 典型例子：`q5_def/seapunk/defensive` 方差比 0.28 [0.14,0.49]，SD 1.68 vs 3.20，q95 4 vs 10，均值差仅 −1.87；`q5_atk/shrinker_beetle/balanced` 均值差 −2.53（Defend 更低）但方差比 1.80 [1.31,2.55]，q95 10 vs 10（相等）。
+- 解释：均值、方差、q95、风险阈值为不同统计量；同一 +3 格挡的升级在均值上差异有限（多数 1–2 HP，方向随策略），但方差/尾部在部分分层差异可达数倍。不能说“Defend 全面更好”；应同时报告均值 + 方差/SD + q95/风险。
+
 ## 4. 限制
 
 - 胜率饱和（全胜、无死亡/超时），`win` 只能作为“没有区分度”的说明；不能做胜率平衡结论。
@@ -81,6 +93,7 @@ C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q2.m
 C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q3.m
 C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q4.m
 C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q5.m
+C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q5_variance.m
 C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_ddl2_q1.m
 C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_ddl2_q5.m
 C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_ddl2_fdr.m

@@ -33,6 +33,7 @@ C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q2.m
 C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q3.m
 C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q4.m
 C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q5.m
+C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q5_variance.m
 C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_ddl2_q1.m
 C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_ddl2_q5.m
 C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_ddl2_fdr.m
@@ -55,6 +56,8 @@ C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_ddl2_fdr.m
 | `q4_conditional.csv` | Q4 按首次抽到/打出回合条件统计 |
 | `q4_card_summary.csv` | Q4 四张研究牌汇总对比 |
 | `q5_upgrade.csv` | Q5 Defend−Shrug 配对差值/决策数据 |
+| `q5_variance.csv` | Q5 逐层方差/标准差/方差比及 Bootstrap CI、q95、风险 P(loss>10)（2026-12-19 补充分析） |
+| `q5_variance_summary.csv` | Q5 按 policy/总体聚合的方差与尾部统计（`run_q5_variance.m`） |
 | `q1_response_surface.csv` | Q1 分层二次响应面系数/CI（DDL2） |
 | `q1_response_diagnostics.csv` | Q1 响应面模型 R²/adj/LOO（DDL2） |
 | `q1_iso_curves.csv` | Q1 响应面预测网格（DDL2） |

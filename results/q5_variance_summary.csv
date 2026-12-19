@@ -1,0 +1,5 @@
+policy,n,var_defend_lower,var_defend_lower_sig,var_shrug_lower_sig,var_sig_none,geo_mean_var_ratio,median_var_ratio,mean_delta_hp,mean_lower_defend,mean_lower_shrug,q95_lower_defend,q95_lower_shrug,q95_equal,risk10_lower_defend,risk10_lower_shrug
+aggressive,9,4,2,2,5,1.096961,1.023122,0.631111,1,8,0,5,4,3,6
+defensive,9,8,6,0,3,0.629669,0.653899,-1.406667,9,0,7,1,1,6,1
+balanced,9,5,4,1,4,0.925521,0.908028,-1.705556,9,0,7,1,1,5,1
+all,27,17,12,3,12,0.861450,0.794441,-0.827037,19,8,14,7,6,14,8
