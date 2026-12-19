@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\vendor\sts2-sim\src\Sts2Sim.Core\Sts2Sim.Core.csproj" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
 </Project>

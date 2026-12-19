@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抽牌系统 Live Demo · 杀戮尖塔 2</title>
+<style>
+  :root {
+    --bg: #080d18;
+    --bg-2: #0d1526;
+    --panel: #121c30;
+    --panel-2: #16223a;
+    --line: #24324d;
+    --text: #e8eef8;
+    --muted: #8fa1bd;
+    --faint: #61728f;
+    --sky: #7dd3fc;
+    --cyan: #5eead4;
+    --amber: #fbbf24;
+    --green: #34d399;
+    --rose: #fb7185;
+    --violet: #c4b5fd;
+    --radius: 14px;
+    --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(94, 234, 212, 0.10), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgba(125, 211, 252, 0.08), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  a { color: var(--sky); }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 30px 30px 26px; }
+  header.top {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 24px; margin-bottom: 22px; flex-wrap: wrap;
+  }
+  .eyebrow {
+    color: var(--cyan); font-size: 12px; letter-spacing: 0.14em;
+    text-transform: uppercase; font-weight: 600; margin-bottom: 8px;
+  }
+  h1 { margin: 0 0 8px; font-size: clamp(24px, 3vw, 36px); letter-spacing: -0.01em; line-height: 1.15; }
+  .sub { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 820px; }
+  .top-right { text-align: right; color: var(--muted); font-size: 12.5px; font-family: var(--mono); }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid rgba(251, 191, 36, 0.38);
+    background: rgba(251, 191, 36, 0.10);
+    color: var(--amber);
+    border-radius: 999px; padding: 3px 10px; font-size: 11.5px;
+    font-family: var(--sans); letter-spacing: 0.02em; white-space: nowrap;
+  }
+  .layout { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 1080px) { .layout { grid-template-columns: 1fr; } }
+  .panel {
+    background: linear-gradient(180deg, var(--panel), var(--bg-2));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+  }
+  .panel h2 {
+    font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--faint); margin: 0 0 10px; font-weight: 700;
+  }
+  .scenario-line {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;
+  }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px;
+    border: 1px solid var(--line); background: rgba(255,255,255,0.02);
+    color: var(--muted); border-radius: 8px; padding: 3px 8px;
+  }
+  .chip.vary { color: var(--text); border-color: rgba(94, 234, 212, 0.35); background: rgba(94, 234, 212, 0.07); }
+  .presets { display: grid; gap: 8px; }
+  .preset {
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 10px;
+    width: 100%; text-align: left; cursor: pointer;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 12px; color: var(--text);
+    font-family: var(--sans); transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+  }
+  .preset:hover { border-color: rgba(125, 211, 252, 0.5); background: rgba(125, 211, 252, 0.06); }
+  .preset:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+  .preset[aria-pressed="true"] {
+    border-color: var(--cyan); background: rgba(94, 234, 212, 0.09);
+    box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.25);
+  }
+  .preset .pname { font-weight: 650; font-size: 14px; }
+  .preset .ptag {
+    font-family: var(--mono); font-size: 11px; color: var(--faint);
+    align-self: center; white-space: nowrap;
+  }
+  .preset .pdesc { grid-column: 1 / -1; color: var(--muted); font-size: 12.5px; }
+  .preset .pnote { grid-column: 1 / -1; color: var(--faint); font-size: 11.5px; }
+  .preset[disabled] { opacity: 0.55; cursor: wait; }
+  .slider-block { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .slider-head label { font-size: 13px; font-weight: 650; }
+  .slider-head .val { font-family: var(--mono); color: var(--amber); font-size: 20px; font-weight: 700; }
+  input[type="range"] {
+    width: 100%; accent-color: var(--amber); height: 28px; cursor: pointer;
+  }
+  .slider-scale { display: flex; justify-content: space-between; color: var(--faint); font-family: var(--mono); font-size: 10.5px; margin-top: -3px; }
+  .slider-note { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+  .run-row { display: flex; gap: 10px; align-items: center; margin-top: 16px; }
+  .select-wrap { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12.5px; }
+  select {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 8px; padding: 7px 8px; font-family: var(--mono); font-size: 12.5px;
+  }
+  button.run {
+    flex: 1; cursor: pointer; border: 1px solid rgba(94, 234, 212, 0.55);
+    background: linear-gradient(180deg, rgba(94, 234, 212, 0.22), rgba(94, 234, 212, 0.10));
+    color: #d8fff7; font-weight: 700; font-size: 14px; padding: 10px 14px;
+    border-radius: 10px; font-family: var(--sans);
+  }
+  button.run:hover { background: linear-gradient(180deg, rgba(94, 234, 212, 0.30), rgba(94, 234, 212, 0.14)); }
+  button.run:disabled { opacity: 0.55; cursor: wait; }
+  .explain {
+    margin-top: 14px; padding: 11px 12px; border-radius: 10px;
+    border: 1px dashed var(--line); color: var(--muted); font-size: 12.8px;
+    background: rgba(255, 255, 255, 0.015); min-height: 62px;
+  }
+  .explain b { color: var(--text); font-weight: 650; }
+  .results { display: grid; gap: 16px; }
+  .status-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 12.5px;
+  }
+  .status-left { display: flex; align-items: center; gap: 9px; min-height: 24px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px rgba(94,234,212,0.7); flex: none; }
+  .dot.busy { background: var(--amber); box-shadow: 0 0 10px rgba(251,191,36,0.7); animation: pulse 1s infinite ease-in-out; }
+  .dot.err { background: var(--rose); box-shadow: 0 0 10px rgba(251,113,133,0.7); }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+  .status-title { color: var(--text); font-weight: 650; }
+  .status-meta { font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+  .error-box {
+    display: none; border: 1px solid rgba(251, 113, 133, 0.5);
+    background: rgba(251, 113, 133, 0.10); color: #ffd5db;
+    border-radius: 10px; padding: 10px 12px; font-size: 13px;
+  }
+  .error-box.show { display: block; }
+  .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 760px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .stat {
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px;
+    position: relative; overflow: hidden;
+  }
+  .stat .label { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .stat .label .pair { font-size: 10.5px; font-family: var(--mono); color: var(--faint); }
+  .stat .value { font-size: 30px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.15; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .stat .value.cur { color: var(--amber); }
+  .stat .base-line { color: var(--muted); font-size: 12px; margin-top: 3px; font-family: var(--mono); }
+  .stat .delta { font-size: 12px; margin-top: 5px; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .delta.good { color: var(--green); }
+  .delta.bad { color: var(--rose); }
+  .delta.same { color: var(--faint); }
+  .chart-panel { padding-bottom: 14px; }
+  .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+  .chart-head h2 { margin: 0; color: var(--text); font-size: 14px; letter-spacing: 0.02em; text-transform: none; }
+  .legend { display: flex; gap: 14px; color: var(--muted); font-size: 12px; align-items: center; }
+  .legend .item { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+  .swatch.base { border: 1.5px solid var(--sky); background: rgba(125, 211, 252, 0.12); }
+  .swatch.cur { background: rgba(251, 191, 36, 0.75); border: 1px solid var(--amber); }
+  #hist { width: 100%; height: 290px; display: block; }
+  .chart-foot { color: var(--faint); font-size: 12px; font-family: var(--mono); margin-top: 2px; min-height: 18px; }
+  .paired-panel { display: grid; gap: 8px; }
+  .paired-main { display: flex; gap: 26px; flex-wrap: wrap; align-items: baseline; }
+  .paired-main .big { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .paired-main .big.good { color: var(--green); }
+  .paired-main .big.bad { color: var(--rose); }
+  .paired-main .big.same { color: var(--muted); }
+  .paired-main .ci { color: var(--muted); font-family: var(--mono); font-size: 12.5px; }
+  .paired-label { color: var(--muted); font-size: 12.5px; }
+  .run-meta { color: var(--faint); font-size: 12px; font-family: var(--mono); display: flex; gap: 18px; flex-wrap: wrap; }
+  .official-check { color: var(--muted); font-size: 12px; }
+  .official-check.ok { color: var(--green); }
+  .official-check.warn { color: var(--amber); }
+  footer.foot {
+    margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line);
+    color: var(--faint); font-size: 12px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  footer.foot code { font-family: var(--mono); color: var(--muted); }
+  .loading-veil {
+    position: fixed; inset: 0; background: rgba(8, 13, 24, 0.52);
+    display: none; align-items: center; justify-content: center; z-index: 20;
+    backdrop-filter: blur(2px);
+  }
+  .loading-veil.show { display: flex; }
+  .loading-card {
+    border: 1px solid var(--line); background: var(--panel); border-radius: 14px;
+    padding: 18px 22px; display: flex; gap: 12px; align-items: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45); font-size: 14px;
+  }
+  .spinner {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid rgba(94, 234, 212, 0.25); border-top-color: var(--cyan);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">PKU 数值方法 · 期末展示 Live Demo</div>
+      <h1>改一个设计参数，看结果分布怎么动</h1>
+      <p class="sub">
+        高保真单战斗模拟器 + 蒙特卡洛：同一副牌、同一个敌人、同一批随机种子，只改一个设计参数。
+        每次现场模拟 100 个 seeds，并和 baseline 做同种子配对比较。
+      </p>
+    </div>
+    <div class="top-right">
+      <span class="badge">现场演示 · 非正式实验矩阵</span>
+      <div style="margin-top:8px">StS2 v0.114.0 · C# sts2-sim</div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel controls">
+      <h2>固定场景</h2>
+      <div class="scenario-line">
+        <span class="chip">Ironclad · q1_bash</span>
+        <span class="chip">Seapunk (48 HP)</span>
+        <span class="chip">balanced AI</span>
+        <span class="chip">100 seeds / 格</span>
+      </div>
+      <h2>实验预设（点击即运行）</h2>
+      <div class="presets" id="presets"></div>
+
+      <div class="slider-block">
+        <div class="slider-head">
+          <label for="strikeSlider">StrikeIronclad.damage</label>
+          <span class="val" id="strikeVal">6</span>
+        </div>
+        <input id="strikeSlider" type="range" min="4" max="10" step="1" value="6"
+               aria-label="StrikeIronclad damage">
+        <div class="slider-scale"><span>4</span><span>6（原版）</span><span>10</span></div>
+        <p class="slider-note">在「当前预设」上叠加单卡伤害；松手自动运行。</p>
+      </div>
+
+      <div class="run-row">
+        <span class="select-wrap">
+          <label for="seedsSelect">seeds</label>
+          <select id="seedsSelect">
+            <option value="50">50</option>
+            <option value="100" selected>100</option>
+            <option value="200">200</option>
+          </select>
+        </span>
+        <button class="run" id="runBtn">运行当前设置</button>
+      </div>
+
+      <div class="explain" id="explain"></div>
+    </section>
+
+    <section class="results">
+      <div class="status-row">
+        <div class="status-left">
+          <span class="dot" id="statusDot"></span>
+          <span class="status-title" id="statusTitle">准备就绪</span>
+          <span class="status-meta" id="statusConfig"></span>
+        </div>
+        <span class="status-meta" id="statusElapsed"></span>
+      </div>
+      <div class="error-box" id="errorBox"></div>
+
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="label"><span>平均战损 HP loss</span><span class="pair">均值</span></div>
+          <div class="value cur" id="curMean">–</div>
+          <div class="base-line">基线 <span id="baseMean">–</span></div>
+          <div class="delta same" id="deltaMean">–</div>
+        </div>
+        <div class="stat">
+          <div class="label"><span>95% 分位 q95</span><span class="pair">尾部</span></div>
+          <div class="value cur" id="curQ95">–</div>
+          <div class="base-line">基线 <span id="baseQ95">–</span></div>
+          <div class="delta same" id="deltaQ95">–</div>
+        </div>
+        <div class="stat">
+          <div class="label"><span>平均回合 turns</span><span class="pair">节奏</span></div>
+          <div class="value cur" id="curTurns">–</div>
+          <div class="base-line">基线 <span id="baseTurns">–</span></div>
+          <div class="delta same" id="deltaTurns">–</div>
+        </div>
+        <div class="stat">
+          <div class="label"><span>胜率 win rate</span><span class="pair">饱和</span></div>
+          <div class="value cur" id="curWin">–</div>
+          <div class="base-line">基线 <span id="baseWin">–</span></div>
+          <div class="delta same" id="deltaWin">–</div>
+        </div>
+      </div>
+
+      <div class="panel chart-panel">
+        <div class="chart-head">
+          <h2>战损分布（每 seed 一场）</h2>
+          <div class="legend">
+            <span class="item"><span class="swatch base"></span>基线</span>
+            <span class="item"><span class="swatch cur"></span>当前</span>
+          </div>
+        </div>
+        <canvas id="hist" aria-label="战损分布直方图"></canvas>
+        <div class="chart-foot" id="chartFoot"></div>
+      </div>
+
+      <div class="panel paired-panel">
+        <h2>同种子配对比较</h2>
+        <div class="paired-main">
+          <div>
+            <div class="paired-label">当前 − 基线（每 seed 配对差，负 = 更少掉血）</div>
+            <span class="big same" id="pairedMean">–</span>
+            <span class="ci" id="pairedCi"></span>
+          </div>
+          <div>
+            <div class="paired-label">配对差 q95</div>
+            <span class="big same" id="pairedQ95">–</span>
+          </div>
+        </div>
+        <div class="run-meta">
+          <span id="metaCurrent">–</span>
+          <span id="metaBaseline">–</span>
+          <span id="metaTime">–</span>
+        </div>
+        <div class="official-check" id="officialCheck"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>数据 / 模拟：<code>sts2-sim v0.114.0</code>，单战斗、固定敌人、洗牌为唯一随机源；结果对应 <code>combat_hp_loss</code>。</span>
+    <span>正式结论来自 <code>results/</code> 预计算矩阵（171 格 × 100 seeds = 17,100 场）；本页为探索性演示。</span>
+  </footer>
+</div>
+
+<div class="loading-veil" id="loadingVeil">
+  <div class="loading-card">
+    <span class="spinner"></span>
+    <span id="loadingText">正在模拟…</span>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const fmt2 = (x) => (Math.round(x * 100) / 100).toFixed(2);
+  const fmt1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
+  const fmtSigned = (x, digits = 2) => {
+    const v = Math.abs(x) < 0.005 ? 0 : x;
+    const s = v.toFixed(digits);
+    return (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(parseFloat(s)).toFixed(digits);
+  };
+  const fmtNum = (x) => Number.isInteger(x) ? String(x) : fmt1(x);
+
+  const RELIC_LABEL = {
+    none: "无",
+    philosophers_stone: "Philosopher's Stone",
+    velvet_choker: "Velvet Choker",
+    fasting: "Fasting（自定义）",
+    fasting_plus: "Fasting+（自定义）",
+  };
+
+  const PRESETS = [
+    {
+      id: "baseline", name: "Baseline", tag: "基线",
+      desc: "3 能量 · 每回合抽 5 · 无遗物 · Strike 6",
+      note: "官方 Q1 基线（E0015，结果应与正式矩阵一致）",
+      energy: 3, draw: 5, relic: "none", strike: null,
+      explain: "<b>Baseline：</b> Ironclad 初始牌组（5 Strike / 4 Defend / 1 Bash）对 Seapunk，balanced 策略。后续所有改动都和这一组做同种子配对。",
+    },
+    {
+      id: "free_energy", name: "Free +1 Energy", tag: "能量基准",
+      desc: "4 能量 · 每回合抽 5 · 无遗物",
+      note: "Q1 已显示能量边际收益递减",
+      energy: 4, draw: 5, relic: "none", strike: null,
+      explain: "<b>Free +1 Energy：</b> 先看“白送 1 点能量”的收益上限。Q1 中 3→4 能量的平均战损只从 8.16 降到 4.51（约 −3.65），远小于 2→3 的悬崖。",
+    },
+    {
+      id: "philosophers_stone", name: "Philosopher's Stone", tag: "代价①",
+      desc: "+1 能量，敌人 +1 力量",
+      note: "能量的代价：敌人每击更疼",
+      energy: 3, draw: 5, relic: "philosophers_stone", strike: null,
+      explain: "<b>Philosopher's Stone：</b> +1 最大能量，但敌人 +1 力量。和 Free +1 Energy 比，差值就是“敌人变强”的代价；看均值与 q95 一起移动。",
+    },
+    {
+      id: "velvet_choker", name: "Velvet Choker", tag: "代价②",
+      desc: "+1 能量，每回合最多打 6 张",
+      note: "本牌组每回合通常 ≤ 4–5 张，上限可能不触发",
+      energy: 3, draw: 5, relic: "velvet_choker", strike: null,
+      explain: "<b>Velvet Choker：</b> +1 能量，每回合最多 6 张。本牌组没有 0 费牌、能量 4 时每回合最多打 4 张，6 张上限通常不约束 —— 所以结果接近 Free +1 Energy。这正是单战斗/小牌组看不到“出牌上限”代价的例子。",
+    },
+    {
+      id: "fasting", name: "Fasting", tag: "跨资源",
+      desc: "−1 能量，+3 力量 +3 敏捷",
+      note: "能量 ↔ 属性交换（StS1 卡，自定义 modifier 复刻）",
+      energy: 3, draw: 5, relic: "fasting", strike: null,
+      explain: "<b>Fasting：</b> 每回合少 1 能量（变回 2 能量），换 +3 力量 +3 敏捷。对照 Q1 的 2 能量格（平均战损 32.67），看属性能否补回能量悬崖。",
+    },
+    {
+      id: "fasting_plus", name: "Fasting+", tag: "升级版",
+      desc: "−1 能量，+4 力量 +4 敏捷",
+      note: "与 Fasting 对比升级收益",
+      energy: 3, draw: 5, relic: "fasting_plus", strike: null,
+      explain: "<b>Fasting+：</b> 同样是 −1 能量，属性加成从 +3/+3 提到 +4/+4。看 1 点力量/敏捷的边际价值，以及和 3 能量基线还差多少。",
+    },
+  ];
+
+  const BASELINE_CFG = { energy: 3, draw: 5, relic: "none", strike: null };
+
+  const state = {
+    presetId: "baseline",
+    energy: 3,
+    draw: 5,
+    relic: "none",
+    strike: null,       // null = 原版 Strike 6
+    seeds: 100,
+    busy: false,
+  };
+
+  let meta = null;
+  let baseResult = null;
+  let currentResult = null;
+
+  function payloadFor(cfg, seeds) {
+    return {
+      energy: cfg.energy,
+      draw: cfg.draw,
+      relic: cfg.relic,
+      strikeDamage: cfg.strike,
+      seeds,
+    };
+  }
+
+  function renderPresets() {
+    const host = $("presets");
+    host.innerHTML = "";
+    for (const p of PRESETS) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "preset";
+      btn.dataset.id = p.id;
+      btn.setAttribute("aria-pressed", p.id === state.presetId && state.strike === null ? "true" : "false");
+      btn.disabled = state.busy;
+      btn.innerHTML = `
+        <span class="pname">${p.name}</span>
+        <span class="ptag">${p.tag}</span>
+        <span class="pdesc">${p.desc}</span>
+        <span class="pnote">${p.note}</span>
+      `;
+      btn.addEventListener("click", () => {
+        if (state.busy) return;
+        selectPreset(p.id, true);
+      });
+      host.appendChild(btn);
+    }
+  }
+
+  function selectPreset(id, run) {
+    const p = PRESETS.find((x) => x.id === id);
+    if (!p) return;
+    state.presetId = id;
+    state.energy = p.energy;
+    state.draw = p.draw;
+    state.relic = p.relic;
+    state.strike = null;
+    $("strikeSlider").value = "6";
+    $("strikeVal").textContent = "6";
+    renderPresets();
+    renderExplain();
+    if (run) runCurrent();
+  }
+
+  function renderExplain() {
+    const base = PRESETS.find((x) => x.id === state.presetId);
+    let html = base ? base.explain : "";
+    if (state.strike !== null) {
+      html = `<b>Strike 滑条：</b>保持当前预设（${base ? base.name : "自定义"}），把 <code>StrikeIronclad.damage</code> 从 6 改为 <b>${state.strike}</b>。看单卡数值变化对均值、q95 和分布形状的影响。` +
+             (base && base.id !== "baseline" ? `（当前还叠加了 ${base.name}）` : "");
+    }
+    $("explain").innerHTML = html;
+  }
+
+  function renderConfigChips() {
+    const effective = state.energy + (state.relic === "philosophers_stone" || state.relic === "velvet_choker" ? 1 : (state.relic === "fasting" || state.relic === "fasting_plus" ? -1 : 0));
+    $("statusConfig").textContent = `${effective} 能量 · 抽 ${state.draw} · ${state.relic === "none" ? "无遗物" : RELIC_LABEL[state.relic]} · Strike ${state.strike ?? 6}`;
+  }
+
+  function setBusy(busy, text) {
+    state.busy = busy;
+    $("runBtn").disabled = busy;
+    $("strikeSlider").disabled = busy;
+    $("seedsSelect").disabled = busy;
+    renderPresets();
+    $("loadingVeil").classList.toggle("show", busy);
+    if (text) $("loadingText").textContent = text;
+    const dot = $("statusDot");
+    dot.classList.toggle("busy", busy);
+    if (!busy && !dot.classList.contains("err")) dot.classList.remove("busy");
+  }
+
+  function showError(message) {
+    const box = $("errorBox");
+    box.textContent = message;
+    box.classList.toggle("show", !!message);
+    $("statusDot").classList.toggle("err", !!message);
+    if (!message) $("statusDot").classList.remove("err");
+  }
+
+  async function requestSim(payload) {
+    const res = await fetch("/api/simulate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    let body = null;
+    try { body = await res.json(); } catch (_) { /* ignore */ }
+    if (!res.ok) {
+      const msg = body && body.error ? body.error : `HTTP ${res.status}`;
+      throw new Error(msg);
+    }
+    return body;
+  }
+
+  async function ensureBaseline(seeds) {
+    if (baseResult && baseResult.seeds === seeds) return baseResult;
+    setBusy(true, `正在计算基线（${seeds} seeds）…`);
+    baseResult = await requestSim(payloadFor(BASELINE_CFG, seeds));
+    return baseResult;
+  }
+
+  async function runCurrent() {
+    if (state.busy) return;
+    showError("");
+    const seeds = state.seeds;
+    const cfg = { energy: state.energy, draw: state.draw, relic: state.relic, strike: state.strike };
+    try {
+      await ensureBaseline(seeds);
+      const isBaseline = cfg.energy === BASELINE_CFG.energy &&
+        cfg.draw === BASELINE_CFG.draw &&
+        cfg.relic === BASELINE_CFG.relic &&
+        cfg.strike === null;
+      if (isBaseline) {
+        currentResult = baseResult;
+      } else {
+        setBusy(true, `正在模拟 ${seeds} 场…`);
+        $("statusTitle").textContent = "模拟中";
+        currentResult = await requestSim(payloadFor(cfg, seeds));
+      }
+      setBusy(false);
+      renderResults();
+    } catch (err) {
+      setBusy(false);
+      showError(`模拟失败：${err.message}`);
+      $("statusTitle").textContent = "出错";
+    }
+  }
+
+  function deltaClass(delta, lowerIsBetter) {
+    if (Math.abs(delta) < 0.005) return "same";
+    const better = lowerIsBetter ? delta < 0 : delta > 0;
+    return better ? "good" : "bad";
+  }
+
+  function setDelta(el, delta, digits, lowerIsBetter, suffix = "") {
+    el.className = `delta ${deltaClass(delta, lowerIsBetter)}`;
+    el.textContent = `相对基线 ${fmtSigned(delta, digits)}${suffix}`;
+  }
+
+  function renderResults() {
+    if (!currentResult || !baseResult) return;
+    const cur = currentResult;
+    const base = baseResult;
+    if (!cur.summary || !base.summary) return;
+
+    $("curMean").textContent = fmt2(cur.summary.hpMean);
+    $("curQ95").textContent = fmtNum(cur.summary.hpQ95);
+    $("curTurns").textContent = fmt2(cur.summary.turnsMean);
+    $("curWin").textContent = `${Math.round(cur.summary.winRate * 100)}%`;
+    $("baseMean").textContent = fmt2(base.summary.hpMean);
+    $("baseQ95").textContent = fmtNum(base.summary.hpQ95);
+    $("baseTurns").textContent = fmt2(base.summary.turnsMean);
+    $("baseWin").textContent = `${Math.round(base.summary.winRate * 100)}%`;
+
+    setDelta($("deltaMean"), cur.summary.hpMean - base.summary.hpMean, 2, true);
+    setDelta($("deltaQ95"), cur.summary.hpQ95 - base.summary.hpQ95, 1, true);
+    setDelta($("deltaTurns"), cur.summary.turnsMean - base.summary.turnsMean, 2, true);
+    const winDelta = cur.summary.winRate - base.summary.winRate;
+    $("deltaWin").className = `delta ${Math.abs(winDelta) < 1e-9 ? "same" : deltaClass(winDelta, false)}`;
+    $("deltaWin").textContent = Math.abs(winDelta) < 1e-9
+      ? "相对基线 ±0"
+      : `相对基线 ${fmtSigned(winDelta * 100, 1)} pp`;
+
+    drawHistogram(base.hpLosses, cur.hpLosses);
+
+    const paired = pairedDiff(base.hpLosses, cur.hpLosses);
+    const pEl = $("pairedMean");
+    const cEl = $("pairedCi");
+    if (paired) {
+      pEl.textContent = fmtSigned(paired.mean, 2);
+      pEl.className = `big ${deltaClass(paired.mean, true)}`;
+      cEl.textContent = `  95% CI [${paired.lo >= 0 ? "+" : "−"}${Math.abs(paired.lo).toFixed(2)}, ${paired.hi >= 0 ? "+" : "−"}${Math.abs(paired.hi).toFixed(2)}] · n=${paired.n}`;
+      const q95d = cur.summary.hpQ95 - base.summary.hpQ95;
+      const qEl = $("pairedQ95");
+      qEl.textContent = fmtSigned(q95d, 1);
+      qEl.className = `big ${deltaClass(q95d, true)}`;
+    } else {
+      pEl.textContent = "–";
+      pEl.className = "big same";
+      cEl.textContent = "";
+      $("pairedQ95").textContent = "–";
+      $("pairedQ95").className = "big same";
+    }
+
+    $("metaCurrent").textContent = `当前：${cur.effectiveEnergy} 能量 · 抽 ${cur.draw} · ${cur.relic === "none" ? "无遗物" : RELIC_LABEL[cur.relic]} · Strike ${fmtNum(cur.strikeDamage)}`;
+    $("metaBaseline").textContent = `基线：3 能量 · 抽 5 · 无遗物 · Strike 6`;
+    $("metaTime").textContent = cur.cached
+      ? `命中缓存 · ${cur.seeds} seeds`
+      : `本次 ${Math.round(cur.elapsedMs)} ms · ${cur.seeds} seeds · ${(cur.seeds / Math.max(cur.elapsedMs, 1) * 1000).toFixed(0)} 场/秒`;
+
+    const preset = PRESETS.find((p) => p.id === state.presetId);
+    $("statusTitle").textContent = state.strike !== null
+      ? `自定义 · ${preset ? preset.name : ""} + Strike ${state.strike}`
+      : (preset ? preset.name : "自定义");
+    $("statusElapsed").textContent = cur.cached ? "cached" : `${Math.round(cur.elapsedMs)} ms`;
+    renderConfigChips();
+    renderOfficialCheck(base);
+  }
+
+  function RELIC_DELTA(relic) {
+    if (relic === "philosophers_stone" || relic === "velvet_choker") return 1;
+    if (relic === "fasting" || relic === "fasting_plus") return -1;
+    return 0;
+  }
+
+  function renderOfficialCheck(base) {
+    const el = $("officialCheck");
+    if (!meta || !meta.officialBaseline) { el.textContent = ""; return; }
+    const off = meta.officialBaseline;
+    if (base.seeds !== off.seeds) {
+      el.className = "official-check";
+      el.textContent = `官方基线 E0015 为 ${off.seeds} seeds：均值 ${fmt2(off.hpMean)}，q95 ${off.hpQ95}；当前基线 ${base.seeds} seeds。`;
+      return;
+    }
+    const okMean = Math.abs(base.summary.hpMean - off.hpMean) < 0.0051;
+    const okTurns = Math.abs(base.summary.turnsMean - off.turnsMean) < 0.0051;
+    const okQ95 = Math.abs(base.summary.hpQ95 - off.hpQ95) < 0.051;
+    if (okMean && okTurns && okQ95) {
+      el.className = "official-check ok";
+      el.textContent = `✓ 基线校验：与官方 results/summary.csv（E0015）一致 — 均值 ${fmt2(off.hpMean)}，q95 ${fmtNum(off.hpQ95)}，回合 ${fmt2(off.turnsMean)}。`;
+    } else {
+      el.className = "official-check warn";
+      el.textContent = `基线校验：官方 E0015 均值 ${fmt2(off.hpMean)} / q95 ${off.hpQ95} / 回合 ${fmt2(off.turnsMean)}；本地 ${fmt2(base.summary.hpMean)} / ${fmtNum(base.summary.hpQ95)} / ${fmt2(base.summary.turnsMean)}。`;
+    }
+  }
+
+  function pairedDiff(baseArr, curArr) {
+    if (!Array.isArray(baseArr) || !Array.isArray(curArr)) return null;
+    const n = Math.min(baseArr.length, curArr.length);
+    if (n < 2) return null;
+    let sum = 0;
+    const d = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const v = curArr[i] - baseArr[i];
+      d[i] = v; sum += v;
+    }
+    const mean = sum / n;
+    let ss = 0;
+    for (let i = 0; i < n; i++) { const e = d[i] - mean; ss += e * e; }
+    const sd = Math.sqrt(ss / (n - 1));
+    const half = 1.96 * sd / Math.sqrt(n);
+    return { mean, lo: mean - half, hi: mean + half, n };
+  }
+
+  function chooseBinWidth(maxValue) {
+    const candidates = [1, 2, 4, 5, 10, 20];
+    for (const w of candidates) {
+      if (maxValue / w <= 20) return w;
+    }
+    return 40;
+  }
+
+  function drawHistogram(baseArr, curArr) {
+    const canvas = $("hist");
+    const rect = canvas.getBoundingClientRect();
+    const cssW = Math.max(320, rect.width);
+    const cssH = 290;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    if (!Array.isArray(baseArr) || !Array.isArray(curArr)) return;
+    const allMax = Math.max(1, ...baseArr, ...curArr);
+    const binW = chooseBinWidth(allMax);
+    const nBins = Math.floor(allMax / binW) + 1;
+    const baseCounts = new Array(nBins).fill(0);
+    const curCounts = new Array(nBins).fill(0);
+    for (const v of baseArr) baseCounts[Math.min(nBins - 1, Math.floor(v / binW))]++;
+    for (const v of curArr) curCounts[Math.min(nBins - 1, Math.floor(v / binW))]++;
+    const maxCount = Math.max(1, ...baseCounts, ...curCounts);
+
+    const pad = { l: 42, r: 14, t: 16, b: 40 };
+    const plotW = cssW - pad.l - pad.r;
+    const plotH = cssH - pad.t - pad.b;
+    const x = (i) => pad.l + (i / nBins) * plotW;
+    const y = (c) => pad.t + plotH - (c / maxCount) * plotH;
+
+    // grid + y ticks
+    ctx.font = '11px ui-monospace, "Cascadia Mono", Consolas, monospace';
+    ctx.fillStyle = "#61728f";
+    ctx.strokeStyle = "rgba(143,161,189,0.14)";
+    ctx.lineWidth = 1;
+    const yTickStep = niceStep(maxCount, 4);
+    for (let t = 0; t <= maxCount; t += yTickStep) {
+      const yy = Math.round(y(t)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(pad.l + plotW, yy); ctx.stroke();
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(String(t), pad.l - 7, yy);
+    }
+
+    // bars: baseline (wide outline + light fill), current (narrower fill)
+    for (let i = 0; i < nBins; i++) {
+      const slotW = plotW / nBins;
+      const gap = Math.max(1, slotW * 0.12);
+      const baseW = slotW - gap * 2;
+      if (baseCounts[i] > 0) {
+        const bx = x(i) + gap;
+        const by = y(baseCounts[i]);
+        ctx.fillStyle = "rgba(125, 211, 252, 0.14)";
+        ctx.strokeStyle = "rgba(125, 211, 252, 0.85)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.rect(bx + 0.5, by + 0.5, Math.max(1, baseW - 1), Math.max(0, pad.t + plotH - by - 0.5));
+        ctx.fill(); ctx.stroke();
+      }
+      if (curCounts[i] > 0) {
+        const cw = Math.max(2, baseW * 0.62);
+        const cx = x(i) + gap + (baseW - cw) / 2;
+        const cy = y(curCounts[i]);
+        const grad = ctx.createLinearGradient(0, cy, 0, pad.t + plotH);
+        grad.addColorStop(0, "rgba(251, 191, 36, 0.92)");
+        grad.addColorStop(1, "rgba(251, 146, 60, 0.45)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.rect(cx, cy, cw, Math.max(0, pad.t + plotH - cy));
+        ctx.fill();
+      }
+    }
+
+    // x axis
+    ctx.strokeStyle = "rgba(143,161,189,0.35)";
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t + plotH + 0.5); ctx.lineTo(pad.l + plotW, pad.t + plotH + 0.5); ctx.stroke();
+    const xTickStepBins = Math.max(1, Math.ceil(nBins / 8));
+    ctx.fillStyle = "#8fa1bd";
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for (let i = 0; i <= nBins; i += xTickStepBins) {
+      const xx = x(i);
+      ctx.fillText(String(i * binW), xx, pad.t + plotH + 8);
+      ctx.strokeStyle = "rgba(143,161,189,0.28)";
+      ctx.beginPath(); ctx.moveTo(xx + 0.5, pad.t + plotH); ctx.lineTo(xx + 0.5, pad.t + plotH + 4); ctx.stroke();
+    }
+    ctx.fillStyle = "#61728f";
+    ctx.textAlign = "left";
+    ctx.fillText("HP loss（combat_hp_loss）", pad.l, cssH - 16);
+    ctx.textAlign = "right";
+    ctx.fillText(`bin = ${binW} HP`, pad.l + plotW, cssH - 16);
+
+    $("chartFoot").textContent =
+      `基线 n=${baseArr.length} · 均值 ${fmt2(baseArr.reduce((a, b) => a + b, 0) / baseArr.length)} · 当前 n=${curArr.length} · 当前均值 ${fmt2(curArr.reduce((a, b) => a + b, 0) / curArr.length)}`;
+  }
+
+  function niceStep(maxValue, targetTicks) {
+    const raw = Math.max(1, maxValue / targetTicks);
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const norm = raw / mag;
+    const step = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
+    return step * mag;
+  }
+
+  function bindEvents() {
+    $("runBtn").addEventListener("click", () => { if (!state.busy) runCurrent(); });
+
+    $("strikeSlider").addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      $("strikeVal").textContent = String(v);
+      state.strike = v === 6 ? null : v;
+      renderExplain();
+      renderConfigChips();
+    });
+    $("strikeSlider").addEventListener("change", () => {
+      if (!state.busy) runCurrent();
+    });
+
+    $("seedsSelect").addEventListener("change", (e) => {
+      if (state.busy) return;
+      state.seeds = Number(e.target.value);
+      baseResult = null;
+      runCurrent();
+    });
+
+    window.addEventListener("resize", () => {
+      if (baseResult && currentResult) drawHistogram(baseResult.hpLosses, currentResult.hpLosses);
+    });
+  }
+
+  function applyQuery() {
+    const q = new URLSearchParams(window.location.search);
+    let wantsRun = false;
+    const presetId = q.get("preset");
+    if (presetId) {
+      const p = PRESETS.find((x) => x.id === presetId);
+      if (p) {
+        state.presetId = p.id;
+        state.energy = p.energy;
+        state.draw = p.draw;
+        state.relic = p.relic;
+        wantsRun = true;
+      }
+    }
+    const strike = Number(q.get("strike"));
+    if (Number.isInteger(strike) && strike >= 4 && strike <= 10) {
+      state.strike = strike === 6 ? null : strike;
+      $("strikeSlider").value = String(strike);
+      $("strikeVal").textContent = String(strike);
+      wantsRun = true;
+    }
+    const seeds = Number(q.get("seeds"));
+    if ([50, 100, 200].includes(seeds)) {
+      state.seeds = seeds;
+      $("seedsSelect").value = String(seeds);
+    }
+    return wantsRun;
+  }
+
+  async function boot() {
+    const wantsRun = applyQuery();
+    renderPresets();
+    renderExplain();
+    renderConfigChips();
+    bindEvents();
+    try {
+      const res = await fetch("/api/meta");
+      if (res.ok) meta = await res.json();
+    } catch (_) { /* meta is optional */ }
+    try {
+      await ensureBaseline(state.seeds);
+      setBusy(false);
+      if (wantsRun) {
+        await runCurrent();
+      } else {
+        currentResult = baseResult;
+        renderResults();
+        $("statusTitle").textContent = "Baseline · 已加载";
+      }
+    } catch (err) {
+      setBusy(false);
+      showError(`无法连接本地模拟服务：${err.message}。请先运行 \`dotnet run -c Release --project code/SimRunner -- --serve\`。`);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", boot);
+})();
+</script>
+</body>
+</html>

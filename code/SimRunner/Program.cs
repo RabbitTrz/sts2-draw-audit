@@ -1,6 +1,8 @@
 using System.Globalization;
+using System.Reflection;
 using System.Text;
 using Sts2Sim.Core.Combat;
+using Sts2Sim.Core.Commands;
 using Sts2Sim.Core.Content;
 using Sts2Sim.Core.Content.Acts;
 using Sts2Sim.Core.Entities.Cards;
@@ -12,6 +14,8 @@ using Sts2Sim.Core.Models;
 using Sts2Sim.Core.Models.Cards;
 using Sts2Sim.Core.Models.Characters;
 using Sts2Sim.Core.Models.Monsters;
+using Sts2Sim.Core.Models.Powers;
+using Sts2Sim.Core.Models.Relics;
 using Sts2Sim.Core.Runs;
 
 namespace SimRunner;
@@ -154,6 +158,11 @@ public static class Program
 
         Dictionary<string, EnemySpec> enemies = LoadEnemies(Path.Combine(dataDir, "enemies.csv"));
         Dictionary<string, IReadOnlyList<Type>> decks = LoadDecks(Path.Combine(dataDir, "decks.csv"));
+        if (args.Contains("--serve", StringComparer.OrdinalIgnoreCase))
+        {
+            return await DemoServer.RunAsync(args, maxTurns);
+        }
+
         List<ExperimentSpec> experiments = LoadExperiments(experimentsPath);
         DateTimeOffset started = DateTimeOffset.Now;
         int totalRuns = experiments.Sum(e => e.Seeds);
@@ -218,13 +227,18 @@ public static class Program
     internal static void InitializeModelDb()
     {
         ModelDb.ResetForTests();
-        ModelDb.Init(ContentRegistry.AllTypes.Concat(new[] { typeof(ExperimentTuningRelic) }));
+        ModelDb.Init(ContentRegistry.AllTypes.Concat(new[]
+        {
+            typeof(ExperimentTuningRelic),
+            typeof(DemoFastingRelic),
+        }));
     }
 
     internal static async Task<RunResult> RunOneAsync(
         ExperimentSpec experiment,
         string seed,
-        int maxTurns)
+        int maxTurns,
+        DemoConfig? demo = null)
     {
         var runState = new RunState(seed, new Overgrowth());
         CharacterModel character = experiment.CharacterId.ToLowerInvariant() switch
@@ -237,6 +251,14 @@ public static class Program
         runState.AddPlayer(player);
         ReplaceDeck(player, experiment.DeckId, experiment.UpgradeVariant);
         AddTuningRelic(player, experiment.Energy - 3, experiment.Draw - 5);
+        if (demo is not null)
+        {
+            AddDemoRelic(player, demo);
+            if (demo.StrikeDamage is decimal strikeDamage)
+            {
+                OverrideStrikeDamage(player, strikeDamage);
+            }
+        }
 
         var combatState = new CombatState(runState);
         var selection = new SelectionAudit();
@@ -250,6 +272,10 @@ public static class Program
         var engine = new CombatEngine(combatState);
 
         await engine.StartCombatAsync();
+        if (demo is not null)
+        {
+            await ApplyDemoStartEffectsAsync(combatState, player, enemy, demo);
+        }
 
         int turn = 1;
         int firstDrawTurn = -1;
@@ -423,6 +449,75 @@ public static class Program
         tuning.DrawDelta = drawDelta;
         tuning.AssignOwner(player);
         player.AddRelicInternal(tuning);
+    }
+
+    private static readonly FieldInfo StrikeDamageField =
+        typeof(StrikeIronclad).GetField("_damage", BindingFlags.Instance | BindingFlags.NonPublic)
+        ?? throw new InvalidOperationException("StrikeIronclad._damage field not found.");
+
+    private static void OverrideStrikeDamage(Player player, decimal damage)
+    {
+        foreach (StrikeIronclad card in player.Deck.Cards.OfType<StrikeIronclad>())
+        {
+            StrikeDamageField.SetValue(card, damage);
+        }
+    }
+
+    private static void AddDemoRelic(Player player, DemoConfig demo)
+    {
+        switch (DemoServer.NormalizeRelic(demo.Relic))
+        {
+            case "none":
+                return;
+            case "philosophers_stone":
+                AddRelicCopy<PhilosophersStone>(player);
+                return;
+            case "velvet_choker":
+                AddRelicCopy<VelvetChoker>(player);
+                return;
+            case "fasting":
+            case "fasting_plus":
+                var fasting = (DemoFastingRelic)ModelDb.Relic<DemoFastingRelic>().MutableClone();
+                decimal gain = DemoServer.NormalizeRelic(demo.Relic) == "fasting_plus" ? 4m : 3m;
+                fasting.StrengthGain = gain;
+                fasting.DexterityGain = gain;
+                fasting.AssignOwner(player);
+                player.AddRelicInternal(fasting);
+                return;
+            default:
+                throw new InvalidOperationException($"Unsupported demo relic '{demo.Relic}'.");
+        }
+    }
+
+    private static void AddRelicCopy<T>(Player player) where T : RelicModel
+    {
+        var relic = (RelicModel)ModelDb.Relic<T>().MutableClone();
+        relic.AssignOwner(player);
+        player.AddRelicInternal(relic);
+    }
+
+    private static async Task ApplyDemoStartEffectsAsync(
+        CombatState combatState,
+        Player player,
+        Creature enemy,
+        DemoConfig demo)
+    {
+        switch (DemoServer.NormalizeRelic(demo.Relic))
+        {
+            case "philosophers_stone":
+                // Direct runner adds monsters without room/creature-added hooks, so apply the
+                // relic's enemy Strength manually (the relic itself still supplies +1 max energy).
+                await PowerCmd.Apply<StrengthPower>(combatState, enemy, 1m, null, null);
+                return;
+            case "fasting":
+            case "fasting_plus":
+                DemoFastingRelic fasting = player.Relics.OfType<DemoFastingRelic>().Single();
+                await PowerCmd.Apply<StrengthPower>(
+                    combatState, player.Creature, fasting.StrengthGain, null, null);
+                await PowerCmd.Apply<DexterityPower>(
+                    combatState, player.Creature, fasting.DexterityGain, null, null);
+                return;
+        }
     }
 
     private static void CheckTrackedDraw(

@@ -69,6 +69,18 @@ C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_analyze_q1_energy.m
 
 输出：`summary_q1_energy.csv`。
 
+## Live Demo（课堂展示用）
+
+在仓库根目录执行：
+
+```bash
+dotnet run -c Release --project code/SimRunner -- --serve --open
+```
+
+浏览器打开 `http://localhost:5173`（或加 `--port 5174`）。页面为 `code/live-demo/index.html`，单文件离线；后端复用 `code/SimRunner`（`--serve` 模式），固定 `q1_bash / Ironclad / Seapunk / balanced`，支持预设（Baseline、Free +1 Energy、Philosopher's Stone、Velvet Choker、Fasting/Fasting+）与 Strike 伤害滑条。Baseline 与官方 `results/summary.csv` 的 E0015 一致；live 结果仅作探索性演示，正式结论以 `results/` 为准。
+
+可选 URL 参数：`?preset=fasting`、`?strike=10`、`?seeds=50`。更多说明见 `docs/展示与live-demo构想.md`。
+
 ## 数据工作流
 
 ```text

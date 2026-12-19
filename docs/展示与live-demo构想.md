@@ -66,10 +66,25 @@
 - 能量/属性数值的 demo 不是正式实验结论：标注“演示，非正式结果”；
 - 展示时间：25 分钟上限；建议 15 分钟讲述 + 5 分钟 live + 5 分钟 Q&A。
 
-## 5. 下一步
+## 5. 实现（2026-12-19 已完成）
 
-1. 实现 live demo 最小后端：baseline + Strike damage override + Philosopher's Stone；
-2. 加 VelvetChoker / Fasting preset；
-3. 前端页面（或 C 的展示页）接入 preset/滑条；
-4. 录制备份 + 排练；
-5. 同步 `展示要点.md` 给 C/B。
+**启动**（仓库根目录）：
+
+```bash
+dotnet run -c Release --project code/SimRunner -- --serve --open
+```
+
+- 默认 `http://localhost:5173`，可用 `--port`、`--web`、`--results`、`--data` 覆盖；
+- 后端：`code/SimRunner/Demo.cs`（ASP.NET Core minimal API，`--serve` 复用 `Program.RunOneAsync`）；`GET /api/meta`、`POST /api/simulate`；串行执行 + 结果缓存 + 启动时预热/预计算 baseline。
+- 前端：`code/live-demo/index.html`（单文件离线，无 CDN）；点击预设即模拟；Strike 滑条；同 seed 配对均值差与 95% CI；baseline/current 叠加直方图；耗时与缓存状态；官方 E0015 基线校验。
+- 修改项：`StrikeIronclad._damage` 反射覆写；`PhilosophersStone`/`VelvetChoker` 用仓库原版遗物，`PhilosophersStone` 的敌人 +1 力量在直接 runner 中手动 `PowerCmd.Apply<StrengthPower>`；`Fasting` 用自定义 `DemoFastingRelic`（`ModifyMaxEnergy −1` + 开战后 `StrengthPower`/`DexterityPower`）。
+- URL 直达（方便排练/演示）：`?preset=fasting`、`?preset=philosophers_stone`、`?strike=10`、`?seeds=50`。
+- 校验：Baseline 100 seeds 与官方 E0015 逐行一致（均值 8.16 / q95 13 / 回合 5.05）；正式 runner 单格回归 100 行与官方逐行一致；self-test 11 组全 PASS。
+- 实测（100 seeds，探索性）：Free +1 4.51/6；Philosopher's Stone 6.97/10（比 Free +1 高 2.46）；Velvet Choker 4.51/6（与 Free +1 逐 seed 相同，6 张上限不触发）；Fasting 7.48/19；Fasting+ 3.95/5；Strike 4→11.86/21，Strike 10→4.51/6。
+- 性能：首次 baseline 约 3 s（JIT+预热），之后 100 seeds 约 0.9–1.5 s；重复设置命中缓存。
+
+## 6. 下一步
+
+1. 备份录屏/截图，排练现场节奏；
+2. 把 `展示要点.md` 第 8 节的实测表同步给 C/B；
+3. 如需，给页面加更多 preset（例如 draw 滑条）或对比多个敌人的自定义入口。
