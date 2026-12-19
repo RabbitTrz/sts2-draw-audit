@@ -279,6 +279,7 @@ public sealed class MetadataPolicy : IPolicy
                     "weak" => PolicyMath.IncomingDamage(player, enemy) > 0,
                     "temporary_dexterity" => forBlock && playable.Any(other =>
                         !ReferenceEquals(other, card) && SimCatalog.Meta(other).Block > 0),
+                    "generate_shiv" => !forBlock,
                     _ => false,
                 };
             })

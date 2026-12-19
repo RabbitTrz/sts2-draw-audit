@@ -12,7 +12,7 @@
 | `seed` | string | 洗牌种子，`S00000`–`S00099` |
 | `character_id` | string | `ironclad` / `silent` |
 | `deck_id` | string | 牌组 id，见 `decks.csv` |
-| `enemy_id` | string | `nibbit` / `shrinker_beetle` / `seapunk` |
+| `enemy_id` | string | 正式矩阵：`nibbit` / `shrinker_beetle` / `seapunk`；live demo 额外扩展：`byrdonis`（异鸟，90 HP）/ `coral`（珊瑚，Skulking Colony，80 HP） |
 | `policy` | string | `aggressive` / `defensive` / `balanced` |
 | `energy` | int | 每回合基础能量（3 为原版） |
 | `draw` | int | 每回合基础抽牌（5 为原版） |
@@ -85,3 +85,9 @@
   3. ShrinkerBeetle 的 Shrink 是 **-1 力量**，不是易伤。
 - 敌人 HP 在 `AddMonster` 后强制写为固定值，不消耗 HP 随机数。
 - 卡牌效果、虚弱/易伤/力量修正全部调用上游 `Hook.ModifyDamage` / `Hook.ModifyBlock`，AI 估值与实际结算同源。
+
+## 扩展目录（live demo 用，不影响正式 171 格矩阵）
+
+- `cards.csv` 追加 7 张 Silent 卡：`dash`（冲刺）、`predator`（猎杀者）、`leg_sweep`（扫腿）、`sucker_punch`（先制打击）、`cloak_and_dagger`（斗篷与匕首）、`blade_dance`（刀刃之舞）、`shiv`（小刀 token）；`shiv` 仅作策略/覆写元数据，不在牌组编辑器里直接添加。
+- `enemies.csv` 追加 2 个精英怪：`byrdonis`（异鸟，Byrdonis，90 HP；Swoop 17 → Peck 3×3 → 循环，回合结束 +1 力量）、`coral`（珊瑚，SkulkingColony，80 HP；Zoom 14 → Zoom 14 → Inertia 9 +2 力量 → Piercing Stabs 7×2，开局 20 层硬化壳）。
+- 这些扩展仅用于 live demo 的参数模板/自定义场景；正式结果 CSV 与 `experiments.csv` 未变，重跑 E0015 仍与官方逐行一致。

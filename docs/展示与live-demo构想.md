@@ -89,8 +89,21 @@ dotnet run -c Release --project code/SimRunner -- --serve --open
 - 实测（100 seeds，探索性）：Free +1 4.51/6；Philosopher's Stone 6.97/10（比 Free +1 高 2.46）；Velvet Choker 4.51/6（与 Free +1 逐 seed 相同，6 张上限不触发）；Fasting 7.48/19；Fasting+ 3.95/5；Strike 4→11.86/21，Strike 10→4.51/6；2 能量 32.67/51；6 能量 2.49/6。
 - 性能：首次 baseline 约 3 s（JIT+预热），之后 100 seeds 约 0.6–1.5 s；重复设置命中缓存。
 
-## 6. 下一步
+## 6. P1 + 展示小调整（2026-12-19 已完成）
+
+- **P1 功能**：费用覆写（`DemoCostOverrideRelic.TryModifyEnergyCostInCombat`）；每卡升级数量（`ReplaceCustomDeck` 先覆写再 `Upgrade()`，自定义牌组顺序不变）；追踪牌（首抽/首打/never-played，复用 Q4 的 `TrackedCard` 与 Survivor 保护语义）；1D 参数扫描（能量/抽牌/敌人 HP/卡牌伤害/费用，前端逐点调用 `/api/simulate`，画 mean/q95 曲线+表）；bootstrap q95 CI（前端确定性重采样 1000 次，当前/基线与配对 Δq95 CI）；命名场景保存（localStorage）。
+- **页面结构调整**：顶部改为三个分页 `参数设置 / 结果展示 / 历史记录`；参数页两列布局（场景+参数模板+修正器 / 牌组+卡牌覆写）；结果页含统计、追踪牌、分布图、配对比较、1D 扫描；历史页含已保存场景与运行历史。
+- **参数模板**：后端 `/api/meta.scenarioTemplates` 提供 19 个全场景模板（之前用例 9 个 + 天鹅绒项圈对比实验 10 个），点击载入并运行；`/api/meta.deckTemplates` 追加 `silent_choker_a` / `silent_choker_b`（卡组2 带 `upgrades`）。
+- **新卡牌（Silent）**：`dash` 冲刺（2 费 10 伤害 10 格挡）、`predator` 猎杀者（2 费 15 伤害，下回合 +2 抽）、`leg_sweep` 扫腿（2 费 11 格挡 2 虚弱）、`sucker_punch` 先制打击（1 费 8 伤害 1 虚弱）、`cloak_and_dagger` 斗篷与匕首（1 费 6 格挡，生成 1/2 张 Shiv）、`blade_dance` 刀刃之舞（1 费，生成 3/4 张 Shiv，消耗）、`shiv` 小刀（0 费 4 伤害 token）。`Policy` 新增 `generate_shiv` 处理；新增可注入数值的 `DemoSuckerPunch`/`DemoLegSweep`。
+- **新精英敌人**：`byrdonis` 异鸟（90 HP；Swoop 17 → Peck 3×3 → 循环；回合结束 +1 力量）、`coral` 珊瑚（SkulkingColony，80 HP；Zoom 14×2 → Inertia 9 +2 力量 → Stabs 7×2；开局 20 层硬化壳）。
+- **Choker 对比实验实测（100 seeds，balanced，3 能量/抽 5 基础）**：
+  - 异鸟：Silent 初始 100% 死亡（均值 70）；卡组1 Free/Choker 均 7.08/16.1（6 张上限不触发）；卡组2 Free 10.58/20 vs Choker 20.21/31（Choker 显著更差）。
+  - 珊瑚：Silent 初始 28.40/43；卡组1 Free/Choker 均 3.98/13；卡组2 Free 6.37/17.1 vs Choker 8.98/17.1。
+  - 结论：卡组1 的高费牌让 Choker 的“每回合最多 6 张”代价不活跃；卡组2 的 0 费小刀链使上限触发，Choker 代价显现。
+- **校验**：自定义默认场景仍与 E0015 逐行一致；正式 runner E0015 100 行一致；self-test 11 组 PASS；API 测试覆盖升级/费用/追踪/新卡覆写/新敌人；CDP 自动化测试覆盖模板点击、分页切换、升级、费用覆写、追踪牌、1D 扫描、保存/载入、基线固定与 bootstrap CI。
+
+## 7. 下一步
 
 1. 备份录屏/截图，排练现场节奏；
-2. 把 `展示要点.md` 第 8 节的实测表同步给 C/B；
-3. P1 候选：费用覆写（`TryModifyEnergyCostInCombat`）、升级选择、追踪牌首抽/首打、1D 扫描曲线、bootstrap q95 CI、命名场景保存（localStorage）。
+2. 把 `展示要点.md` 第 8 节的天鹅绒项圈对比数字同步给 C/B；
+3. 如有余力再做视觉/文案打磨；P2（2D 热图、自定义牌模板、逐回合回放）暂不做。

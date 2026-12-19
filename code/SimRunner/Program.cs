@@ -88,6 +88,13 @@ public static class SimCatalog
             ["dismantle"] = typeof(Dismantle),
             ["anticipate"] = typeof(Anticipate),
             ["flechettes"] = typeof(Flechettes),
+            ["dash"] = typeof(Dash),
+            ["predator"] = typeof(Predator),
+            ["leg_sweep"] = typeof(LegSweep),
+            ["sucker_punch"] = typeof(SuckerPunch),
+            ["cloak_and_dagger"] = typeof(CloakAndDagger),
+            ["blade_dance"] = typeof(BladeDance),
+            ["shiv"] = typeof(Shiv),
         };
 
     /// <summary>自定义牌组的固定出牌顺序；对官方牌组与 decks.csv 的卡牌顺序一致，
@@ -107,6 +114,13 @@ public static class SimCatalog
         "survivor",
         "anticipate",
         "flechettes",
+        "dash",
+        "predator",
+        "leg_sweep",
+        "sucker_punch",
+        "cloak_and_dagger",
+        "blade_dance",
+        "shiv",
     ];
 
     public static IReadOnlyDictionary<string, CardMeta> Cards { get; private set; } =
@@ -124,6 +138,10 @@ public static class SimCatalog
             byType[typeof(DemoStrikeSilent)] = strikeSilent;
         if (cards.TryGetValue("defend_silent", out CardMeta? defendSilent))
             byType[typeof(DemoDefendSilent)] = defendSilent;
+        if (cards.TryGetValue("sucker_punch", out CardMeta? suckerPunch))
+            byType[typeof(DemoSuckerPunch)] = suckerPunch;
+        if (cards.TryGetValue("leg_sweep", out CardMeta? legSweep))
+            byType[typeof(DemoLegSweep)] = legSweep;
         CardsByType = byType;
     }
 
@@ -256,8 +274,11 @@ public static class Program
         {
             typeof(ExperimentTuningRelic),
             typeof(DemoCardLimitRelic),
+            typeof(DemoCostOverrideRelic),
             typeof(DemoStrikeSilent),
             typeof(DemoDefendSilent),
+            typeof(DemoSuckerPunch),
+            typeof(DemoLegSweep),
         }));
     }
 
@@ -278,7 +299,7 @@ public static class Program
         runState.AddPlayer(player);
         if (demo?.DeckCounts is not null)
         {
-            ReplaceCustomDeck(player, demo.DeckCounts, demo.CardOverrides);
+            ReplaceCustomDeck(player, demo.DeckCounts, demo.Upgrades, demo.CardOverrides);
         }
         else
         {
@@ -297,6 +318,20 @@ public static class Program
         if (modifiers.MaxCardsPerTurn > 0)
         {
             AddCardLimitRelic(player, modifiers.MaxCardsPerTurn);
+        }
+
+        if (demo?.CardOverrides is { Count: > 0 } cardOverrides)
+        {
+            var costOverrides = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach ((string cardId, DemoCardOverride overrideValue) in cardOverrides)
+            {
+                if (overrideValue.Cost is int cost) costOverrides[cardId] = cost;
+            }
+
+            if (costOverrides.Count > 0)
+            {
+                AddCostOverrideRelic(player, costOverrides);
+            }
         }
 
         var combatState = new CombatState(runState);
@@ -427,6 +462,12 @@ public static class Program
             case "seapunk":
                 model = (MonsterModel)ModelDb.Monster<Seapunk>().MutableClone();
                 break;
+            case "byrdonis":
+                model = (MonsterModel)ModelDb.Monster<Byrdonis>().MutableClone();
+                break;
+            case "skulkingcolony":
+                model = (MonsterModel)ModelDb.Monster<SkulkingColony>().MutableClone();
+                break;
             default:
                 throw new InvalidOperationException($"Unsupported enemy model '{spec.Model}'.");
         }
@@ -524,10 +565,18 @@ public static class Program
     {
         if (cardOverride is not null)
         {
-            if (string.Equals(cardId, "strike_silent", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(cardId, "strike_silent", StringComparison.OrdinalIgnoreCase) &&
+                cardOverride.Damage is not null)
                 return typeof(DemoStrikeSilent);
-            if (string.Equals(cardId, "defend_silent", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(cardId, "defend_silent", StringComparison.OrdinalIgnoreCase) &&
+                cardOverride.Block is not null)
                 return typeof(DemoDefendSilent);
+            if (string.Equals(cardId, "sucker_punch", StringComparison.OrdinalIgnoreCase) &&
+                cardOverride.Damage is not null)
+                return typeof(DemoSuckerPunch);
+            if (string.Equals(cardId, "leg_sweep", StringComparison.OrdinalIgnoreCase) &&
+                cardOverride.Block is not null)
+                return typeof(DemoLegSweep);
         }
 
         return SimCatalog.CardTypes[cardId];
@@ -549,10 +598,22 @@ public static class Program
             return;
         }
 
-        if (card is StrikeSilent or DefendSilent)
+        if (card is DemoSuckerPunch demoPunch)
+        {
+            if (cardOverride.Damage is decimal punchDamage) demoPunch.DamageValue = punchDamage;
+            return;
+        }
+
+        if (card is DemoLegSweep demoLegSweep)
+        {
+            if (cardOverride.Block is decimal sweepBlock) demoLegSweep.BlockValue = sweepBlock;
+            return;
+        }
+
+        if (card is StrikeSilent or DefendSilent or SuckerPunch or LegSweep)
         {
             throw new InvalidOperationException(
-                "Silent basic card overrides require the custom deck path.");
+                "This card override requires the custom deck path.");
         }
 
         if (cardOverride.Damage is decimal damage) SetCardField(card, "_damage", damage);
@@ -563,6 +624,7 @@ public static class Program
     private static void ReplaceCustomDeck(
         Player player,
         IReadOnlyDictionary<string, int> deckCounts,
+        IReadOnlyDictionary<string, int>? upgrades,
         IReadOnlyDictionary<string, DemoCardOverride>? overrides)
     {
         foreach (CardModel existing in player.Deck.Cards.ToList())
@@ -575,12 +637,20 @@ public static class Program
             if (!deckCounts.TryGetValue(cardId, out int count) || count <= 0) continue;
             DemoCardOverride? cardOverride = null;
             overrides?.TryGetValue(cardId, out cardOverride);
+            int upgradedCount = 0;
+            upgrades?.TryGetValue(cardId, out upgradedCount);
+            upgradedCount = Math.Clamp(upgradedCount, 0, count);
             Type cardType = DemoCardType(cardId, cardOverride);
             for (int i = 0; i < count; i++)
             {
                 var card = (CardModel)ModelDb.GetById<CardModel>(ModelDb.GetId(cardType)).MutableClone();
                 card.AssignOwner(player);
                 ApplyCardOverrideToCard(card, cardOverride);
+                if (i < upgradedCount)
+                {
+                    card.Upgrade();
+                }
+
                 player.Deck.AddInternal(card);
             }
         }
@@ -604,6 +674,16 @@ public static class Program
     {
         var relic = (DemoCardLimitRelic)ModelDb.Relic<DemoCardLimitRelic>().MutableClone();
         relic.MaxCardsPerTurn = maxCardsPerTurn;
+        relic.AssignOwner(player);
+        player.AddRelicInternal(relic);
+    }
+
+    private static void AddCostOverrideRelic(
+        Player player,
+        IReadOnlyDictionary<string, int> cardCosts)
+    {
+        var relic = (DemoCostOverrideRelic)ModelDb.Relic<DemoCostOverrideRelic>().MutableClone();
+        relic.CardCosts = new Dictionary<string, int>(cardCosts, StringComparer.OrdinalIgnoreCase);
         relic.AssignOwner(player);
         player.AddRelicInternal(relic);
     }

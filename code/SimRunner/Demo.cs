@@ -7,11 +7,14 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Logging;
+using Sts2Sim.Core.Commands;
 using Sts2Sim.Core.Entities.Cards;
 using Sts2Sim.Core.Entities.Players;
 using Sts2Sim.Core.Entities.Relics;
 using Sts2Sim.Core.Models;
 using Sts2Sim.Core.Models.Cards;
+using Sts2Sim.Core.Models.Powers;
+using Sts2Sim.Core.ValueProps;
 
 namespace SimRunner;
 
@@ -29,11 +32,13 @@ public sealed class DemoCardOverride
     public decimal? Damage { get; set; }
     public decimal? Block { get; set; }
     public int? Draw { get; set; }
+    public int? Cost { get; set; }
 }
 
 /// <summary>Live demo 的可选修改项；正式实验传 null，行为与 2026-12-14 官方结果一致。</summary>
 public sealed record DemoConfig(
     IReadOnlyDictionary<string, int>? DeckCounts = null,
+    IReadOnlyDictionary<string, int>? Upgrades = null,
     int? EnemyHp = null,
     DemoModifiers? Modifiers = null,
     IReadOnlyDictionary<string, DemoCardOverride>? CardOverrides = null);
@@ -49,6 +54,90 @@ public sealed class DemoCardLimitRelic : RelicModel
     public override bool ShouldPlay(CardModel card, bool isAutoPlay) =>
         card.Owner != Owner ||
         (Owner.PlayerCombatState?.CardPlaysStartedThisTurn ?? 0) < MaxCardsPerTurn;
+}
+
+/// <summary>自定义演示遗物：按卡牌 id 覆盖能量费用（用于费用覆写与天鹅绒项圈对比）。</summary>
+public sealed class DemoCostOverrideRelic : RelicModel
+{
+    public Dictionary<string, int> CardCosts { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public override RelicRarity Rarity => RelicRarity.Ancient;
+    public override bool ShouldReceiveCombatHooks => true;
+
+    public override bool TryModifyEnergyCostInCombat(
+        CardModel card,
+        decimal originalCost,
+        out decimal modifiedCost)
+    {
+        string cardId = SimCatalog.CardId(card);
+        if (CardCosts.TryGetValue(cardId, out int cost))
+        {
+            modifiedCost = cost;
+            return true;
+        }
+
+        modifiedCost = originalCost;
+        return false;
+    }
+}
+
+/// <summary>可注入数值的 Sucker Punch（原类数值来自计算属性）。</summary>
+public sealed class DemoSuckerPunch : CardModel, ICardDamageVariableProvider, ICardChoiceBaseValueProvider
+{
+    public decimal DamageValue { get; set; } = 8m;
+    public decimal WeakValue { get; set; } = 1m;
+
+    public override CardType Type => CardType.Attack;
+    public override CardRarity Rarity => CardRarity.Common;
+    public override TargetType TargetType => TargetType.AnyEnemy;
+    protected override int CanonicalEnergyCost => 1;
+    public CardChoiceBaseValues? CardChoiceBaseValues => new(Damage: (double)DamageValue);
+
+    public bool TryGetThrashDamageVariable(out decimal amount)
+    {
+        amount = DamageValue;
+        return true;
+    }
+
+    protected override async Task OnPlay(CardPlay cardPlay)
+    {
+        ArgumentNullException.ThrowIfNull(cardPlay.Target);
+        await DamageCmd.Attack(DamageValue).FromCard(this, cardPlay).Targeting(cardPlay.Target).Execute();
+        await PowerCmd.Apply<WeakPower>(CombatState!, cardPlay.Target, WeakValue, Owner.Creature, this);
+    }
+
+    protected override void OnUpgrade()
+    {
+        DamageValue += 2m;
+        WeakValue += 1m;
+    }
+}
+
+/// <summary>可注入数值的 Leg Sweep（原类数值来自计算属性）。</summary>
+public sealed class DemoLegSweep : CardModel, ICardChoiceBaseValueProvider
+{
+    public decimal BlockValue { get; set; } = 11m;
+    public decimal WeakValue { get; set; } = 2m;
+
+    public override CardType Type => CardType.Skill;
+    public override CardRarity Rarity => CardRarity.Uncommon;
+    public override TargetType TargetType => TargetType.AnyEnemy;
+    protected override int CanonicalEnergyCost => 2;
+    public override bool GainsBlock => true;
+    public CardChoiceBaseValues? CardChoiceBaseValues => new(Block: (double)BlockValue);
+
+    protected override async Task OnPlay(CardPlay cardPlay)
+    {
+        ArgumentNullException.ThrowIfNull(cardPlay.Target);
+        await CreatureCmd.GainBlock(CombatState!, Owner.Creature, BlockValue, ValueProp.Move, this, cardPlay);
+        await PowerCmd.Apply<WeakPower>(CombatState!, cardPlay.Target, WeakValue, Owner.Creature, this);
+    }
+
+    protected override void OnUpgrade()
+    {
+        BlockValue += 3m;
+        WeakValue += 1m;
+    }
 }
 
 /// <summary>可注入伤害数值的 Silent 基础 Strike（原类由只读 GeneratedCardSpec 驱动）。</summary>
@@ -87,6 +176,7 @@ public sealed class DemoRequest
 {
     public string? CharacterId { get; set; }
     public Dictionary<string, int>? Deck { get; set; }
+    public Dictionary<string, int>? Upgrades { get; set; }
     public string? EnemyId { get; set; }
     public int? EnemyHp { get; set; }
     public string? Policy { get; set; }
@@ -94,6 +184,7 @@ public sealed class DemoRequest
     public int? Draw { get; set; }
     public List<DemoModifier>? Modifiers { get; set; }
     public Dictionary<string, DemoCardOverride>? CardOverrides { get; set; }
+    public string? TrackedCard { get; set; }
     public int? Seeds { get; set; }
 }
 
@@ -106,6 +197,7 @@ public sealed class DemoModifier
 public sealed record DemoScenarioState(
     string CharacterId,
     IReadOnlyDictionary<string, int> Deck,
+    IReadOnlyDictionary<string, int> Upgrades,
     string EnemyId,
     int EnemyHp,
     string Policy,
@@ -115,6 +207,7 @@ public sealed record DemoScenarioState(
     int EffectiveDraw,
     DemoModifiers Modifiers,
     IReadOnlyDictionary<string, DemoCardOverride> CardOverrides,
+    string TrackedCard,
     int Seeds);
 
 public sealed record DemoSummary(
@@ -154,6 +247,8 @@ public sealed record DemoSimResponse(
     int[] HpLosses,
     int[] NetHpLosses,
     int[] Turns,
+    int[] FirstDrawTurns,
+    int[] FirstPlayTurns,
     double ElapsedMs,
     bool Cached,
     DemoOfficialBaseline? OfficialBaseline);
@@ -169,13 +264,16 @@ public sealed record DemoCardInfo(
     int Draw,
     bool EditableDamage,
     bool EditableBlock,
-    bool EditableDraw);
+    bool EditableDraw,
+    bool EditableCost,
+    bool Deckable);
 
 public sealed record DemoDeckTemplate(
     string Id,
     string Label,
     string CharacterId,
-    IReadOnlyDictionary<string, int> Deck);
+    IReadOnlyDictionary<string, int> Deck,
+    IReadOnlyDictionary<string, int> Upgrades);
 
 public sealed record DemoEnemyInfo(string Id, string Label, int Hp);
 
@@ -194,6 +292,8 @@ public sealed record DemoLimits(
     decimal BlockMax,
     int DrawOverrideMin,
     int DrawOverrideMax,
+    int CostMin,
+    int CostMax,
     int MaxCardsMin,
     int MaxCardsMax,
     int DeckSizeMin,
@@ -210,6 +310,24 @@ public sealed record DemoDefaultScenario(
     int Draw,
     int Seeds);
 
+public sealed record DemoScenarioPreset(
+    string Id,
+    string Label,
+    string Group,
+    string Description,
+    string CharacterId,
+    IReadOnlyDictionary<string, int> Deck,
+    IReadOnlyDictionary<string, int> Upgrades,
+    string EnemyId,
+    int EnemyHp,
+    string Policy,
+    int Energy,
+    int Draw,
+    IReadOnlyList<DemoModifier> Modifiers,
+    IReadOnlyDictionary<string, DemoCardOverride> CardOverrides,
+    string TrackedCard,
+    int Seeds);
+
 public sealed record DemoMeta(
     string DataVersion,
     int MaxTurns,
@@ -220,6 +338,7 @@ public sealed record DemoMeta(
     IReadOnlyList<string> Policies,
     DemoLimits Limits,
     DemoDefaultScenario DefaultScenario,
+    IReadOnlyList<DemoScenarioPreset> ScenarioTemplates,
     DemoOfficialBaseline? OfficialBaseline);
 
 public static class DemoServer
@@ -261,6 +380,8 @@ public static class DemoServer
     private const decimal BlockMax = 30m;
     private const int DrawOverrideMin = 0;
     private const int DrawOverrideMax = 5;
+    private const int CostMin = 0;
+    private const int CostMax = 5;
     private const int MaxCardsMin = 1;
     private const int MaxCardsMax = 10;
     private const int DeckSizeMin = 1;
@@ -274,11 +395,13 @@ public static class DemoServer
     {
         "strike_ironclad", "strike_silent", "bash", "twin_strike",
         "neutralize", "setup_strike", "dismantle", "flechettes",
+        "dash", "predator", "sucker_punch",
     };
 
     private static readonly HashSet<string> EditableBlock = new(StringComparer.OrdinalIgnoreCase)
     {
         "defend_ironclad", "defend_silent", "survivor", "shrug_it_off",
+        "dash", "leg_sweep",
     };
 
     private static readonly HashSet<string> EditableDraw = new(StringComparer.OrdinalIgnoreCase)
@@ -301,12 +424,20 @@ public static class DemoServer
         ["dismantle"] = "Dismantle",
         ["anticipate"] = "Anticipate",
         ["flechettes"] = "Flechettes",
+        ["dash"] = "Dash（冲刺）",
+        ["predator"] = "Predator（猎杀者）",
+        ["leg_sweep"] = "Leg Sweep（扫腿）",
+        ["sucker_punch"] = "Sucker Punch（先制打击）",
+        ["cloak_and_dagger"] = "Cloak and Dagger（斗篷与匕首）",
+        ["blade_dance"] = "Blade Dance（刀刃之舞）",
+        ["shiv"] = "Shiv（小刀）",
     };
 
     private static readonly HashSet<string> AttackCards = new(StringComparer.OrdinalIgnoreCase)
     {
         "strike_ironclad", "strike_silent", "bash", "twin_strike",
         "neutralize", "setup_strike", "dismantle", "flechettes",
+        "dash", "predator", "sucker_punch", "shiv",
     };
 
     private static readonly (string Id, string Label)[] TemplateCatalog =
@@ -330,6 +461,8 @@ public static class DemoServer
         ("nibbit", "Nibbit"),
         ("shrinker_beetle", "Shrinker Beetle"),
         ("seapunk", "Seapunk"),
+        ("byrdonis", "异鸟（Byrdonis）"),
+        ("coral", "珊瑚（Skulking Colony）"),
     ];
 
     public static async Task<int> RunAsync(string[] args, int maxTurns)
@@ -466,7 +599,9 @@ public static class DemoServer
                 meta.Draw,
                 EditableDamage.Contains(cardId),
                 EditableBlock.Contains(cardId),
-                EditableDraw.Contains(cardId)));
+                EditableDraw.Contains(cardId),
+                EditableCost: true,
+                Deckable: !string.Equals(cardId, "shiv", StringComparison.OrdinalIgnoreCase)));
         }
 
         var templates = new List<DemoDeckTemplate>();
@@ -474,8 +609,41 @@ public static class DemoServer
         {
             if (!Program.CurrentDecks.ContainsKey(id)) continue;
             Dictionary<string, int> counts = BuildDeckCounts(id);
-            templates.Add(new DemoDeckTemplate(id, label, InferCharacter(counts), counts));
+            templates.Add(new DemoDeckTemplate(
+                id, label, InferCharacter(counts), counts,
+                new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)));
         }
+
+        Dictionary<string, int> silentBase = BuildDeckCounts("silent_initial");
+        Dictionary<string, int> deckA = OrderDeck(silentBase, new Dictionary<string, int>
+        {
+            ["dash"] = 1,
+            ["predator"] = 1,
+            ["leg_sweep"] = 1,
+        });
+        Dictionary<string, int> deckB = OrderDeck(silentBase, new Dictionary<string, int>
+        {
+            ["sucker_punch"] = 1,
+            ["cloak_and_dagger"] = 1,
+            ["blade_dance"] = 1,
+        });
+        var deckBUpgrades = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["cloak_and_dagger"] = 1,
+            ["blade_dance"] = 1,
+        };
+        templates.Add(new DemoDeckTemplate(
+            "silent_choker_a",
+            "Silent 卡组1：+冲刺/猎杀者/扫腿",
+            "silent",
+            deckA,
+            new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)));
+        templates.Add(new DemoDeckTemplate(
+            "silent_choker_b",
+            "Silent 卡组2：+先制打击/斗篷与匕首+/刀刃之舞+",
+            "silent",
+            deckB,
+            deckBUpgrades));
 
         var enemies = new List<DemoEnemyInfo>();
         foreach ((string id, string label) in EnemyCatalog)
@@ -493,6 +661,7 @@ public static class DemoServer
             DamageMin, DamageMax,
             BlockMin, BlockMax,
             DrawOverrideMin, DrawOverrideMax,
+            CostMin, CostMax,
             MaxCardsMin, MaxCardsMax,
             DeckSizeMin, DeckSizeMax, CardCountMax);
         var defaultScenario = new DemoDefaultScenario(
@@ -514,7 +683,151 @@ public static class DemoServer
             ValidPolicies.ToArray(),
             limits,
             defaultScenario,
+            BuildScenarioTemplates(silentBase, deckA, deckB, deckBUpgrades),
             _officialBaseline);
+    }
+
+    private static Dictionary<string, int> OrderDeck(
+        Dictionary<string, int> baseDeck,
+        Dictionary<string, int> additions)
+    {
+        var combined = new Dictionary<string, int>(baseDeck, StringComparer.OrdinalIgnoreCase);
+        foreach ((string cardId, int count) in additions)
+        {
+            combined[cardId] = combined.TryGetValue(cardId, out int existing) ? existing + count : count;
+        }
+
+        var ordered = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (string cardId in SimCatalog.CardOrder)
+        {
+            if (combined.TryGetValue(cardId, out int count) && count > 0) ordered[cardId] = count;
+        }
+
+        return ordered;
+    }
+
+    private static DemoScenarioPreset MakePreset(
+        string id,
+        string label,
+        string group,
+        string description,
+        string characterId,
+        Dictionary<string, int> deck,
+        Dictionary<string, int>? upgrades,
+        string enemyId,
+        int? enemyHp,
+        string policy,
+        int energy,
+        int draw,
+        IEnumerable<DemoModifier>? modifiers = null,
+        Dictionary<string, DemoCardOverride>? overrides = null,
+        string trackedCard = "none",
+        int seeds = DefaultSeeds)
+    {
+        int hp = enemyHp ?? Program.CurrentEnemies[enemyId].Hp;
+        return new DemoScenarioPreset(
+            id,
+            label,
+            group,
+            description,
+            characterId,
+            new Dictionary<string, int>(deck, StringComparer.OrdinalIgnoreCase),
+            new Dictionary<string, int>(upgrades ?? new Dictionary<string, int>(), StringComparer.OrdinalIgnoreCase),
+            enemyId,
+            hp,
+            policy,
+            energy,
+            draw,
+            (modifiers ?? Enumerable.Empty<DemoModifier>()).ToList(),
+            overrides ?? new Dictionary<string, DemoCardOverride>(StringComparer.OrdinalIgnoreCase),
+            trackedCard,
+            seeds);
+    }
+
+    private static IReadOnlyList<DemoScenarioPreset> BuildScenarioTemplates(
+        Dictionary<string, int> silentBase,
+        Dictionary<string, int> deckA,
+        Dictionary<string, int> deckB,
+        Dictionary<string, int> deckBUpgrades)
+    {
+        var presets = new List<DemoScenarioPreset>();
+        var iron = new Dictionary<string, int>(_defaultDeck, StringComparer.OrdinalIgnoreCase);
+        var emptyUpgrades = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        DemoModifier[] Energy1 = [new DemoModifier { Type = "energy", Amount = 1 }];
+        DemoModifier[] Choker = [new DemoModifier { Type = "energy", Amount = 1 }, new DemoModifier { Type = "max_cards", Amount = 6 }];
+        DemoModifier[] Fasting = [new DemoModifier { Type = "energy", Amount = -1 }, new DemoModifier { Type = "strength", Amount = 3 }, new DemoModifier { Type = "dexterity", Amount = 3 }];
+        DemoModifier[] FastingPlus = [new DemoModifier { Type = "energy", Amount = -1 }, new DemoModifier { Type = "strength", Amount = 4 }, new DemoModifier { Type = "dexterity", Amount = 4 }];
+
+        presets.Add(MakePreset("baseline", "Baseline（官方 Q1 E0015）", "之前用例",
+            "3 能量 / 抽 5 · Ironclad 初始 · Seapunk · balanced", "ironclad", iron, emptyUpgrades,
+            "seapunk", 48, "balanced", 3, 5));
+        presets.Add(MakePreset("free_energy", "Free +1 Energy", "之前用例",
+            "4 能量 / 抽 5（+1 能量基准）", "ironclad", iron, emptyUpgrades,
+            "seapunk", 48, "balanced", 3, 5, Energy1));
+        presets.Add(MakePreset("philosophers_stone", "Philosopher's Stone", "之前用例",
+            "+1 能量，敌人 +1 力量", "ironclad", iron, emptyUpgrades,
+            "seapunk", 48, "balanced", 3, 5,
+            [new DemoModifier { Type = "energy", Amount = 1 }, new DemoModifier { Type = "enemy_strength", Amount = 1 }]));
+        presets.Add(MakePreset("velvet_choker_old", "Velvet Choker（旧牌组）", "之前用例",
+            "+1 能量，每回合最多 6 张（Ironclad 初始）", "ironclad", iron, emptyUpgrades,
+            "seapunk", 48, "balanced", 3, 5, Choker));
+        presets.Add(MakePreset("fasting", "Fasting", "之前用例",
+            "−1 能量，+3 力量 +3 敏捷", "ironclad", iron, emptyUpgrades,
+            "seapunk", 48, "balanced", 3, 5, Fasting));
+        presets.Add(MakePreset("fasting_plus", "Fasting+", "之前用例",
+            "−1 能量，+4 力量 +4 敏捷", "ironclad", iron, emptyUpgrades,
+            "seapunk", 48, "balanced", 3, 5, FastingPlus));
+        presets.Add(MakePreset("energy_2", "2 Energy（Q1 悬崖）", "之前用例",
+            "2 能量 / 抽 5", "ironclad", iron, emptyUpgrades,
+            "seapunk", 48, "balanced", 2, 5));
+        presets.Add(MakePreset("strike_4", "Strike 伤害 4", "之前用例",
+            "StrikeIronclad.damage 6 → 4", "ironclad", iron, emptyUpgrades,
+            "seapunk", 48, "balanced", 3, 5, null,
+            new Dictionary<string, DemoCardOverride>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["strike_ironclad"] = new DemoCardOverride { Damage = 4m },
+            }));
+        presets.Add(MakePreset("strike_10", "Strike 伤害 10", "之前用例",
+            "StrikeIronclad.damage 6 → 10", "ironclad", iron, emptyUpgrades,
+            "seapunk", 48, "balanced", 3, 5, null,
+            new Dictionary<string, DemoCardOverride>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["strike_ironclad"] = new DemoCardOverride { Damage = 10m },
+            }));
+
+        // Velvet Choker comparisons on strong Silent decks and elite enemies.
+        presets.Add(MakePreset("silent_byrdonis", "Silent 初始 vs 异鸟", "天鹅绒项圈对比实验",
+            "Silent 初始，3 能量 / 抽 5，无修正器", "silent", silentBase, emptyUpgrades,
+            "byrdonis", 90, "balanced", 3, 5));
+        presets.Add(MakePreset("silent_coral", "Silent 初始 vs 珊瑚", "天鹅绒项圈对比实验",
+            "Silent 初始，3 能量 / 抽 5，无修正器", "silent", silentBase, emptyUpgrades,
+            "coral", 80, "balanced", 3, 5));
+        presets.Add(MakePreset("deck_a_free_byrdonis", "卡组1 + Free +1 vs 异鸟", "天鹅绒项圈对比实验",
+            "卡组1（冲刺/猎杀者/扫腿）+1 能量", "silent", deckA, emptyUpgrades,
+            "byrdonis", 90, "balanced", 3, 5, Energy1));
+        presets.Add(MakePreset("deck_a_choker_byrdonis", "卡组1 + Choker vs 异鸟", "天鹅绒项圈对比实验",
+            "卡组1 +1 能量 + 每回合最多 6 张", "silent", deckA, emptyUpgrades,
+            "byrdonis", 90, "balanced", 3, 5, Choker));
+        presets.Add(MakePreset("deck_a_free_coral", "卡组1 + Free +1 vs 珊瑚", "天鹅绒项圈对比实验",
+            "卡组1（冲刺/猎杀者/扫腿）+1 能量", "silent", deckA, emptyUpgrades,
+            "coral", 80, "balanced", 3, 5, Energy1));
+        presets.Add(MakePreset("deck_a_choker_coral", "卡组1 + Choker vs 珊瑚", "天鹅绒项圈对比实验",
+            "卡组1 +1 能量 + 每回合最多 6 张", "silent", deckA, emptyUpgrades,
+            "coral", 80, "balanced", 3, 5, Choker));
+        presets.Add(MakePreset("deck_b_free_byrdonis", "卡组2 + Free +1 vs 异鸟", "天鹅绒项圈对比实验",
+            "卡组2（先制打击/斗篷与匕首+/刀刃之舞+）+1 能量", "silent", deckB, deckBUpgrades,
+            "byrdonis", 90, "balanced", 3, 5, Energy1));
+        presets.Add(MakePreset("deck_b_choker_byrdonis", "卡组2 + Choker vs 异鸟", "天鹅绒项圈对比实验",
+            "卡组2 +1 能量 + 每回合最多 6 张", "silent", deckB, deckBUpgrades,
+            "byrdonis", 90, "balanced", 3, 5, Choker));
+        presets.Add(MakePreset("deck_b_free_coral", "卡组2 + Free +1 vs 珊瑚", "天鹅绒项圈对比实验",
+            "卡组2（先制打击/斗篷与匕首+/刀刃之舞+）+1 能量", "silent", deckB, deckBUpgrades,
+            "coral", 80, "balanced", 3, 5, Energy1));
+        presets.Add(MakePreset("deck_b_choker_coral", "卡组2 + Choker vs 珊瑚", "天鹅绒项圈对比实验",
+            "卡组2 +1 能量 + 每回合最多 6 张", "silent", deckB, deckBUpgrades,
+            "coral", 80, "balanced", 3, 5, Choker));
+
+        return presets;
     }
 
     private static Dictionary<string, int> BuildDeckCounts(string deckId)
@@ -551,6 +864,7 @@ public static class DemoServer
     private sealed record NormalizedDemo(
         string CharacterId,
         Dictionary<string, int> Deck,
+        Dictionary<string, int> Upgrades,
         string EnemyId,
         int EnemyHp,
         string Policy,
@@ -560,12 +874,14 @@ public static class DemoServer
         int EffectiveDraw,
         DemoModifiers Modifiers,
         Dictionary<string, DemoCardOverride> CardOverrides,
+        string TrackedCard,
         int Seeds,
         string Key)
     {
         public DemoScenarioState ToState() => new(
             CharacterId,
             Deck,
+            Upgrades,
             EnemyId,
             EnemyHp,
             Policy,
@@ -575,6 +891,7 @@ public static class DemoServer
             EffectiveDraw,
             Modifiers,
             CardOverrides,
+            TrackedCard,
             Seeds);
     }
 
@@ -614,6 +931,42 @@ public static class DemoServer
             if (deck.TryGetValue(cardId, out int count)) orderedDeck[cardId] = count;
         }
 
+        var upgrades = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        if (request.Upgrades is not null)
+        {
+            foreach ((string rawId, int count) in request.Upgrades)
+            {
+                if (count == 0) continue;
+                string id = rawId.Trim().ToLowerInvariant();
+                if (!_baseCards.ContainsKey(id))
+                    throw new InvalidOperationException($"Unknown card id '{rawId}' in upgrades.");
+                if (!orderedDeck.TryGetValue(id, out int inDeck) || inDeck <= 0)
+                    throw new InvalidOperationException(
+                        $"Cannot upgrade card '{id}' because it is not in the deck.");
+                if (count < 0 || count > inDeck)
+                    throw new InvalidOperationException(
+                        $"Upgrade count for '{id}' must be between 0 and its deck count ({inDeck}).");
+                upgrades[id] = count;
+            }
+        }
+
+        var orderedUpgrades = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (string cardId in SimCatalog.CardOrder)
+        {
+            if (upgrades.TryGetValue(cardId, out int count)) orderedUpgrades[cardId] = count;
+        }
+
+        string trackedCard = (request.TrackedCard ?? "none").Trim().ToLowerInvariant();
+        if (trackedCard.Length == 0) trackedCard = "none";
+        if (trackedCard != "none")
+        {
+            if (!_baseCards.ContainsKey(trackedCard))
+                throw new InvalidOperationException($"Unknown tracked card '{request.TrackedCard}'.");
+            if (!orderedDeck.TryGetValue(trackedCard, out int trackedCount) || trackedCount <= 0)
+                throw new InvalidOperationException(
+                    $"Tracked card '{trackedCard}' must be present in the deck.");
+        }
+
         string enemyId = (request.EnemyId ?? DefaultEnemy).Trim().ToLowerInvariant();
         if (!Program.CurrentEnemies.TryGetValue(enemyId, out EnemySpec? enemySpec))
             throw new InvalidOperationException($"Unknown enemy '{request.EnemyId}'.");
@@ -648,11 +1001,11 @@ public static class DemoServer
 
         Dictionary<string, DemoCardOverride> overrides = NormalizeOverrides(request.CardOverrides);
         string key = CanonicalKey(
-            character, orderedDeck, enemyId, enemyHp, policy, energy, draw,
-            effectiveEnergy, effectiveDraw, modifiers, overrides, seeds);
+            character, orderedDeck, orderedUpgrades, enemyId, enemyHp, policy, energy, draw,
+            effectiveEnergy, effectiveDraw, modifiers, overrides, trackedCard, seeds);
         return new NormalizedDemo(
-            character, orderedDeck, enemyId, enemyHp, policy, energy, draw,
-            effectiveEnergy, effectiveDraw, modifiers, overrides, seeds, key);
+            character, orderedDeck, orderedUpgrades, enemyId, enemyHp, policy, energy, draw,
+            effectiveEnergy, effectiveDraw, modifiers, overrides, trackedCard, seeds, key);
     }
 
     private static DemoModifiers NormalizeModifiers(List<DemoModifier>? raw)
@@ -739,6 +1092,7 @@ public static class DemoServer
             decimal? damage = null;
             decimal? block = null;
             int? draw = null;
+            int? cost = null;
             if (value.Damage is decimal rawDamage)
             {
                 if (!EditableDamage.Contains(id))
@@ -771,9 +1125,23 @@ public static class DemoServer
                 if (rawDraw != baseMeta.Draw) draw = rawDraw;
             }
 
-            if (damage is not null || block is not null || draw is not null)
+            if (value.Cost is int rawCost)
             {
-                result[id] = new DemoCardOverride { Damage = damage, Block = block, Draw = draw };
+                if (rawCost < CostMin || rawCost > CostMax)
+                    throw new InvalidOperationException(
+                        $"Cost override for '{id}' must be between {CostMin} and {CostMax}.");
+                if (rawCost != baseMeta.Cost) cost = rawCost;
+            }
+
+            if (damage is not null || block is not null || draw is not null || cost is not null)
+            {
+                result[id] = new DemoCardOverride
+                {
+                    Damage = damage,
+                    Block = block,
+                    Draw = draw,
+                    Cost = cost,
+                };
             }
         }
 
@@ -783,6 +1151,7 @@ public static class DemoServer
     private static string CanonicalKey(
         string character,
         Dictionary<string, int> deck,
+        Dictionary<string, int> upgrades,
         string enemyId,
         int enemyHp,
         string policy,
@@ -792,12 +1161,15 @@ public static class DemoServer
         int effectiveDraw,
         DemoModifiers modifiers,
         Dictionary<string, DemoCardOverride> overrides,
+        string trackedCard,
         int seeds)
     {
         var keyModel = new
         {
             c = character,
             d = deck.OrderBy(pair => pair.Key, StringComparer.Ordinal)
+                .Select(pair => new object[] { pair.Key, pair.Value }).ToArray(),
+            u = upgrades.OrderBy(pair => pair.Key, StringComparer.Ordinal)
                 .Select(pair => new object[] { pair.Key, pair.Value }).ToArray(),
             e = enemyId,
             h = enemyHp,
@@ -816,8 +1188,10 @@ public static class DemoServer
                     d = pair.Value.Damage,
                     b = pair.Value.Block,
                     dr = pair.Value.Draw,
+                    co = pair.Value.Cost,
                 })
                 .ToArray(),
+            t = trackedCard,
             s = seeds,
         };
         return JsonSerializer.Serialize(keyModel, JsonOpts);
@@ -854,6 +1228,7 @@ public static class DemoServer
                         Damage = overrideValue.Damage ?? baseMeta.Damage,
                         Block = overrideValue.Block ?? baseMeta.Block,
                         Draw = overrideValue.Draw ?? baseMeta.Draw,
+                        Cost = overrideValue.Cost ?? baseMeta.Cost,
                     };
                 }
 
@@ -873,10 +1248,11 @@ public static class DemoServer
                     normalized.Energy,
                     normalized.Draw,
                     "none",
-                    "none",
+                    normalized.TrackedCard,
                     normalized.Seeds);
                 var demo = new DemoConfig(
                     normalized.Deck,
+                    normalized.Upgrades,
                     normalized.EnemyHp,
                     normalized.Modifiers,
                     normalized.CardOverrides);
@@ -885,6 +1261,8 @@ public static class DemoServer
                 var hpLosses = new int[normalized.Seeds];
                 var netHpLosses = new int[normalized.Seeds];
                 var turns = new int[normalized.Seeds];
+                var firstDrawTurns = new int[normalized.Seeds];
+                var firstPlayTurns = new int[normalized.Seeds];
                 int wins = 0;
                 int deaths = 0;
                 int timeouts = 0;
@@ -895,6 +1273,8 @@ public static class DemoServer
                     hpLosses[seedNum] = result.CombatHpLoss;
                     netHpLosses[seedNum] = result.NetHpLoss;
                     turns[seedNum] = result.Turns;
+                    firstDrawTurns[seedNum] = result.FirstDrawTurn;
+                    firstPlayTurns[seedNum] = result.FirstPlayTurn;
                     if (result.Win) wins++;
                     if (result.Death) deaths++;
                     if (result.Timeout) timeouts++;
@@ -909,6 +1289,8 @@ public static class DemoServer
                     hpLosses,
                     netHpLosses,
                     turns,
+                    firstDrawTurns,
+                    firstPlayTurns,
                     Math.Round(stopwatch.Elapsed.TotalMilliseconds, 1),
                     Cached: false,
                     _officialBaseline);
