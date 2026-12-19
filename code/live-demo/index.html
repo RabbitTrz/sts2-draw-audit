@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>抽牌系统 Live Demo · 杀戮尖塔 2</title>
+<title>抽牌系统设计工作台 · 杀戮尖塔 2</title>
 <style>
   :root {
     --bg: #080d18;
@@ -11,15 +11,15 @@
     --panel: #121c30;
     --panel-2: #16223a;
     --line: #24324d;
+    --line-2: #2f4060;
     --text: #e8eef8;
-    --muted: #8fa1bd;
-    --faint: #61728f;
+    --muted: #93a5c0;
+    --faint: #647592;
     --sky: #7dd3fc;
     --cyan: #5eead4;
     --amber: #fbbf24;
     --green: #34d399;
     --rose: #fb7185;
-    --violet: #c4b5fd;
     --radius: 14px;
     --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
     --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
@@ -33,247 +33,271 @@
       var(--bg);
     color: var(--text);
     font-family: var(--sans);
+    font-size: 14px;
     line-height: 1.5;
     min-height: 100vh;
   }
-  a { color: var(--sky); }
-  .wrap { max-width: 1440px; margin: 0 auto; padding: 30px 30px 26px; }
-  header.top {
-    display: flex; align-items: flex-end; justify-content: space-between;
-    gap: 24px; margin-bottom: 22px; flex-wrap: wrap;
+  button, input, select { font-family: inherit; font-size: 13px; color: var(--text); }
+  button { cursor: pointer; }
+  .app { max-width: 1540px; margin: 0 auto; padding: 22px 24px 24px; }
+  .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; margin-bottom: 16px; }
+  .eyebrow { color: var(--cyan); font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 650; margin-bottom: 4px; }
+  h1 { margin: 0 0 4px; font-size: clamp(22px, 2.4vw, 30px); letter-spacing: -0.01em; }
+  .sub { margin: 0; color: var(--muted); font-size: 13px; max-width: 720px; }
+  .top-actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+  .btn {
+    border: 1px solid var(--line-2); background: rgba(255,255,255,0.03);
+    color: var(--text); border-radius: 9px; padding: 7px 11px; font-size: 12.5px;
+    transition: border-color 120ms ease, background 120ms ease;
+    white-space: nowrap;
   }
-  .eyebrow {
-    color: var(--cyan); font-size: 12px; letter-spacing: 0.14em;
-    text-transform: uppercase; font-weight: 600; margin-bottom: 8px;
-  }
-  h1 { margin: 0 0 8px; font-size: clamp(24px, 3vw, 36px); letter-spacing: -0.01em; line-height: 1.15; }
-  .sub { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 820px; }
-  .top-right { text-align: right; color: var(--muted); font-size: 12.5px; font-family: var(--mono); }
-  .badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    border: 1px solid rgba(251, 191, 36, 0.38);
-    background: rgba(251, 191, 36, 0.10);
-    color: var(--amber);
-    border-radius: 999px; padding: 3px 10px; font-size: 11.5px;
-    font-family: var(--sans); letter-spacing: 0.02em; white-space: nowrap;
-  }
-  .layout { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 20px; align-items: start; }
-  @media (max-width: 1080px) { .layout { grid-template-columns: 1fr; } }
+  .btn:hover { border-color: rgba(125,211,252,0.55); background: rgba(125,211,252,0.07); }
+  .btn.primary { border-color: rgba(94,234,212,0.6); background: linear-gradient(180deg, rgba(94,234,212,0.24), rgba(94,234,212,0.11)); color: #d8fff7; font-weight: 700; }
+  .btn.primary:hover { background: linear-gradient(180deg, rgba(94,234,212,0.32), rgba(94,234,212,0.16)); }
+  .btn.ghost { background: transparent; color: var(--muted); }
+  .btn.small { padding: 5px 9px; font-size: 12px; }
+  .btn.tiny { padding: 3px 7px; font-size: 11px; border-radius: 7px; }
+  .btn:disabled { opacity: 0.45; cursor: wait; }
+  .btn:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--sky); outline-offset: 1px; }
+  .layout { display: grid; grid-template-columns: 418px minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 1120px) { .layout { grid-template-columns: 1fr; } .sidebar { position: static !important; max-height: none !important; } }
+  .sidebar { display: grid; gap: 12px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; padding-right: 2px; scrollbar-width: thin; }
+  .main-col { display: grid; gap: 12px; min-width: 0; }
   .panel {
     background: linear-gradient(180deg, var(--panel), var(--bg-2));
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 18px;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 13px 14px;
+    box-shadow: 0 14px 32px rgba(0,0,0,0.22);
   }
-  .panel h2 {
-    font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--faint); margin: 0 0 10px; font-weight: 700;
+  .sidebar .panel { padding: 0; overflow: hidden; }
+  .sidebar details { padding: 0 13px 13px; }
+  .sidebar summary {
+    cursor: pointer; list-style: none; padding: 11px 0 8px; font-weight: 700;
+    font-size: 13px; color: var(--text); display: flex; align-items: center; gap: 7px;
+    user-select: none;
   }
-  .scenario-line {
-    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;
+  .sidebar summary::-webkit-details-marker { display: none; }
+  .sidebar summary::before { content: "▸"; color: var(--cyan); font-size: 11px; transition: transform 120ms ease; }
+  .sidebar details[open] > summary::before { transform: rotate(90deg); }
+  .hint { color: var(--faint); font-size: 11.5px; margin: 7px 0 0; line-height: 1.45; }
+  .form-grid { display: grid; gap: 8px; }
+  .form-grid.two { grid-template-columns: 1fr 1fr; }
+  .form-grid.three { grid-template-columns: 1.2fr 1fr 1fr; }
+  .form-grid label { display: grid; gap: 3px; color: var(--muted); font-size: 11.5px; }
+  select, input[type="number"] {
+    width: 100%; background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 8px; color: var(--text); min-width: 0;
   }
-  .chip {
-    font-family: var(--mono); font-size: 11.5px;
-    border: 1px solid var(--line); background: rgba(255,255,255,0.02);
-    color: var(--muted); border-radius: 8px; padding: 3px 8px;
+  select:hover, input[type="number"]:hover { border-color: var(--line-2); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .spacer { flex: 1; }
+  .deck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 9px; }
+  .card-cell {
+    border: 1px solid var(--line); border-radius: 9px; padding: 6px 7px;
+    background: rgba(255,255,255,0.018); display: grid; gap: 4px;
+    transition: border-color 120ms ease, background 120ms ease;
   }
-  .chip.vary { color: var(--text); border-color: rgba(94, 234, 212, 0.35); background: rgba(94, 234, 212, 0.07); }
-  .presets { display: grid; gap: 8px; }
-  .preset {
-    display: grid; grid-template-columns: 1fr auto; gap: 4px 10px;
-    width: 100%; text-align: left; cursor: pointer;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid var(--line);
-    border-radius: 10px; padding: 10px 12px; color: var(--text);
-    font-family: var(--sans); transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+  .card-cell:hover { border-color: var(--line-2); }
+  .card-cell.has-count { background: rgba(94,234,212,0.04); border-color: rgba(94,234,212,0.22); }
+  .cc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 5px; }
+  .cc-name { font-size: 11.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cc-type { font-family: var(--mono); font-size: 9.5px; color: var(--faint); white-space: nowrap; }
+  .cc-ctrl { display: flex; align-items: center; gap: 4px; }
+  .cc-ctrl input { width: 42px; text-align: center; padding: 3px 4px; font-family: var(--mono); font-size: 12px; }
+  .cc-ctrl button {
+    width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--line);
+    background: rgba(255,255,255,0.02); color: var(--muted); font-size: 14px; line-height: 1; padding: 0;
   }
-  .preset:hover { border-color: rgba(125, 211, 252, 0.5); background: rgba(125, 211, 252, 0.06); }
-  .preset:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
-  .preset[aria-pressed="true"] {
-    border-color: var(--cyan); background: rgba(94, 234, 212, 0.09);
-    box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.25);
+  .cc-ctrl button:hover { border-color: var(--cyan); color: var(--text); }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 9px; }
+  .preset-chip {
+    border: 1px solid var(--line); background: rgba(255,255,255,0.025); color: var(--text);
+    border-radius: 8px; padding: 4px 8px; font-size: 11.5px; cursor: pointer;
   }
-  .preset .pname { font-weight: 650; font-size: 14px; }
-  .preset .ptag {
-    font-family: var(--mono); font-size: 11px; color: var(--faint);
-    align-self: center; white-space: nowrap;
+  .preset-chip:hover { border-color: rgba(251,191,36,0.55); background: rgba(251,191,36,0.08); }
+  .preset-chip.clear { color: var(--muted); border-style: dashed; }
+  .modifier-list { display: grid; gap: 6px; margin-bottom: 8px; }
+  .modifier-row { display: grid; grid-template-columns: 1.25fr 82px 26px; gap: 6px; align-items: center; }
+  .modifier-row select, .modifier-row input { padding: 5px 6px; font-size: 12px; }
+  .modifier-row button {
+    width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--line);
+    background: transparent; color: var(--muted); padding: 0; font-size: 14px;
   }
-  .preset .pdesc { grid-column: 1 / -1; color: var(--muted); font-size: 12.5px; }
-  .preset .pnote { grid-column: 1 / -1; color: var(--faint); font-size: 11.5px; }
-  .preset[disabled] { opacity: 0.55; cursor: wait; }
-  .slider-block { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
-  .slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
-  .slider-head label { font-size: 13px; font-weight: 650; }
-  .slider-head .val { font-family: var(--mono); color: var(--amber); font-size: 20px; font-weight: 700; }
-  input[type="range"] {
-    width: 100%; accent-color: var(--amber); height: 28px; cursor: pointer;
+  .modifier-row button:hover { border-color: var(--rose); color: var(--rose); }
+  .modifier-empty { color: var(--faint); font-size: 12px; padding: 2px 0 4px; }
+  .override-list { display: grid; gap: 7px; margin-top: 8px; }
+  .override-row {
+    border: 1px solid var(--line); border-radius: 9px; padding: 7px 8px;
+    background: rgba(255,255,255,0.018); display: grid; gap: 6px;
   }
-  .slider-scale { display: flex; justify-content: space-between; color: var(--faint); font-family: var(--mono); font-size: 10.5px; margin-top: -3px; }
-  .slider-note { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
-  .run-row { display: flex; gap: 10px; align-items: center; margin-top: 16px; }
-  .select-wrap { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12.5px; }
-  select {
-    background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
-    border-radius: 8px; padding: 7px 8px; font-family: var(--mono); font-size: 12.5px;
-  }
-  button.run {
-    flex: 1; cursor: pointer; border: 1px solid rgba(94, 234, 212, 0.55);
-    background: linear-gradient(180deg, rgba(94, 234, 212, 0.22), rgba(94, 234, 212, 0.10));
-    color: #d8fff7; font-weight: 700; font-size: 14px; padding: 10px 14px;
-    border-radius: 10px; font-family: var(--sans);
-  }
-  button.run:hover { background: linear-gradient(180deg, rgba(94, 234, 212, 0.30), rgba(94, 234, 212, 0.14)); }
-  button.run:disabled { opacity: 0.55; cursor: wait; }
-  .explain {
-    margin-top: 14px; padding: 11px 12px; border-radius: 10px;
-    border: 1px dashed var(--line); color: var(--muted); font-size: 12.8px;
-    background: rgba(255, 255, 255, 0.015); min-height: 62px;
-  }
-  .explain b { color: var(--text); font-weight: 650; }
-  .results { display: grid; gap: 16px; }
-  .status-row {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 12.5px;
-  }
-  .status-left { display: flex; align-items: center; gap: 9px; min-height: 24px; }
+  .override-row.changed { border-color: rgba(251,191,36,0.42); background: rgba(251,191,36,0.045); }
+  .or-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .or-name { font-size: 12px; font-weight: 650; }
+  .or-base { font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+  .or-fields { display: flex; gap: 8px; flex-wrap: wrap; }
+  .or-fields label { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+  .or-fields input { width: 56px; padding: 3px 5px; font-family: var(--mono); font-size: 11.5px; text-align: right; }
+  .empty-note { color: var(--faint); font-size: 12px; }
+
+  .status-panel { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; position: sticky; top: 8px; z-index: 8; backdrop-filter: blur(8px); }
+  .status-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px rgba(94,234,212,0.7); flex: none; }
   .dot.busy { background: var(--amber); box-shadow: 0 0 10px rgba(251,191,36,0.7); animation: pulse 1s infinite ease-in-out; }
   .dot.err { background: var(--rose); box-shadow: 0 0 10px rgba(251,113,133,0.7); }
+  .dot.dirty { background: var(--amber); box-shadow: 0 0 10px rgba(251,191,36,0.5); }
   @keyframes pulse { 50% { opacity: 0.35; } }
-  .status-title { color: var(--text); font-weight: 650; }
-  .status-meta { font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
-  .error-box {
-    display: none; border: 1px solid rgba(251, 113, 133, 0.5);
-    background: rgba(251, 113, 133, 0.10); color: #ffd5db;
-    border-radius: 10px; padding: 10px 12px; font-size: 13px;
-  }
+  .status-title { font-weight: 700; font-size: 13.5px; }
+  .status-config { color: var(--muted); font-size: 11.5px; margin-top: 1px; }
+  .status-right { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .dirty { color: var(--amber); font-size: 11.5px; }
+  .status-meta { color: var(--faint); font-family: var(--mono); font-size: 11px; }
+  .error-box { display: none; border: 1px solid rgba(251,113,133,0.5); background: rgba(251,113,133,0.1); color: #ffd5db; border-radius: 10px; padding: 9px 11px; font-size: 12.5px; }
   .error-box.show { display: block; }
-  .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  @media (max-width: 760px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .stat {
-    background: linear-gradient(180deg, var(--panel-2), var(--panel));
-    border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px;
-    position: relative; overflow: hidden;
-  }
-  .stat .label { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-  .stat .label .pair { font-size: 10.5px; font-family: var(--mono); color: var(--faint); }
-  .stat .value { font-size: 30px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.15; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 820px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .stat { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; position: relative; overflow: hidden; }
+  .stat .label { font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .stat .label .pair { font-size: 10px; font-family: var(--mono); color: var(--faint); }
+  .stat .value { font-size: 27px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.15; margin-top: 3px; font-variant-numeric: tabular-nums; }
   .stat .value.cur { color: var(--amber); }
-  .stat .base-line { color: var(--muted); font-size: 12px; margin-top: 3px; font-family: var(--mono); }
-  .stat .delta { font-size: 12px; margin-top: 5px; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .stat .base-line { color: var(--muted); font-size: 11.5px; margin-top: 2px; font-family: var(--mono); }
+  .stat .delta { font-size: 11.5px; margin-top: 4px; font-family: var(--mono); font-variant-numeric: tabular-nums; }
   .delta.good { color: var(--green); }
   .delta.bad { color: var(--rose); }
   .delta.same { color: var(--faint); }
-  .chart-panel { padding-bottom: 14px; }
-  .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
-  .chart-head h2 { margin: 0; color: var(--text); font-size: 14px; letter-spacing: 0.02em; text-transform: none; }
-  .legend { display: flex; gap: 14px; color: var(--muted); font-size: 12px; align-items: center; }
-  .legend .item { display: inline-flex; align-items: center; gap: 6px; }
-  .swatch { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
-  .swatch.base { border: 1.5px solid var(--sky); background: rgba(125, 211, 252, 0.12); }
-  .swatch.cur { background: rgba(251, 191, 36, 0.75); border: 1px solid var(--amber); }
-  #hist { width: 100%; height: 290px; display: block; }
-  .chart-foot { color: var(--faint); font-size: 12px; font-family: var(--mono); margin-top: 2px; min-height: 18px; }
+  .mini-metrics { color: var(--muted); font-size: 12px; font-family: var(--mono); padding: 0 2px; }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 7px; }
+  h2 { margin: 0; font-size: 13.5px; font-weight: 700; letter-spacing: 0.01em; }
+  .badge-soft { font-size: 11px; border-radius: 999px; padding: 2px 9px; border: 1px solid var(--line); color: var(--muted); font-family: var(--mono); }
+  .badge-soft.ok { border-color: rgba(52,211,153,0.45); color: var(--green); background: rgba(52,211,153,0.08); }
+  .badge-soft.custom { border-color: rgba(125,211,252,0.4); color: var(--sky); background: rgba(125,211,252,0.07); }
+  .chart-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg-btn { border: 0; background: transparent; color: var(--muted); padding: 4px 9px; font-size: 11.5px; }
+  .seg-btn.active { background: rgba(125,211,252,0.16); color: var(--text); }
+  .inline-label { color: var(--muted); font-size: 11.5px; display: inline-flex; align-items: center; gap: 5px; }
+  .inline-label input { width: 54px; padding: 3px 5px; font-family: var(--mono); font-size: 11.5px; text-align: right; }
+  .legend { display: flex; gap: 11px; color: var(--muted); font-size: 11.5px; align-items: center; }
+  .legend .item { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 13px; height: 9px; border-radius: 2px; display: inline-block; }
+  .swatch.base { border: 1.5px solid var(--sky); background: rgba(125,211,252,0.12); }
+  .swatch.cur { background: rgba(251,191,36,0.78); border: 1px solid var(--amber); }
+  #chart { width: 100%; height: 300px; display: block; }
+  .chart-foot { color: var(--faint); font-size: 11.5px; font-family: var(--mono); margin-top: 2px; min-height: 17px; }
   .paired-panel { display: grid; gap: 8px; }
-  .paired-main { display: flex; gap: 26px; flex-wrap: wrap; align-items: baseline; }
-  .paired-main .big { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .paired-main .big.good { color: var(--green); }
-  .paired-main .big.bad { color: var(--rose); }
-  .paired-main .big.same { color: var(--muted); }
-  .paired-main .ci { color: var(--muted); font-family: var(--mono); font-size: 12.5px; }
-  .paired-label { color: var(--muted); font-size: 12.5px; }
-  .run-meta { color: var(--faint); font-size: 12px; font-family: var(--mono); display: flex; gap: 18px; flex-wrap: wrap; }
-  .official-check { color: var(--muted); font-size: 12px; }
+  .baseline-info { color: var(--muted); font-size: 12px; }
+  .paired-grid { display: flex; gap: 26px; flex-wrap: wrap; align-items: flex-end; }
+  .paired-label { color: var(--muted); font-size: 11.5px; margin-bottom: 1px; }
+  .big { font-size: 23px; font-weight: 720; font-variant-numeric: tabular-nums; }
+  .big.good { color: var(--green); }
+  .big.bad { color: var(--rose); }
+  .big.same { color: var(--muted); }
+  .ci { color: var(--muted); font-family: var(--mono); font-size: 11.5px; margin-left: 7px; }
+  .run-meta { color: var(--faint); font-size: 11.5px; font-family: var(--mono); display: flex; gap: 16px; flex-wrap: wrap; }
+  .official-check { color: var(--muted); font-size: 11.5px; }
   .official-check.ok { color: var(--green); }
   .official-check.warn { color: var(--amber); }
-  footer.foot {
-    margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line);
-    color: var(--faint); font-size: 12px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-  }
-  footer.foot code { font-family: var(--mono); color: var(--muted); }
-  .loading-veil {
-    position: fixed; inset: 0; background: rgba(8, 13, 24, 0.52);
-    display: none; align-items: center; justify-content: center; z-index: 20;
-    backdrop-filter: blur(2px);
-  }
+  .actions { margin-top: 1px; }
+  .history-list { display: grid; gap: 6px; }
+  .history-item { display: flex; justify-content: space-between; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; background: rgba(255,255,255,0.018); flex-wrap: wrap; }
+  .history-item.is-baseline { border-color: rgba(125,211,252,0.42); background: rgba(125,211,252,0.05); }
+  .hi-main { display: grid; gap: 2px; min-width: 0; }
+  .hi-label { font-size: 12px; color: var(--text); }
+  .hi-stats { font-size: 11px; color: var(--faint); font-family: var(--mono); }
+  .hi-actions { display: flex; gap: 5px; }
+  .history-empty { color: var(--faint); font-size: 12px; }
+  .foot { color: var(--faint); font-size: 11.5px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 2px 2px 4px; }
+  footer.foot code, .hint code, .baseline-info code { font-family: var(--mono); color: var(--muted); }
+  .loading-veil { position: fixed; inset: 0; background: rgba(8,13,24,0.5); display: none; align-items: center; justify-content: center; z-index: 30; backdrop-filter: blur(2px); }
   .loading-veil.show { display: flex; }
-  .loading-card {
-    border: 1px solid var(--line); background: var(--panel); border-radius: 14px;
-    padding: 18px 22px; display: flex; gap: 12px; align-items: center;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.45); font-size: 14px;
-  }
-  .spinner {
-    width: 18px; height: 18px; border-radius: 50%;
-    border: 2px solid rgba(94, 234, 212, 0.25); border-top-color: var(--cyan);
-    animation: spin 0.8s linear infinite;
-  }
+  .loading-card { border: 1px solid var(--line); background: var(--panel); border-radius: 14px; padding: 16px 20px; display: flex; gap: 11px; align-items: center; box-shadow: 0 20px 60px rgba(0,0,0,0.45); font-size: 13px; }
+  .spinner { width: 17px; height: 17px; border-radius: 50%; border: 2px solid rgba(94,234,212,0.25); border-top-color: var(--cyan); animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(12px); background: var(--panel-2); border: 1px solid var(--line-2); color: var(--text); padding: 8px 14px; border-radius: 10px; font-size: 12.5px; opacity: 0; pointer-events: none; transition: opacity 160ms ease, transform 160ms ease; z-index: 40; box-shadow: 0 14px 36px rgba(0,0,0,0.4); }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
+<div class="app">
+  <header class="topbar">
     <div>
-      <div class="eyebrow">PKU 数值方法 · 期末展示 Live Demo</div>
-      <h1>改一个设计参数，看结果分布怎么动</h1>
-      <p class="sub">
-        高保真单战斗模拟器 + 蒙特卡洛：同一副牌、同一个敌人、同一批随机种子，只改一个设计参数。
-        每次现场模拟 100 个 seeds，并和 baseline 做同种子配对比较。
-      </p>
+      <div class="eyebrow">PKU 数值方法 · 期末展示 · 设计工作台</div>
+      <h1>抽牌系统设计工作台</h1>
+      <p class="sub">自定义角色、牌组、卡牌数值、敌人、策略与修正器；同一批随机种子下配对比较，实时观察设计参数如何改变结果分布。</p>
     </div>
-    <div class="top-right">
-      <span class="badge">现场演示 · 非正式实验矩阵</span>
-      <div style="margin-top:8px">StS2 v0.114.0 · C# sts2-sim</div>
+    <div class="top-actions">
+      <button id="btnOfficialReset" class="btn ghost" title="恢复默认场景并作为官方基线">恢复官方基线</button>
+      <button id="btnCopyLink" class="btn">复制配置链接</button>
+      <button id="btnExportCsv" class="btn">导出 CSV</button>
+      <button id="btnExportJson" class="btn">导出场景 JSON</button>
+      <button id="btnExportPng" class="btn">导出图 PNG</button>
     </div>
   </header>
 
   <main class="layout">
-    <section class="panel controls">
-      <h2>固定场景</h2>
-      <div class="scenario-line">
-        <span class="chip">Ironclad · q1_bash</span>
-        <span class="chip">Seapunk (48 HP)</span>
-        <span class="chip">balanced AI</span>
-        <span class="chip">100 seeds / 格</span>
-      </div>
-      <h2>实验预设（点击即运行）</h2>
-      <div class="presets" id="presets"></div>
+    <aside class="sidebar">
+      <section class="panel">
+        <details open>
+          <summary>场景</summary>
+          <div class="form-grid two">
+            <label>角色<select id="characterSelect"></select></label>
+            <label>策略<select id="policySelect"></select></label>
+            <label>敌人<select id="enemySelect"></select></label>
+            <label>敌人 HP<input id="enemyHpInput" type="number" placeholder="默认"></label>
+            <label>能量（基础）<input id="energyInput" type="number"></label>
+            <label>每回合抽牌<input id="drawInput" type="number"></label>
+            <label>seeds<input id="seedsInput" type="number"></label>
+          </div>
+          <div class="hint" id="effectiveSummary"></div>
+        </details>
+      </section>
 
-      <div class="slider-block">
-        <div class="slider-head">
-          <label for="strikeSlider">StrikeIronclad.damage</label>
-          <span class="val" id="strikeVal">6</span>
-        </div>
-        <input id="strikeSlider" type="range" min="4" max="10" step="1" value="6"
-               aria-label="StrikeIronclad damage">
-        <div class="slider-scale"><span>4</span><span>6（原版）</span><span>10</span></div>
-        <p class="slider-note">在「当前预设」上叠加单卡伤害；松手自动运行。</p>
-      </div>
+      <section class="panel">
+        <details open>
+          <summary>牌组</summary>
+          <div class="row">
+            <select id="deckTemplateSelect" style="flex:1"></select>
+            <button id="btnLoadTemplate" class="btn small">载入模板</button>
+            <button id="btnClearDeck" class="btn small ghost">清空</button>
+          </div>
+          <div class="hint" id="deckSummary"></div>
+          <div class="deck-grid" id="deckGrid"></div>
+        </details>
+      </section>
 
-      <div class="run-row">
-        <span class="select-wrap">
-          <label for="seedsSelect">seeds</label>
-          <select id="seedsSelect">
-            <option value="50">50</option>
-            <option value="100" selected>100</option>
-            <option value="200">200</option>
-          </select>
-        </span>
-        <button class="run" id="runBtn">运行当前设置</button>
-      </div>
+      <section class="panel">
+        <details open>
+          <summary>修正器（可叠加）</summary>
+          <div class="preset-row" id="quickBundles"></div>
+          <div id="modifierList" class="modifier-list"></div>
+          <button id="btnAddModifier" class="btn small">＋ 添加修正器</button>
+          <p class="hint">修正器复刻遗物 / 卡牌代价：+1 能量 + 敌人 +1 力量 = Philosopher's Stone；+1 能量 + 每回合最多 6 张 = Velvet Choker；−1 能量 +3 力量 +3 敏捷 = Fasting。点击上方套装会自动运行当前场景。</p>
+        </details>
+      </section>
 
-      <div class="explain" id="explain"></div>
-    </section>
+      <section class="panel">
+        <details open>
+          <summary>卡牌数值覆写</summary>
+          <p class="hint">只列出当前牌组中可改伤害 / 格挡 / 抽牌的牌；输入留空 = 原版。数值会同步到模拟器与策略估值。</p>
+          <div id="overrideList" class="override-list"></div>
+          <div style="margin-top:8px"><button id="btnResetOverrides" class="btn small ghost">全部恢复原版</button></div>
+        </details>
+      </section>
+    </aside>
 
-    <section class="results">
-      <div class="status-row">
+    <section class="main-col">
+      <div class="panel status-panel">
         <div class="status-left">
           <span class="dot" id="statusDot"></span>
-          <span class="status-title" id="statusTitle">准备就绪</span>
-          <span class="status-meta" id="statusConfig"></span>
+          <div>
+            <div class="status-title" id="statusTitle">加载中…</div>
+            <div class="status-config" id="statusConfig"></div>
+          </div>
         </div>
-        <span class="status-meta" id="statusElapsed"></span>
+        <div class="status-right">
+          <span class="dirty" id="dirtyHint"></span>
+          <span class="status-meta" id="statusElapsed"></span>
+          <button id="btnRun" class="btn primary">运行模拟</button>
+        </div>
       </div>
       <div class="error-box" id="errorBox"></div>
 
@@ -291,234 +315,996 @@
           <div class="delta same" id="deltaQ95">–</div>
         </div>
         <div class="stat">
+          <div class="label"><span>风险 P(loss &gt; <span id="riskLabel">10</span>)</span><span class="pair">阈值</span></div>
+          <div class="value cur" id="curRisk">–</div>
+          <div class="base-line">基线 <span id="baseRisk">–</span></div>
+          <div class="delta same" id="deltaRisk">–</div>
+        </div>
+        <div class="stat">
           <div class="label"><span>平均回合 turns</span><span class="pair">节奏</span></div>
           <div class="value cur" id="curTurns">–</div>
           <div class="base-line">基线 <span id="baseTurns">–</span></div>
           <div class="delta same" id="deltaTurns">–</div>
         </div>
-        <div class="stat">
-          <div class="label"><span>胜率 win rate</span><span class="pair">饱和</span></div>
-          <div class="value cur" id="curWin">–</div>
-          <div class="base-line">基线 <span id="baseWin">–</span></div>
-          <div class="delta same" id="deltaWin">–</div>
-        </div>
       </div>
+      <div class="mini-metrics" id="miniMetrics"></div>
 
       <div class="panel chart-panel">
-        <div class="chart-head">
-          <h2>战损分布（每 seed 一场）</h2>
-          <div class="legend">
-            <span class="item"><span class="swatch base"></span>基线</span>
-            <span class="item"><span class="swatch cur"></span>当前</span>
+        <div class="panel-head">
+          <h2>分布对比</h2>
+          <div class="chart-controls">
+            <div class="seg">
+              <button id="btnModeHist" class="seg-btn active">直方图</button>
+              <button id="btnModeCdf" class="seg-btn">CDF</button>
+            </div>
+            <label class="inline-label">风险阈值 X<input id="riskThresholdInput" type="number" min="0" max="100" step="1" value="10"></label>
+            <div class="legend">
+              <span class="item"><span class="swatch base"></span>基线</span>
+              <span class="item"><span class="swatch cur"></span>当前</span>
+            </div>
           </div>
         </div>
-        <canvas id="hist" aria-label="战损分布直方图"></canvas>
+        <canvas id="chart" aria-label="战损分布对比图"></canvas>
         <div class="chart-foot" id="chartFoot"></div>
       </div>
 
       <div class="panel paired-panel">
-        <h2>同种子配对比较</h2>
-        <div class="paired-main">
+        <div class="panel-head">
+          <h2>同种子配对比较</h2>
+          <span class="badge-soft" id="baselineSource">官方基线</span>
+        </div>
+        <div class="baseline-info" id="baselineInfo"></div>
+        <div class="paired-grid">
           <div>
-            <div class="paired-label">当前 − 基线（每 seed 配对差，负 = 更少掉血）</div>
-            <span class="big same" id="pairedMean">–</span>
-            <span class="ci" id="pairedCi"></span>
+            <div class="paired-label">Δ 均值（当前 − 基线，负 = 更少掉血）</div>
+            <span class="big same" id="pairedMean">–</span><span class="ci" id="pairedCi"></span>
           </div>
           <div>
-            <div class="paired-label">配对差 q95</div>
+            <div class="paired-label">Δ q95</div>
             <span class="big same" id="pairedQ95">–</span>
           </div>
+          <div>
+            <div class="paired-label">Δ 风险 P(loss &gt; X)</div>
+            <span class="big same" id="pairedRisk">–</span>
+          </div>
         </div>
-        <div class="run-meta">
-          <span id="metaCurrent">–</span>
-          <span id="metaBaseline">–</span>
-          <span id="metaTime">–</span>
+        <div class="row actions">
+          <button id="btnPinBaseline" class="btn small">将当前结果设为基线</button>
+          <button id="btnUseOfficialBaseline" class="btn small ghost">用官方基线作对照</button>
         </div>
+        <div class="run-meta" id="runMeta"></div>
         <div class="official-check" id="officialCheck"></div>
       </div>
+
+      <div class="panel history-panel">
+        <div class="panel-head">
+          <h2>运行历史</h2>
+          <button id="btnClearHistory" class="btn small ghost">清空历史</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+
+      <footer class="foot">
+        <span>模拟：<code>sts2-sim v0.114.0</code>，单战斗、固定敌人、洗牌为唯一随机源；主指标 <code>combat_hp_loss</code>（另给 net HP loss = Ironclad 战后 +6 后）。</span>
+        <span>Live 为探索性演示；正式结论来自 <code>results/</code> 预计算矩阵（171 格 × 100 seeds）。</span>
+      </footer>
     </section>
   </main>
-
-  <footer class="foot">
-    <span>数据 / 模拟：<code>sts2-sim v0.114.0</code>，单战斗、固定敌人、洗牌为唯一随机源；结果对应 <code>combat_hp_loss</code>。</span>
-    <span>正式结论来自 <code>results/</code> 预计算矩阵（171 格 × 100 seeds = 17,100 场）；本页为探索性演示。</span>
-  </footer>
 </div>
 
 <div class="loading-veil" id="loadingVeil">
-  <div class="loading-card">
-    <span class="spinner"></span>
-    <span id="loadingText">正在模拟…</span>
-  </div>
+  <div class="loading-card"><span class="spinner"></span><span id="loadingText">正在模拟…</span></div>
 </div>
+<div class="toast" id="toast"></div>
 
 <script>
 (() => {
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const fmt2 = (x) => (Math.round(x * 100) / 100).toFixed(2);
-  const fmt1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
+  const clone = (value) => JSON.parse(JSON.stringify(value));
+  const fmt2 = (x) => (Math.round(Number(x) * 100) / 100).toFixed(2);
+  const fmt1 = (x) => (Math.round(Number(x) * 10) / 10).toFixed(1);
+  const fmtNum = (x) => Number.isInteger(Number(x)) ? String(Number(x)) : fmt1(x);
+  const fmtPct = (x) => `${(Number(x) * 100).toFixed(1)}%`;
   const fmtSigned = (x, digits = 2) => {
-    const v = Math.abs(x) < 0.005 ? 0 : x;
-    const s = v.toFixed(digits);
-    return (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(parseFloat(s)).toFixed(digits);
+    const raw = Number(x);
+    const v = Math.abs(raw) < 10 ** (-digits) / 2 ? 0 : raw;
+    const s = Math.abs(v).toFixed(digits);
+    return `${v > 0 ? "+" : v < 0 ? "−" : "±"}${s}`;
   };
-  const fmtNum = (x) => Number.isInteger(x) ? String(x) : fmt1(x);
-
-  const RELIC_LABEL = {
-    none: "无",
-    philosophers_stone: "Philosopher's Stone",
-    velvet_choker: "Velvet Choker",
-    fasting: "Fasting（自定义）",
-    fasting_plus: "Fasting+（自定义）",
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;",
+  }[c]));
+  const clampInt = (value, min, max, fallback) => {
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
   };
 
-  const PRESETS = [
-    {
-      id: "baseline", name: "Baseline", tag: "基线",
-      desc: "3 能量 · 每回合抽 5 · 无遗物 · Strike 6",
-      note: "官方 Q1 基线（E0015，结果应与正式矩阵一致）",
-      energy: 3, draw: 5, relic: "none", strike: null,
-      explain: "<b>Baseline：</b> Ironclad 初始牌组（5 Strike / 4 Defend / 1 Bash）对 Seapunk，balanced 策略。后续所有改动都和这一组做同种子配对。",
-    },
-    {
-      id: "free_energy", name: "Free +1 Energy", tag: "能量基准",
-      desc: "4 能量 · 每回合抽 5 · 无遗物",
-      note: "Q1 已显示能量边际收益递减",
-      energy: 4, draw: 5, relic: "none", strike: null,
-      explain: "<b>Free +1 Energy：</b> 先看“白送 1 点能量”的收益上限。Q1 中 3→4 能量的平均战损只从 8.16 降到 4.51（约 −3.65），远小于 2→3 的悬崖。",
-    },
-    {
-      id: "philosophers_stone", name: "Philosopher's Stone", tag: "代价①",
-      desc: "+1 能量，敌人 +1 力量",
-      note: "能量的代价：敌人每击更疼",
-      energy: 3, draw: 5, relic: "philosophers_stone", strike: null,
-      explain: "<b>Philosopher's Stone：</b> +1 最大能量，但敌人 +1 力量。和 Free +1 Energy 比，差值就是“敌人变强”的代价；看均值与 q95 一起移动。",
-    },
-    {
-      id: "velvet_choker", name: "Velvet Choker", tag: "代价②",
-      desc: "+1 能量，每回合最多打 6 张",
-      note: "本牌组每回合通常 ≤ 4–5 张，上限可能不触发",
-      energy: 3, draw: 5, relic: "velvet_choker", strike: null,
-      explain: "<b>Velvet Choker：</b> +1 能量，每回合最多 6 张。本牌组没有 0 费牌、能量 4 时每回合最多打 4 张，6 张上限通常不约束 —— 所以结果接近 Free +1 Energy。这正是单战斗/小牌组看不到“出牌上限”代价的例子。",
-    },
-    {
-      id: "fasting", name: "Fasting", tag: "跨资源",
-      desc: "−1 能量，+3 力量 +3 敏捷",
-      note: "能量 ↔ 属性交换（StS1 卡，自定义 modifier 复刻）",
-      energy: 3, draw: 5, relic: "fasting", strike: null,
-      explain: "<b>Fasting：</b> 每回合少 1 能量（变回 2 能量），换 +3 力量 +3 敏捷。对照 Q1 的 2 能量格（平均战损 32.67），看属性能否补回能量悬崖。",
-    },
-    {
-      id: "fasting_plus", name: "Fasting+", tag: "升级版",
-      desc: "−1 能量，+4 力量 +4 敏捷",
-      note: "与 Fasting 对比升级收益",
-      energy: 3, draw: 5, relic: "fasting_plus", strike: null,
-      explain: "<b>Fasting+：</b> 同样是 −1 能量，属性加成从 +3/+3 提到 +4/+4。看 1 点力量/敏捷的边际价值，以及和 3 能量基线还差多少。",
-    },
+  const MODIFIER_TYPES = {
+    energy: { label: "能量（玩家 ±）", defaultAmount: 1, min: -3, max: 5, hint: "最大能量 / 每回合能量" },
+    draw: { label: "抽牌（每回合 ±）", defaultAmount: 1, min: -3, max: 5, hint: "每回合抽牌数" },
+    strength: { label: "玩家初始力量", defaultAmount: 3, min: -5, max: 10, hint: "战斗开始时获得力量" },
+    dexterity: { label: "玩家初始敏捷", defaultAmount: 3, min: -5, max: 10, hint: "战斗开始时获得敏捷" },
+    enemy_strength: { label: "敌人初始力量", defaultAmount: 1, min: -5, max: 10, hint: "战斗开始时敌人获得力量" },
+    max_cards: { label: "每回合最多出牌", defaultAmount: 6, min: 1, max: 10, hint: "每回合最多开始出牌的张数" },
+  };
+
+  const QUICK_BUNDLES = [
+    { id: "free", label: "Free +1 Energy", title: "+1 能量", energy: 3, draw: 5, modifiers: [{ type: "energy", amount: 1 }] },
+    { id: "philo", label: "Philosopher's Stone", title: "+1 能量，敌人 +1 力量", energy: 3, draw: 5, modifiers: [{ type: "energy", amount: 1 }, { type: "enemy_strength", amount: 1 }] },
+    { id: "choker", label: "Velvet Choker", title: "+1 能量，每回合最多 6 张", energy: 3, draw: 5, modifiers: [{ type: "energy", amount: 1 }, { type: "max_cards", amount: 6 }] },
+    { id: "fasting", label: "Fasting", title: "−1 能量，+3 力量 +3 敏捷", energy: 3, draw: 5, modifiers: [{ type: "energy", amount: -1 }, { type: "strength", amount: 3 }, { type: "dexterity", amount: 3 }] },
+    { id: "fasting_plus", label: "Fasting+", title: "−1 能量，+4 力量 +4 敏捷", energy: 3, draw: 5, modifiers: [{ type: "energy", amount: -1 }, { type: "strength", amount: 4 }, { type: "dexterity", amount: 4 }] },
+    { id: "clear", label: "清空修正器", title: "能量 3 / 抽牌 5 / 无修正器", energy: 3, draw: 5, modifiers: [], clear: true },
   ];
 
-  const BASELINE_CFG = { energy: 3, draw: 5, relic: "none", strike: null };
-
   const state = {
-    presetId: "baseline",
+    characterId: "ironclad",
+    deck: {},
+    enemyId: "seapunk",
+    enemyHp: null,
+    policy: "balanced",
     energy: 3,
     draw: 5,
-    relic: "none",
-    strike: null,       // null = 原版 Strike 6
     seeds: 100,
-    busy: false,
+    modifiers: [],
+    cardOverrides: {},
   };
 
   let meta = null;
-  let baseResult = null;
+  const cardsById = {};
+  const templatesById = {};
+  const enemiesById = {};
+  let baselineConfig = null;
+  let baselineResult = null;
   let currentResult = null;
+  let currentRunConfig = null;
+  let lastRunKey = null;
+  let history = [];
+  let historySeq = 0;
+  let chartMode = "hist";
+  let riskThreshold = 10;
+  let busy = false;
 
-  function payloadFor(cfg, seeds) {
-    return {
-      energy: cfg.energy,
-      draw: cfg.draw,
-      relic: cfg.relic,
-      strikeDamage: cfg.strike,
-      seeds,
-    };
-  }
+  // ---------- small utilities ----------
 
-  function renderPresets() {
-    const host = $("presets");
-    host.innerHTML = "";
-    for (const p of PRESETS) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "preset";
-      btn.dataset.id = p.id;
-      btn.setAttribute("aria-pressed", p.id === state.presetId && state.strike === null ? "true" : "false");
-      btn.disabled = state.busy;
-      btn.innerHTML = `
-        <span class="pname">${p.name}</span>
-        <span class="ptag">${p.tag}</span>
-        <span class="pdesc">${p.desc}</span>
-        <span class="pnote">${p.note}</span>
-      `;
-      btn.addEventListener("click", () => {
-        if (state.busy) return;
-        selectPreset(p.id, true);
-      });
-      host.appendChild(btn);
-    }
-  }
-
-  function selectPreset(id, run) {
-    const p = PRESETS.find((x) => x.id === id);
-    if (!p) return;
-    state.presetId = id;
-    state.energy = p.energy;
-    state.draw = p.draw;
-    state.relic = p.relic;
-    state.strike = null;
-    $("strikeSlider").value = "6";
-    $("strikeVal").textContent = "6";
-    renderPresets();
-    renderExplain();
-    if (run) runCurrent();
-  }
-
-  function renderExplain() {
-    const base = PRESETS.find((x) => x.id === state.presetId);
-    let html = base ? base.explain : "";
-    if (state.strike !== null) {
-      html = `<b>Strike 滑条：</b>保持当前预设（${base ? base.name : "自定义"}），把 <code>StrikeIronclad.damage</code> 从 6 改为 <b>${state.strike}</b>。看单卡数值变化对均值、q95 和分布形状的影响。` +
-             (base && base.id !== "baseline" ? `（当前还叠加了 ${base.name}）` : "");
-    }
-    $("explain").innerHTML = html;
-  }
-
-  function renderConfigChips() {
-    const effective = state.energy + (state.relic === "philosophers_stone" || state.relic === "velvet_choker" ? 1 : (state.relic === "fasting" || state.relic === "fasting_plus" ? -1 : 0));
-    $("statusConfig").textContent = `${effective} 能量 · 抽 ${state.draw} · ${state.relic === "none" ? "无遗物" : RELIC_LABEL[state.relic]} · Strike ${state.strike ?? 6}`;
-  }
-
-  function setBusy(busy, text) {
-    state.busy = busy;
-    $("runBtn").disabled = busy;
-    $("strikeSlider").disabled = busy;
-    $("seedsSelect").disabled = busy;
-    renderPresets();
-    $("loadingVeil").classList.toggle("show", busy);
-    if (text) $("loadingText").textContent = text;
-    const dot = $("statusDot");
-    dot.classList.toggle("busy", busy);
-    if (!busy && !dot.classList.contains("err")) dot.classList.remove("busy");
+  function showToast(message) {
+    const el = $("toast");
+    el.textContent = message;
+    el.classList.add("show");
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => el.classList.remove("show"), 2200);
   }
 
   function showError(message) {
     const box = $("errorBox");
-    box.textContent = message;
+    box.textContent = message || "";
     box.classList.toggle("show", !!message);
-    $("statusDot").classList.toggle("err", !!message);
-    if (!message) $("statusDot").classList.remove("err");
+    const dot = $("statusDot");
+    dot.classList.toggle("err", !!message && !busy);
+    if (!message) dot.classList.remove("err");
   }
+
+  function setBusy(value, text) {
+    busy = value;
+    $("btnRun").disabled = value;
+    $("loadingVeil").classList.toggle("show", value);
+    if (text) $("loadingText").textContent = text;
+    updateStatus();
+  }
+
+  // ---------- config helpers ----------
+
+  function normalizeModType(type) {
+    return String(type || "").trim().toLowerCase().replace(/-/g, "_").replace(/ /g, "_");
+  }
+
+  function rawStateConfig() {
+    return {
+      characterId: state.characterId,
+      deck: { ...state.deck },
+      enemyId: state.enemyId,
+      enemyHp: state.enemyHp,
+      policy: state.policy,
+      energy: state.energy,
+      draw: state.draw,
+      seeds: state.seeds,
+      modifiers: state.modifiers.map((m) => ({ type: m.type, amount: m.amount })),
+      cardOverrides: clone(state.cardOverrides),
+    };
+  }
+
+  function validateRawState() {
+    if (!meta) return "尚未加载元数据";
+    const L = meta.limits;
+    let deckSize = 0;
+    for (const card of meta.cards) {
+      const raw = state.deck[card.id] ?? 0;
+      const count = Number(raw);
+      if (!Number.isInteger(count) || count < 0 || count > L.cardCountMax)
+        return `${card.label} 数量需为 0–${L.cardCountMax} 的整数`;
+      deckSize += count;
+    }
+    if (deckSize < L.deckSizeMin) return "牌组不能为空（至少 1 张牌）";
+    if (deckSize > L.deckSizeMax) return `牌组最多 ${L.deckSizeMax} 张牌（当前 ${deckSize}）`;
+    const energy = Number(state.energy);
+    if (!Number.isInteger(energy) || energy < L.energyMin || energy > L.energyMax)
+      return `能量需为 ${L.energyMin}–${L.energyMax} 的整数`;
+    const draw = Number(state.draw);
+    if (!Number.isInteger(draw) || draw < L.drawMin || draw > L.drawMax)
+      return `抽牌需为 ${L.drawMin}–${L.drawMax} 的整数`;
+    const seeds = Number(state.seeds);
+    if (!Number.isInteger(seeds) || seeds < L.seedsMin || seeds > L.seedsMax)
+      return `seeds 需为 ${L.seedsMin}–${L.seedsMax} 的整数`;
+    if (state.enemyHp !== null && state.enemyHp !== "") {
+      const hp = Number(state.enemyHp);
+      if (!Number.isInteger(hp) || hp < L.enemyHpMin || hp > L.enemyHpMax)
+        return `敌人 HP 需为 ${L.enemyHpMin}–${L.enemyHpMax} 的整数（留空 = 默认）`;
+    }
+    let energyDelta = 0;
+    let drawDelta = 0;
+    for (const m of state.modifiers) {
+      const spec = MODIFIER_TYPES[m.type];
+      if (!spec) return `未知修正器类型：${m.type}`;
+      const amount = Number(m.amount);
+      if (!Number.isInteger(amount)) return `修正器「${spec.label}」数值需为整数`;
+      if (amount < spec.min || amount > spec.max)
+        return `修正器「${spec.label}」需在 ${spec.min}–${spec.max} 之间`;
+      if (m.type === "energy") energyDelta += amount;
+      if (m.type === "draw") drawDelta += amount;
+    }
+    const effE = energy + energyDelta;
+    if (effE < 1 || effE > 8) return `修正后能量需在 1–8 之间（当前 ${effE}）`;
+    const effD = draw + drawDelta;
+    if (effD < 1 || effD > 10) return `修正后抽牌需在 1–10 之间（当前 ${effD}）`;
+    for (const card of meta.cards) {
+      const ov = state.cardOverrides[card.id];
+      if (!ov) continue;
+      for (const field of ["damage", "block", "draw"]) {
+        const raw = ov[field];
+        if (raw === undefined || raw === null || raw === "") continue;
+        const value = Number(raw);
+        if (!Number.isFinite(value)) return `${card.label} 的${field === "damage" ? "伤害" : field === "block" ? "格挡" : "抽牌"}覆写不是数字`;
+        if (field === "draw") {
+          if (!Number.isInteger(value) || value < L.drawOverrideMin || value > L.drawOverrideMax)
+            return `${card.label} 抽牌覆写需为 ${L.drawOverrideMin}–${L.drawOverrideMax} 的整数`;
+        } else {
+          const min = field === "damage" ? L.damageMin : L.blockMin;
+          const max = field === "damage" ? L.damageMax : L.blockMax;
+          if (value < min || value > max) return `${card.label} 覆写需在 ${min}–${max} 之间`;
+        }
+      }
+    }
+    return null;
+  }
+
+  function cleanModifiers(modifiers) {
+    const list = [];
+    for (const m of modifiers || []) {
+      if (!m || !MODIFIER_TYPES[m.type]) continue;
+      const amount = Math.trunc(Number(m.amount));
+      if (!Number.isFinite(amount) || amount === 0) continue;
+      list.push({ type: m.type, amount });
+    }
+    return list;
+  }
+
+  function cleanOverrides(overrides, deck) {
+    const result = {};
+    for (const card of meta.cards) {
+      if (!(deck[card.id] > 0)) continue;
+      const ov = overrides && overrides[card.id];
+      if (!ov) continue;
+      const out = {};
+      if (card.editableDamage && ov.damage !== undefined && ov.damage !== null && ov.damage !== "") {
+        const value = Number(ov.damage);
+        if (Number.isFinite(value) && value !== Number(card.damage))
+          out.damage = Math.round(value * 100) / 100;
+      }
+      if (card.editableBlock && ov.block !== undefined && ov.block !== null && ov.block !== "") {
+        const value = Number(ov.block);
+        if (Number.isFinite(value) && value !== Number(card.block))
+          out.block = Math.round(value * 100) / 100;
+      }
+      if (card.editableDraw && ov.draw !== undefined && ov.draw !== null && ov.draw !== "") {
+        const value = Number(ov.draw);
+        if (Number.isFinite(value) && value !== Number(card.draw)) out.draw = Math.trunc(value);
+      }
+      if (Object.keys(out).length > 0) result[card.id] = out;
+    }
+    return result;
+  }
+
+  function canonicalDeck(deck) {
+    const out = {};
+    for (const card of meta.cards) {
+      const count = Math.trunc(Number(deck && deck[card.id]));
+      if (Number.isFinite(count) && count > 0) out[card.id] = count;
+    }
+    return out;
+  }
+
+  // Clean config in meta.cards order; assumes input may be raw state or loaded config.
+  function canonicalConfig(cfg) {
+    cfg = cfg || {};
+    const deck = canonicalDeck(cfg.deck || {});
+    const modifiers = cleanModifiers(cfg.modifiers || []);
+    const cardOverrides = cleanOverrides(cfg.cardOverrides || {}, deck);
+    const enemyHp = cfg.enemyHp === null || cfg.enemyHp === undefined || cfg.enemyHp === ""
+      ? null
+      : Math.round(Number(cfg.enemyHp));
+    return {
+      characterId: cfg.characterId || meta.defaultScenario.characterId,
+      deck,
+      enemyId: cfg.enemyId || meta.defaultScenario.enemyId,
+      enemyHp: Number.isFinite(enemyHp) ? enemyHp : null,
+      policy: cfg.policy || meta.defaultScenario.policy,
+      energy: Math.round(Number(cfg.energy ?? meta.defaultScenario.energy)),
+      draw: Math.round(Number(cfg.draw ?? meta.defaultScenario.draw)),
+      seeds: Math.round(Number(cfg.seeds ?? meta.defaultScenario.seeds)),
+      modifiers,
+      cardOverrides,
+    };
+  }
+
+  function snapshotConfig() {
+    return canonicalConfig(rawStateConfig());
+  }
+
+  function effectiveEnemyHp(cfg) {
+    if (cfg.enemyHp !== null && cfg.enemyHp !== undefined && cfg.enemyHp !== "")
+      return Number(cfg.enemyHp);
+    const enemy = enemiesById[cfg.enemyId] || meta.enemies[0];
+    return enemy.hp;
+  }
+
+  function canonicalPayload(cfg, seedsOverride) {
+    const c = canonicalConfig(cfg);
+    const mods = c.modifiers.slice().sort((a, b) =>
+      a.type < b.type ? -1 : a.type > b.type ? 1 : a.amount - b.amount);
+    const overrides = {};
+    Object.keys(c.cardOverrides).sort().forEach((id) => {
+      const ov = c.cardOverrides[id];
+      const out = {};
+      if (ov.damage !== undefined) out.damage = ov.damage;
+      if (ov.block !== undefined) out.block = ov.block;
+      if (ov.draw !== undefined) out.draw = ov.draw;
+      overrides[id] = out;
+    });
+    return {
+      characterId: c.characterId,
+      deck: c.deck,
+      enemyId: c.enemyId,
+      enemyHp: c.enemyHp,
+      policy: c.policy,
+      energy: c.energy,
+      draw: c.draw,
+      seeds: seedsOverride === undefined ? c.seeds : Number(seedsOverride),
+      modifiers: mods,
+      cardOverrides: overrides,
+    };
+  }
+
+  function configKey(cfg, includeSeeds = true) {
+    const p = canonicalPayload(cfg, includeSeeds ? undefined : 0);
+    const key = {
+      characterId: p.characterId,
+      deck: p.deck,
+      enemyId: p.enemyId,
+      enemyHp: effectiveEnemyHp(canonicalConfig(cfg)),
+      policy: p.policy,
+      energy: p.energy,
+      draw: p.draw,
+      modifiers: p.modifiers,
+      cardOverrides: p.cardOverrides,
+    };
+    if (includeSeeds) key.seeds = p.seeds;
+    return JSON.stringify(key);
+  }
+
+  function sameScenario(a, b) {
+    if (!a || !b) return false;
+    return configKey(a, false) === configKey(b, false);
+  }
+
+  function officialConfig() {
+    const d = meta.defaultScenario;
+    return canonicalConfig({
+      characterId: d.characterId,
+      deck: { ...d.deck },
+      enemyId: d.enemyId,
+      enemyHp: null,
+      policy: d.policy,
+      energy: d.energy,
+      draw: d.draw,
+      seeds: d.seeds,
+      modifiers: [],
+      cardOverrides: {},
+    });
+  }
+
+  function isOfficialScenario(cfg) {
+    return sameScenario(cfg, officialConfig());
+  }
+
+  function applyConfigToState(cfg) {
+    const c = canonicalConfig(cfg);
+    state.characterId = meta.characters.includes(c.characterId) ? c.characterId : meta.defaultScenario.characterId;
+    state.deck = { ...c.deck };
+    state.enemyId = enemiesById[c.enemyId] ? c.enemyId : meta.defaultScenario.enemyId;
+    state.enemyHp = c.enemyHp;
+    state.policy = meta.policies.includes(c.policy) ? c.policy : meta.defaultScenario.policy;
+    state.energy = c.energy;
+    state.draw = c.draw;
+    state.seeds = c.seeds;
+    state.modifiers = c.modifiers.map((m) => ({ type: m.type, amount: m.amount }));
+    state.cardOverrides = clone(c.cardOverrides);
+  }
+
+  // ---------- config descriptions ----------
+
+  function effectiveEnergyOf(cfg) {
+    let delta = 0;
+    for (const m of cfg.modifiers || []) if (m.type === "energy") delta += Number(m.amount) || 0;
+    return Number(cfg.energy) + delta;
+  }
+
+  function effectiveDrawOf(cfg) {
+    let delta = 0;
+    for (const m of cfg.modifiers || []) if (m.type === "draw") delta += Number(m.amount) || 0;
+    return Number(cfg.draw) + delta;
+  }
+
+  function modifierSummary(modifiers) {
+    const sums = {};
+    for (const m of modifiers || []) {
+      const amount = Number(m.amount) || 0;
+      if (!amount) continue;
+      sums[m.type] = (sums[m.type] || 0) + amount;
+    }
+    const parts = [];
+    for (const [type, amount] of Object.entries(sums)) {
+      if (type === "max_cards") parts.push(`每回合最多出 ${amount} 张`);
+      else if (type === "energy") parts.push(`能量 ${amount > 0 ? "+" : "−"}${Math.abs(amount)}`);
+      else if (type === "draw") parts.push(`抽牌 ${amount > 0 ? "+" : "−"}${Math.abs(amount)}`);
+      else if (type === "strength") parts.push(`玩家力量 ${amount > 0 ? "+" : "−"}${Math.abs(amount)}`);
+      else if (type === "dexterity") parts.push(`玩家敏捷 ${amount > 0 ? "+" : "−"}${Math.abs(amount)}`);
+      else if (type === "enemy_strength") parts.push(`敌人力量 ${amount > 0 ? "+" : "−"}${Math.abs(amount)}`);
+    }
+    return parts.length ? parts.join("，") : "无修正器";
+  }
+
+  function overrideSummary(overrides) {
+    const parts = [];
+    for (const [id, ov] of Object.entries(overrides || {})) {
+      const card = cardsById[id];
+      const name = card ? card.label : id;
+      const fields = [];
+      if (ov.damage !== undefined) fields.push(`伤害→${fmtNum(ov.damage)}`);
+      if (ov.block !== undefined) fields.push(`格挡→${fmtNum(ov.block)}`);
+      if (ov.draw !== undefined) fields.push(`抽牌→${ov.draw}`);
+      if (fields.length) parts.push(`${name} ${fields.join("/")}`);
+    }
+    return parts.length ? parts.join("；") : "无覆写";
+  }
+
+  function deckLabel(deck) {
+    const parts = [];
+    for (const card of meta.cards) {
+      const count = deck[card.id] || 0;
+      if (count > 0) parts.push(`${card.label}×${count}`);
+    }
+    return parts.join(" ");
+  }
+
+  function describeConfig(cfg) {
+    const c = canonicalConfig(cfg);
+    const character = c.characterId === "silent" ? "Silent" : "Ironclad";
+    const enemy = enemiesById[c.enemyId] || { label: c.enemyId, hp: 0 };
+    const deckSize = Object.values(c.deck).reduce((a, b) => a + b, 0);
+    const energy = effectiveEnergyOf(c);
+    const draw = effectiveDrawOf(c);
+    const energyText = energy === c.energy ? `${energy} 能量` : `${energy} 能量（基础 ${c.energy}）`;
+    const drawText = draw === c.draw ? `抽 ${draw}` : `抽 ${draw}（基础 ${c.draw}）`;
+    const mods = modifierSummary(c.modifiers);
+    const ovs = overrideSummary(c.cardOverrides);
+    return `${character} · ${deckSize} 张牌 · ${energyText} / ${drawText} · ${enemy.label} ${effectiveEnemyHp(c)} HP · ${c.policy}` +
+      (mods !== "无修正器" ? ` · ${mods}` : "") +
+      (ovs !== "无覆写" ? ` · ${ovs}` : "");
+  }
+
+  // ---------- UI: static controls ----------
+
+  function option(value, label) {
+    const o = document.createElement("option");
+    o.value = value;
+    o.textContent = label;
+    return o;
+  }
+
+  function buildStaticControls() {
+    const characterSelect = $("characterSelect");
+    const characterLabels = { ironclad: "Ironclad", silent: "Silent" };
+    for (const id of meta.characters) characterSelect.appendChild(option(id, characterLabels[id] || id));
+    characterSelect.addEventListener("change", () => {
+      state.characterId = characterSelect.value;
+      markTemplateCustom();
+      refreshDerived();
+    });
+
+    const policySelect = $("policySelect");
+    const policyLabels = {
+      aggressive: "Aggressive（优先进攻）",
+      defensive: "Defensive（优先格挡）",
+      balanced: "Balanced（掉血预算 8 / 3）",
+    };
+    for (const id of meta.policies) policySelect.appendChild(option(id, policyLabels[id] || id));
+    policySelect.addEventListener("change", () => {
+      state.policy = policySelect.value;
+      refreshDerived();
+    });
+
+    const enemySelect = $("enemySelect");
+    for (const enemy of meta.enemies) enemySelect.appendChild(option(enemy.id, `${enemy.label}（默认 ${enemy.hp} HP）`));
+    enemySelect.addEventListener("change", () => {
+      state.enemyId = enemySelect.value;
+      refreshDerived();
+    });
+
+    $("enemyHpInput").min = meta.limits.enemyHpMin;
+    $("enemyHpInput").max = meta.limits.enemyHpMax;
+    $("enemyHpInput").addEventListener("input", (e) => {
+      state.enemyHp = e.target.value === "" ? null : Number(e.target.value);
+      refreshDerived();
+    });
+
+    const energyInput = $("energyInput");
+    energyInput.min = meta.limits.energyMin;
+    energyInput.max = meta.limits.energyMax;
+    energyInput.addEventListener("input", (e) => {
+      state.energy = e.target.value === "" ? "" : Number(e.target.value);
+      refreshDerived();
+    });
+    const drawInput = $("drawInput");
+    drawInput.min = meta.limits.drawMin;
+    drawInput.max = meta.limits.drawMax;
+    drawInput.addEventListener("input", (e) => {
+      state.draw = e.target.value === "" ? "" : Number(e.target.value);
+      refreshDerived();
+    });
+    const seedsInput = $("seedsInput");
+    seedsInput.min = meta.limits.seedsMin;
+    seedsInput.max = meta.limits.seedsMax;
+    seedsInput.addEventListener("input", (e) => {
+      state.seeds = e.target.value === "" ? "" : Number(e.target.value);
+      refreshDerived();
+    });
+    seedsInput.addEventListener("change", () => {
+      // seeds changed: history/baseline comparison will be re-run at new seeds on next run
+    });
+
+    const templateSelect = $("deckTemplateSelect");
+    templateSelect.appendChild(option("__custom__", "自定义 / 手动编辑"));
+    for (const tpl of meta.deckTemplates) templateSelect.appendChild(option(tpl.id, tpl.label));
+    templateSelect.addEventListener("change", () => {
+      if (templateSelect.value !== "__custom__") loadTemplate(templateSelect.value);
+    });
+    $("btnLoadTemplate").addEventListener("click", () => {
+      if (templateSelect.value !== "__custom__") loadTemplate(templateSelect.value);
+    });
+    $("btnClearDeck").addEventListener("click", () => {
+      if (busy) return;
+      state.deck = {};
+      state.cardOverrides = {};
+      markTemplateCustom();
+      syncControls();
+      refreshDerived();
+      showToast("已清空牌组（请至少加一张牌）");
+    });
+
+    // Deck grid
+    const grid = $("deckGrid");
+    for (const card of meta.cards) {
+      const cell = document.createElement("div");
+      cell.className = "card-cell";
+      cell.dataset.id = card.id;
+      const typeLabel = card.type === "Attack" ? "攻" : "技";
+      cell.innerHTML = `
+        <div class="cc-head"><span class="cc-name" title="${escapeHtml(card.label)}">${escapeHtml(card.label)}</span><span class="cc-type">${typeLabel} · ${card.cost}费</span></div>
+        <div class="cc-ctrl">
+          <button type="button" data-act="dec" aria-label="减少">−</button>
+          <input type="number" min="0" max="${meta.limits.cardCountMax}" step="1" data-count="${card.id}" aria-label="${escapeHtml(card.label)} 数量">
+          <button type="button" data-act="inc" aria-label="增加">+</button>
+        </div>`;
+      grid.appendChild(cell);
+      const input = cell.querySelector("input");
+      const commit = (raw) => {
+        let value = Math.trunc(Number(raw));
+        if (!Number.isFinite(value) || value < 0) value = 0;
+        value = Math.min(meta.limits.cardCountMax, value);
+        input.value = String(value);
+        if (value > 0) state.deck[card.id] = value;
+        else {
+          delete state.deck[card.id];
+          delete state.cardOverrides[card.id];
+        }
+        markTemplateCustom();
+        renderOverrideList();
+        refreshDerived();
+      };
+      input.addEventListener("change", () => commit(input.value));
+      input.addEventListener("input", () => {
+        // update state while typing only if valid integer, to keep summaries live
+        const v = Number(input.value);
+        if (Number.isInteger(v) && v >= 0 && v <= meta.limits.cardCountMax) {
+          if (v > 0) state.deck[card.id] = v;
+          else {
+            delete state.deck[card.id];
+            delete state.cardOverrides[card.id];
+          }
+          markTemplateCustom();
+          refreshDerived();
+        }
+      });
+      cell.querySelector('[data-act="inc"]').addEventListener("click", () => commit((state.deck[card.id] || 0) + 1));
+      cell.querySelector('[data-act="dec"]').addEventListener("click", () => commit((state.deck[card.id] || 0) - 1));
+    }
+
+    // Quick bundles
+    const bundlesHost = $("quickBundles");
+    for (const bundle of QUICK_BUNDLES) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `preset-chip${bundle.clear ? " clear" : ""}`;
+      btn.textContent = bundle.label;
+      btn.title = bundle.title;
+      btn.addEventListener("click", () => {
+        if (busy) return;
+        state.energy = bundle.energy;
+        state.draw = bundle.draw;
+        state.modifiers = clone(bundle.modifiers);
+        syncControls();
+        refreshDerived();
+        runCurrent();
+      });
+      bundlesHost.appendChild(btn);
+    }
+
+    $("btnAddModifier").addEventListener("click", () => {
+      if (busy) return;
+      state.modifiers.push({ type: "energy", amount: MODIFIER_TYPES.energy.defaultAmount });
+      renderModifierList();
+      refreshDerived();
+    });
+
+    $("btnResetOverrides").addEventListener("click", () => {
+      if (busy) return;
+      state.cardOverrides = {};
+      renderOverrideList();
+      refreshDerived();
+    });
+
+    $("btnRun").addEventListener("click", () => {
+      if (!busy) runCurrent();
+    });
+
+    $("riskThresholdInput").addEventListener("input", (e) => {
+      if (e.target.value === "") return;
+      let v = Math.round(Number(e.target.value));
+      if (!Number.isFinite(v)) return;
+      v = Math.min(100, Math.max(0, v));
+      riskThreshold = v;
+      renderResults();
+    });
+    $("riskThresholdInput").addEventListener("change", (e) => {
+      const v = Math.min(100, Math.max(0, Math.round(Number(e.target.value) || 0)));
+      riskThreshold = v;
+      e.target.value = String(v);
+      renderResults();
+    });
+
+    $("btnModeHist").addEventListener("click", () => {
+      chartMode = "hist";
+      $("btnModeHist").classList.add("active");
+      $("btnModeCdf").classList.remove("active");
+      drawChart();
+    });
+    $("btnModeCdf").addEventListener("click", () => {
+      chartMode = "cdf";
+      $("btnModeCdf").classList.add("active");
+      $("btnModeHist").classList.remove("active");
+      drawChart();
+    });
+
+    $("btnPinBaseline").addEventListener("click", pinCurrentAsBaseline);
+    $("btnUseOfficialBaseline").addEventListener("click", useOfficialBaseline);
+    $("btnOfficialReset").addEventListener("click", resetToOfficial);
+    $("btnCopyLink").addEventListener("click", copyShareLink);
+    $("btnExportCsv").addEventListener("click", exportCsv);
+    $("btnExportJson").addEventListener("click", exportJson);
+    $("btnExportPng").addEventListener("click", exportPng);
+    $("btnClearHistory").addEventListener("click", () => {
+      history = [];
+      renderHistory();
+      showToast("已清空历史");
+    });
+
+    window.addEventListener("resize", drawChart);
+  }
+
+  function markTemplateCustom() {
+    const tplSelect = $("deckTemplateSelect");
+    if (!tplSelect) return;
+    tplSelect.value = matchTemplate() || "__custom__";
+  }
+
+  function loadTemplate(id) {
+    if (busy) return;
+    const tpl = templatesById[id];
+    if (!tpl) return;
+    state.deck = { ...tpl.deck };
+    state.characterId = tpl.characterId;
+    state.cardOverrides = {};
+    $("deckTemplateSelect").value = id;
+    syncControls();
+    refreshDerived();
+    showToast(`已载入模板：${tpl.label}`);
+  }
+
+  function syncScenarioInputs() {
+    $("characterSelect").value = state.characterId;
+    $("policySelect").value = state.policy;
+    $("enemySelect").value = state.enemyId;
+    $("enemyHpInput").value = state.enemyHp === null || state.enemyHp === undefined ? "" : String(state.enemyHp);
+    $("energyInput").value = state.energy === "" ? "" : String(state.energy);
+    $("drawInput").value = state.draw === "" ? "" : String(state.draw);
+    $("seedsInput").value = state.seeds === "" ? "" : String(state.seeds);
+    const defaultHp = (enemiesById[state.enemyId] || {}).hp;
+    $("enemyHpInput").placeholder = defaultHp ? `默认 ${defaultHp}` : "默认";
+  }
+
+  function syncDeckInputs() {
+    for (const input of document.querySelectorAll("#deckGrid input[data-count]")) {
+      const id = input.dataset.count;
+      const count = state.deck[id] || 0;
+      input.value = String(count);
+      const cell = input.closest(".card-cell");
+      if (cell) cell.classList.toggle("has-count", count > 0);
+    }
+  }
+
+  function syncControls() {
+    syncScenarioInputs();
+    syncDeckInputs();
+    renderModifierList();
+    renderOverrideList();
+    syncTemplateSelect();
+  }
+
+  function syncTemplateSelect() {
+    const select = $("deckTemplateSelect");
+    const current = matchTemplate();
+    select.value = current || "__custom__";
+  }
+
+  function matchTemplate() {
+    for (const tpl of meta.deckTemplates) {
+      if (tpl.characterId !== state.characterId) continue;
+      const a = canonicalDeck(tpl.deck);
+      const b = canonicalDeck(state.deck);
+      if (JSON.stringify(a) === JSON.stringify(b)) return tpl.id;
+    }
+    return null;
+  }
+
+  function renderModifierList() {
+    const host = $("modifierList");
+    host.innerHTML = "";
+    if (!state.modifiers.length) {
+      const empty = document.createElement("div");
+      empty.className = "modifier-empty";
+      empty.textContent = "尚未添加修正器";
+      host.appendChild(empty);
+      return;
+    }
+    state.modifiers.forEach((mod, index) => {
+      const row = document.createElement("div");
+      row.className = "modifier-row";
+      const select = document.createElement("select");
+      for (const [type, spec] of Object.entries(MODIFIER_TYPES)) {
+        select.appendChild(option(type, spec.label));
+      }
+      select.value = mod.type;
+      const input = document.createElement("input");
+      input.type = "number";
+      const spec = MODIFIER_TYPES[mod.type] || MODIFIER_TYPES.energy;
+      input.min = spec.min;
+      input.max = spec.max;
+      input.step = 1;
+      input.value = mod.amount === "" ? "" : String(mod.amount);
+      input.title = spec.hint;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "×";
+      remove.title = "移除修正器";
+      select.addEventListener("change", () => {
+        mod.type = select.value;
+        const nextSpec = MODIFIER_TYPES[mod.type];
+        if (!Number.isFinite(Number(mod.amount)) ||
+            Number(mod.amount) < nextSpec.min || Number(mod.amount) > nextSpec.max ||
+            (mod.type === "max_cards" && Number(mod.amount) < 1)) {
+          mod.amount = nextSpec.defaultAmount;
+        }
+        input.min = nextSpec.min;
+        input.max = nextSpec.max;
+        input.value = String(mod.amount);
+        refreshDerived();
+      });
+      input.addEventListener("input", () => {
+        mod.amount = input.value === "" ? "" : Number(input.value);
+        refreshDerived();
+      });
+      remove.addEventListener("click", () => {
+        state.modifiers.splice(index, 1);
+        renderModifierList();
+        refreshDerived();
+      });
+      row.appendChild(select);
+      row.appendChild(input);
+      row.appendChild(remove);
+      host.appendChild(row);
+    });
+  }
+
+  function renderOverrideList() {
+    const host = $("overrideList");
+    host.innerHTML = "";
+    const editableCards = meta.cards.filter((card) =>
+      (state.deck[card.id] || 0) > 0 && (card.editableDamage || card.editableBlock || card.editableDraw));
+    if (!editableCards.length) {
+      const note = document.createElement("div");
+      note.className = "empty-note";
+      note.textContent = state.deck && Object.values(state.deck).some((v) => v > 0)
+        ? "当前牌组没有可覆写伤害/格挡/抽牌的牌。"
+        : "牌组为空；先从上方添加卡牌。";
+      host.appendChild(note);
+      return;
+    }
+    for (const card of editableCards) {
+      const row = document.createElement("div");
+      row.className = "override-row";
+      const ov = state.cardOverrides[card.id] || {};
+      if (ov && Object.keys(ov).length > 0) row.classList.add("changed");
+      const baseParts = [];
+      if (card.editableDamage) baseParts.push(`伤害 ${fmtNum(card.damage)}`);
+      if (card.editableBlock) baseParts.push(`格挡 ${fmtNum(card.block)}`);
+      if (card.editableDraw) baseParts.push(`抽牌 ${card.draw}`);
+      const head = document.createElement("div");
+      head.className = "or-head";
+      head.innerHTML = `<span class="or-name">${escapeHtml(card.label)}</span><span class="or-base">原版：${escapeHtml(baseParts.join(" / "))}</span>`;
+      const fields = document.createElement("div");
+      fields.className = "or-fields";
+      const addField = (field, label, min, max, step, baseValue) => {
+        const wrap = document.createElement("label");
+        wrap.textContent = label;
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = min;
+        input.max = max;
+        input.step = step;
+        input.placeholder = String(baseValue);
+        input.value = ov[field] === undefined || ov[field] === null ? "" : String(ov[field]);
+        input.addEventListener("input", () => {
+          const raw = input.value.trim();
+          if (!state.cardOverrides[card.id]) state.cardOverrides[card.id] = {};
+          if (raw === "") {
+            delete state.cardOverrides[card.id][field];
+          } else {
+            const value = Number(raw);
+            if (Number.isFinite(value)) state.cardOverrides[card.id][field] = value;
+          }
+          if (state.cardOverrides[card.id] && Object.keys(state.cardOverrides[card.id]).length === 0)
+            delete state.cardOverrides[card.id];
+          row.classList.toggle("changed", !!(state.cardOverrides[card.id] && Object.keys(state.cardOverrides[card.id]).length));
+          refreshDerived();
+        });
+        wrap.appendChild(input);
+        fields.appendChild(wrap);
+      };
+      if (card.editableDamage) addField("damage", "伤害", meta.limits.damageMin, meta.limits.damageMax, "0.5", card.damage);
+      if (card.editableBlock) addField("block", "格挡", meta.limits.blockMin, meta.limits.blockMax, "1", card.block);
+      if (card.editableDraw) addField("draw", "抽牌", meta.limits.drawOverrideMin, meta.limits.drawOverrideMax, "1", card.draw);
+      row.appendChild(head);
+      row.appendChild(fields);
+      host.appendChild(row);
+    }
+  }
+
+  function refreshDerived() {
+    if (!meta) return;
+    const cfg = canonicalConfig(rawStateConfig());
+    const effE = effectiveEnergyOf(cfg);
+    const effD = effectiveDrawOf(cfg);
+    const enemy = enemiesById[cfg.enemyId] || { label: cfg.enemyId, hp: 0 };
+    const hp = state.enemyHp === null || state.enemyHp === "" ? enemy.hp : Number(state.enemyHp);
+    const relicText = cfg.characterId === "silent"
+      ? "RingOfTheSnake（首回合 +2 抽）"
+      : "BurningBlood（胜利后 +6 HP）";
+    $("effectiveSummary").innerHTML =
+      `有效能量 <b>${effE}</b>（基础 ${state.energy}） · 有效抽牌 <b>${effD}</b>（基础 ${state.draw}） · 初始遗物：${relicText} · 敌人：${escapeHtml(enemy.label)} ${hp} HP`;
+    const defaultHp = enemy.hp;
+    $("enemyHpInput").placeholder = `默认 ${defaultHp}`;
+
+    let deckSize = 0;
+    let attacks = 0;
+    let skills = 0;
+    const costCounts = {};
+    for (const card of meta.cards) {
+      const count = Number(state.deck[card.id]) || 0;
+      if (count <= 0) continue;
+      deckSize += count;
+      if (card.type === "Attack") attacks += count; else skills += count;
+      costCounts[card.cost] = (costCounts[card.cost] || 0) + count;
+    }
+    const costText = Object.keys(costCounts).sort((a, b) => Number(a) - Number(b))
+      .map((cost) => `${cost}费×${costCounts[cost]}`).join(" / ");
+    $("deckSummary").innerHTML = deckSize > 0
+      ? `共 <b>${deckSize}</b> 张 · 攻击 ${attacks} / 技能 ${skills} · ${costText}`
+      : "牌组为空（至少 1 张）";
+
+    for (const input of document.querySelectorAll("#deckGrid input[data-count]")) {
+      const cell = input.closest(".card-cell");
+      if (cell) cell.classList.toggle("has-count", (state.deck[input.dataset.count] || 0) > 0);
+    }
+
+    $("statusConfig").textContent = describeConfig(cfg);
+    $("riskLabel").textContent = String(riskThreshold);
+
+    const key = configKey(rawStateConfig());
+    if (!currentResult || !lastRunKey) {
+      $("dirtyHint").textContent = "";
+    } else if (key !== lastRunKey) {
+      $("dirtyHint").textContent = "参数已修改，待运行";
+    } else {
+      $("dirtyHint").textContent = "";
+    }
+    updateStatus();
+    updateBaselineInfo();
+  }
+
+  function updateStatus() {
+    const dot = $("statusDot");
+    if (!meta) {
+      $("statusTitle").textContent = "加载中…";
+      return;
+    }
+    if (busy) {
+      $("statusTitle").textContent = "模拟中…";
+      dot.classList.add("busy");
+      dot.classList.remove("dirty");
+      return;
+    }
+    dot.classList.remove("busy");
+    const key = configKey(rawStateConfig());
+    if (!currentResult || !currentRunConfig) {
+      $("statusTitle").textContent = "等待运行";
+      dot.classList.remove("dirty");
+      return;
+    }
+    if (lastRunKey && key !== lastRunKey) {
+      $("statusTitle").textContent = "参数已修改，待运行";
+      if (!dot.classList.contains("err")) dot.classList.add("dirty");
+    } else {
+      dot.classList.remove("dirty");
+      $("statusTitle").textContent = sameScenario(currentRunConfig, baselineConfig)
+        ? "当前结果 = 基线"
+        : "模拟完成";
+    }
+  }
+
+  // ---------- request / run ----------
 
   async function requestSim(payload) {
     const res = await fetch("/api/simulate", {
@@ -528,143 +1314,115 @@
     });
     let body = null;
     try { body = await res.json(); } catch (_) { /* ignore */ }
-    if (!res.ok) {
-      const msg = body && body.error ? body.error : `HTTP ${res.status}`;
-      throw new Error(msg);
-    }
+    if (!res.ok) throw new Error(body && body.error ? body.error : `HTTP ${res.status}`);
     return body;
   }
 
   async function ensureBaseline(seeds) {
-    if (baseResult && baseResult.seeds === seeds) return baseResult;
-    setBusy(true, `正在计算基线（${seeds} seeds）…`);
-    baseResult = await requestSim(payloadFor(BASELINE_CFG, seeds));
-    return baseResult;
+    if (baselineResult && baselineResult.scenario && baselineResult.scenario.seeds === seeds)
+      return baselineResult;
+    $("loadingText").textContent = `计算基线（${seeds} seeds）…`;
+    baselineResult = await requestSim(canonicalPayload(baselineConfig, seeds));
+    return baselineResult;
   }
 
   async function runCurrent() {
-    if (state.busy) return;
+    if (busy || !meta) return;
     showError("");
-    const seeds = state.seeds;
-    const cfg = { energy: state.energy, draw: state.draw, relic: state.relic, strike: state.strike };
+    const validation = validateRawState();
+    if (validation) {
+      showError(validation);
+      return;
+    }
+    const cfg = snapshotConfig();
+    lastRunKey = null; // force dirty while running
+    setBusy(true, "准备模拟…");
     try {
-      await ensureBaseline(seeds);
-      const isBaseline = cfg.energy === BASELINE_CFG.energy &&
-        cfg.draw === BASELINE_CFG.draw &&
-        cfg.relic === BASELINE_CFG.relic &&
-        cfg.strike === null;
-      if (isBaseline) {
-        currentResult = baseResult;
-      } else {
-        setBusy(true, `正在模拟 ${seeds} 场…`);
-        $("statusTitle").textContent = "模拟中";
-        currentResult = await requestSim(payloadFor(cfg, seeds));
-      }
+      await ensureBaseline(cfg.seeds);
+      $("loadingText").textContent = `模拟 ${cfg.seeds} 场…`;
+      currentResult = await requestSim(canonicalPayload(cfg, cfg.seeds));
+      currentRunConfig = clone(cfg);
+      lastRunKey = configKey(cfg);
+      addHistory(cfg, currentResult);
       setBusy(false);
       renderResults();
+      refreshDerived();
+      renderHistory();
     } catch (err) {
       setBusy(false);
       showError(`模拟失败：${err.message}`);
-      $("statusTitle").textContent = "出错";
+      updateStatus();
     }
   }
 
-  function deltaClass(delta, lowerIsBetter) {
-    if (Math.abs(delta) < 0.005) return "same";
-    const better = lowerIsBetter ? delta < 0 : delta > 0;
-    return better ? "good" : "bad";
+  function addHistory(cfg, result) {
+    const key = configKey(cfg);
+    history = history.filter((entry) => configKey(entry.config) !== key);
+    history.unshift({
+      seq: ++historySeq,
+      time: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+      config: clone(cfg),
+      result,
+    });
+    if (history.length > 12) history = history.slice(0, 12);
   }
 
-  function setDelta(el, delta, digits, lowerIsBetter, suffix = "") {
-    el.className = `delta ${deltaClass(delta, lowerIsBetter)}`;
-    el.textContent = `相对基线 ${fmtSigned(delta, digits)}${suffix}`;
-  }
-
-  function renderResults() {
-    if (!currentResult || !baseResult) return;
-    const cur = currentResult;
-    const base = baseResult;
-    if (!cur.summary || !base.summary) return;
-
-    $("curMean").textContent = fmt2(cur.summary.hpMean);
-    $("curQ95").textContent = fmtNum(cur.summary.hpQ95);
-    $("curTurns").textContent = fmt2(cur.summary.turnsMean);
-    $("curWin").textContent = `${Math.round(cur.summary.winRate * 100)}%`;
-    $("baseMean").textContent = fmt2(base.summary.hpMean);
-    $("baseQ95").textContent = fmtNum(base.summary.hpQ95);
-    $("baseTurns").textContent = fmt2(base.summary.turnsMean);
-    $("baseWin").textContent = `${Math.round(base.summary.winRate * 100)}%`;
-
-    setDelta($("deltaMean"), cur.summary.hpMean - base.summary.hpMean, 2, true);
-    setDelta($("deltaQ95"), cur.summary.hpQ95 - base.summary.hpQ95, 1, true);
-    setDelta($("deltaTurns"), cur.summary.turnsMean - base.summary.turnsMean, 2, true);
-    const winDelta = cur.summary.winRate - base.summary.winRate;
-    $("deltaWin").className = `delta ${Math.abs(winDelta) < 1e-9 ? "same" : deltaClass(winDelta, false)}`;
-    $("deltaWin").textContent = Math.abs(winDelta) < 1e-9
-      ? "相对基线 ±0"
-      : `相对基线 ${fmtSigned(winDelta * 100, 1)} pp`;
-
-    drawHistogram(base.hpLosses, cur.hpLosses);
-
-    const paired = pairedDiff(base.hpLosses, cur.hpLosses);
-    const pEl = $("pairedMean");
-    const cEl = $("pairedCi");
-    if (paired) {
-      pEl.textContent = fmtSigned(paired.mean, 2);
-      pEl.className = `big ${deltaClass(paired.mean, true)}`;
-      cEl.textContent = `  95% CI [${paired.lo >= 0 ? "+" : "−"}${Math.abs(paired.lo).toFixed(2)}, ${paired.hi >= 0 ? "+" : "−"}${Math.abs(paired.hi).toFixed(2)}] · n=${paired.n}`;
-      const q95d = cur.summary.hpQ95 - base.summary.hpQ95;
-      const qEl = $("pairedQ95");
-      qEl.textContent = fmtSigned(q95d, 1);
-      qEl.className = `big ${deltaClass(q95d, true)}`;
-    } else {
-      pEl.textContent = "–";
-      pEl.className = "big same";
-      cEl.textContent = "";
-      $("pairedQ95").textContent = "–";
-      $("pairedQ95").className = "big same";
-    }
-
-    $("metaCurrent").textContent = `当前：${cur.effectiveEnergy} 能量 · 抽 ${cur.draw} · ${cur.relic === "none" ? "无遗物" : RELIC_LABEL[cur.relic]} · Strike ${fmtNum(cur.strikeDamage)}`;
-    $("metaBaseline").textContent = `基线：3 能量 · 抽 5 · 无遗物 · Strike 6`;
-    $("metaTime").textContent = cur.cached
-      ? `命中缓存 · ${cur.seeds} seeds`
-      : `本次 ${Math.round(cur.elapsedMs)} ms · ${cur.seeds} seeds · ${(cur.seeds / Math.max(cur.elapsedMs, 1) * 1000).toFixed(0)} 场/秒`;
-
-    const preset = PRESETS.find((p) => p.id === state.presetId);
-    $("statusTitle").textContent = state.strike !== null
-      ? `自定义 · ${preset ? preset.name : ""} + Strike ${state.strike}`
-      : (preset ? preset.name : "自定义");
-    $("statusElapsed").textContent = cur.cached ? "cached" : `${Math.round(cur.elapsedMs)} ms`;
-    renderConfigChips();
-    renderOfficialCheck(base);
-  }
-
-  function RELIC_DELTA(relic) {
-    if (relic === "philosophers_stone" || relic === "velvet_choker") return 1;
-    if (relic === "fasting" || relic === "fasting_plus") return -1;
-    return 0;
-  }
-
-  function renderOfficialCheck(base) {
-    const el = $("officialCheck");
-    if (!meta || !meta.officialBaseline) { el.textContent = ""; return; }
-    const off = meta.officialBaseline;
-    if (base.seeds !== off.seeds) {
-      el.className = "official-check";
-      el.textContent = `官方基线 E0015 为 ${off.seeds} seeds：均值 ${fmt2(off.hpMean)}，q95 ${off.hpQ95}；当前基线 ${base.seeds} seeds。`;
+  function pinCurrentAsBaseline() {
+    if (busy || !currentResult || !currentRunConfig) return;
+    if (sameScenario(currentRunConfig, baselineConfig)) {
+      showToast("当前结果已经是基线");
       return;
     }
-    const okMean = Math.abs(base.summary.hpMean - off.hpMean) < 0.0051;
-    const okTurns = Math.abs(base.summary.turnsMean - off.turnsMean) < 0.0051;
-    const okQ95 = Math.abs(base.summary.hpQ95 - off.hpQ95) < 0.051;
-    if (okMean && okTurns && okQ95) {
-      el.className = "official-check ok";
-      el.textContent = `✓ 基线校验：与官方 results/summary.csv（E0015）一致 — 均值 ${fmt2(off.hpMean)}，q95 ${fmtNum(off.hpQ95)}，回合 ${fmt2(off.turnsMean)}。`;
-    } else {
-      el.className = "official-check warn";
-      el.textContent = `基线校验：官方 E0015 均值 ${fmt2(off.hpMean)} / q95 ${off.hpQ95} / 回合 ${fmt2(off.turnsMean)}；本地 ${fmt2(base.summary.hpMean)} / ${fmtNum(base.summary.hpQ95)} / ${fmt2(base.summary.turnsMean)}。`;
+    baselineConfig = clone(currentRunConfig);
+    baselineResult = currentResult;
+    renderResults();
+    refreshDerived();
+    renderHistory();
+    showToast("已把当前场景设为基线");
+  }
+
+  function useOfficialBaseline() {
+    if (busy) return;
+    baselineConfig = officialConfig();
+    baselineResult = null;
+    refreshDerived();
+    runCurrent();
+  }
+
+  function resetToOfficial() {
+    if (busy || !meta) return;
+    applyConfigToState(officialConfig());
+    baselineConfig = officialConfig();
+    baselineResult = null;
+    syncControls();
+    refreshDerived();
+    runCurrent();
+  }
+
+  function loadHistoryEntry(entry, asBaseline) {
+    if (busy) return;
+    if (asBaseline) {
+      baselineConfig = clone(entry.config);
+      baselineResult = entry.result;
+      renderResults();
+      refreshDerived();
+      renderHistory();
+      showToast("已把该记录设为基线");
+      return;
     }
+    applyConfigToState(entry.config);
+    syncControls();
+    refreshDerived();
+    runCurrent();
+  }
+
+  // ---------- results rendering ----------
+
+  function riskOf(arr, x) {
+    if (!Array.isArray(arr) || arr.length === 0) return 0;
+    let count = 0;
+    for (const v of arr) if (v > x) count++;
+    return count / arr.length;
   }
 
   function pairedDiff(baseArr, curArr) {
@@ -675,7 +1433,8 @@
     const d = new Array(n);
     for (let i = 0; i < n; i++) {
       const v = curArr[i] - baseArr[i];
-      d[i] = v; sum += v;
+      d[i] = v;
+      sum += v;
     }
     const mean = sum / n;
     let ss = 0;
@@ -685,19 +1444,220 @@
     return { mean, lo: mean - half, hi: mean + half, n };
   }
 
+  function deltaClass(delta, lowerIsBetter = true) {
+    if (Math.abs(delta) < 1e-9) return "same";
+    const better = lowerIsBetter ? delta < 0 : delta > 0;
+    return better ? "good" : "bad";
+  }
+
+  function setDelta(el, delta, digits, suffix = "", lowerIsBetter = true) {
+    el.className = `delta ${deltaClass(delta, lowerIsBetter)}`;
+    el.textContent = `相对基线 ${fmtSigned(delta, digits)}${suffix}`;
+  }
+
+  function renderResults() {
+    if (!meta) return;
+    const cur = currentResult;
+    const base = baselineResult;
+    if (!cur) {
+      for (const id of ["curMean", "curQ95", "curRisk", "curTurns"]) $(id).textContent = "–";
+      for (const id of ["baseMean", "baseQ95", "baseRisk", "baseTurns"]) $(id).textContent = "–";
+      for (const id of ["deltaMean", "deltaQ95", "deltaRisk", "deltaTurns"]) {
+        $(id).textContent = "–";
+        $(id).className = "delta same";
+      }
+      $("miniMetrics").textContent = "";
+      $("pairedMean").textContent = "–";
+      $("pairedCi").textContent = "";
+      $("pairedQ95").textContent = "–";
+      $("pairedRisk").textContent = "–";
+      drawChart();
+      updateBaselineInfo();
+      return;
+    }
+
+    const cs = cur.summary;
+    const bs = base ? base.summary : null;
+    const curRisk = riskOf(cur.hpLosses, riskThreshold);
+    const baseRisk = base ? riskOf(base.hpLosses, riskThreshold) : null;
+
+    $("curMean").textContent = fmt2(cs.hpMean);
+    $("curQ95").textContent = fmtNum(cs.hpQ95);
+    $("curTurns").textContent = fmt2(cs.turnsMean);
+    $("curRisk").textContent = fmtPct(curRisk);
+    $("riskLabel").textContent = String(riskThreshold);
+
+    if (bs) {
+      $("baseMean").textContent = fmt2(bs.hpMean);
+      $("baseQ95").textContent = fmtNum(bs.hpQ95);
+      $("baseTurns").textContent = fmt2(bs.turnsMean);
+      $("baseRisk").textContent = fmtPct(baseRisk);
+
+      setDelta($("deltaMean"), cs.hpMean - bs.hpMean, 2);
+      setDelta($("deltaQ95"), cs.hpQ95 - bs.hpQ95, 1);
+      setDelta($("deltaRisk"), (curRisk - baseRisk) * 100, 1, " pp");
+      setDelta($("deltaTurns"), cs.turnsMean - bs.turnsMean, 2);
+    } else {
+      for (const id of ["baseMean", "baseQ95", "baseRisk", "baseTurns"]) $(id).textContent = "–";
+      for (const id of ["deltaMean", "deltaQ95", "deltaRisk", "deltaTurns"]) {
+        $(id).textContent = "–";
+        $(id).className = "delta same";
+      }
+    }
+
+    const sameSeeds = !!(base && base.scenario && base.scenario.seeds === cur.scenario.seeds);
+    const paired = sameSeeds ? pairedDiff(base.hpLosses, cur.hpLosses) : null;
+    if (paired) {
+      const meanEl = $("pairedMean");
+      meanEl.textContent = fmtSigned(paired.mean, 2);
+      meanEl.className = `big ${deltaClass(paired.mean)}`;
+      $("pairedCi").textContent = `  95% CI [${fmtSigned(paired.lo, 2)}, ${fmtSigned(paired.hi, 2)}] · n=${paired.n}`;
+      const q95d = cs.hpQ95 - bs.hpQ95;
+      $("pairedQ95").textContent = fmtSigned(q95d, 1);
+      $("pairedQ95").className = `big ${deltaClass(q95d)}`;
+      const riskDiff = curRisk - baseRisk;
+      $("pairedRisk").textContent = `${fmtSigned(riskDiff * 100, 1)} pp`;
+      $("pairedRisk").className = `big ${deltaClass(riskDiff)}`;
+    } else {
+      $("pairedMean").textContent = "–";
+      $("pairedMean").className = "big same";
+      $("pairedCi").textContent = base ? "  基线 seeds 不同，运行当前场景可重新配对" : "  尚无基线结果";
+      $("pairedQ95").textContent = "–";
+      $("pairedQ95").className = "big same";
+      $("pairedRisk").textContent = "–";
+      $("pairedRisk").className = "big same";
+    }
+
+    const winCur = fmtPct(cs.winRate);
+    const winBase = bs ? fmtPct(bs.winRate) : "–";
+    $("miniMetrics").textContent =
+      `胜率 ${winCur}（基线 ${winBase}） · net HP loss 均值 ${fmt2(cs.netHpMean)}（基线 ${bs ? fmt2(bs.netHpMean) : "–"}） · 死亡 ${cs.deaths} / 超时 ${cs.timeouts} · n=${cs.seeds}`;
+
+    const elapsed = cur.cached ? "命中缓存" : `${Math.round(cur.elapsedMs)} ms`;
+    $("statusElapsed").textContent = `${cur.scenario.seeds} seeds · ${elapsed}`;
+    $("runMeta").textContent =
+      `当前：${describeConfig(currentRunConfig || cur.scenario)} · ${cur.cached ? "cached" : Math.round(cur.elapsedMs) + " ms"}` +
+      (base ? ` ｜ 基线：${describeConfig(baselineConfig)} · ${base.scenario.seeds} seeds` : "");
+
+    $("btnPinBaseline").disabled = !currentResult || !currentRunConfig ||
+      (baselineConfig && sameScenario(currentRunConfig, baselineConfig));
+
+    drawChart();
+    updateBaselineInfo();
+    updateStatus();
+  }
+
+  function updateBaselineInfo() {
+    const sourceEl = $("baselineSource");
+    const infoEl = $("baselineInfo");
+    const checkEl = $("officialCheck");
+    if (!baselineConfig || !baselineResult) {
+      sourceEl.textContent = "无基线";
+      sourceEl.className = "badge-soft";
+      infoEl.textContent = "正在准备基线…";
+      checkEl.textContent = "";
+      checkEl.className = "official-check";
+      return;
+    }
+    const official = isOfficialScenario(baselineConfig);
+    sourceEl.textContent = official ? "官方基线" : "自定义基线";
+    sourceEl.className = `badge-soft ${official ? "ok" : "custom"}`;
+    infoEl.textContent = `${describeConfig(baselineConfig)} · ${baselineResult.scenario.seeds} seeds`;
+
+    const check = meta.officialBaseline;
+    if (!check) {
+      checkEl.textContent = "";
+      checkEl.className = "official-check";
+      return;
+    }
+    if (!official) {
+      checkEl.textContent = "自定义基线：与当前场景同 seed 配对（负的 Δ 表示当前更少掉血）。";
+      checkEl.className = "official-check";
+      return;
+    }
+    if (baselineResult.scenario.seeds !== check.seeds) {
+      checkEl.textContent = `官方基线 E0015 为 ${check.seeds} seeds（均值 ${fmt2(check.hpMean)}，q95 ${fmtNum(check.hpQ95)}）；当前基线 ${baselineResult.scenario.seeds} seeds。`;
+      checkEl.className = "official-check";
+      return;
+    }
+    const s = baselineResult.summary;
+    const ok = Math.abs(s.hpMean - check.hpMean) < 0.0051 &&
+      Math.abs(s.hpQ95 - check.hpQ95) < 0.051 &&
+      Math.abs(s.turnsMean - check.turnsMean) < 0.0051;
+    if (ok) {
+      checkEl.className = "official-check ok";
+      checkEl.textContent = `✓ 基线校验：与官方 results/summary.csv（E0015）逐 seed 一致 — 均值 ${fmt2(check.hpMean)}，q95 ${fmtNum(check.hpQ95)}，回合 ${fmt2(check.turnsMean)}。`;
+    } else {
+      checkEl.className = "official-check warn";
+      checkEl.textContent = `基线校验：官方 E0015 均值 ${fmt2(check.hpMean)} / q95 ${check.hpQ95} / 回合 ${fmt2(check.turnsMean)}；本地 ${fmt2(s.hpMean)} / ${fmtNum(s.hpQ95)} / ${fmt2(s.turnsMean)}。`;
+    }
+  }
+
+  function renderHistory() {
+    const host = $("historyList");
+    if (!history.length) {
+      host.innerHTML = '<div class="history-empty">暂无运行记录</div>';
+      return;
+    }
+    host.innerHTML = "";
+    history.forEach((entry) => {
+      const row = document.createElement("div");
+      const isBase = baselineResult && baselineConfig && sameScenario(entry.config, baselineConfig);
+      row.className = `history-item${isBase ? " is-baseline" : ""}`;
+      const s = entry.result.summary;
+      const main = document.createElement("div");
+      main.className = "hi-main";
+      const label = document.createElement("div");
+      label.className = "hi-label";
+      label.textContent = `#${entry.seq} · ${entry.time} · ${describeConfig(entry.config)}`;
+      const stats = document.createElement("div");
+      stats.className = "hi-stats";
+      stats.textContent = `均值 ${fmt2(s.hpMean)} · q95 ${fmtNum(s.hpQ95)} · 回合 ${fmt2(s.turnsMean)} · n=${entry.result.scenario.seeds}${isBase ? " · 当前基线" : ""}`;
+      main.appendChild(label);
+      main.appendChild(stats);
+      const actions = document.createElement("div");
+      actions.className = "hi-actions";
+      const pinBtn = document.createElement("button");
+      pinBtn.type = "button";
+      pinBtn.className = "btn tiny";
+      pinBtn.textContent = "设为基线";
+      pinBtn.disabled = busy || isBase;
+      pinBtn.addEventListener("click", () => loadHistoryEntry(entry, true));
+      const loadBtn = document.createElement("button");
+      loadBtn.type = "button";
+      loadBtn.className = "btn tiny ghost";
+      loadBtn.textContent = "载入并运行";
+      loadBtn.disabled = busy;
+      loadBtn.addEventListener("click", () => loadHistoryEntry(entry, false));
+      actions.appendChild(pinBtn);
+      actions.appendChild(loadBtn);
+      row.appendChild(main);
+      row.appendChild(actions);
+      host.appendChild(row);
+    });
+  }
+
+  // ---------- chart ----------
+
+  function niceStep(maxValue, targetTicks) {
+    const raw = Math.max(1e-9, maxValue / targetTicks);
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const norm = raw / mag;
+    const step = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
+    return step * mag;
+  }
+
   function chooseBinWidth(maxValue) {
     const candidates = [1, 2, 4, 5, 10, 20];
-    for (const w of candidates) {
-      if (maxValue / w <= 20) return w;
-    }
+    for (const w of candidates) if (maxValue / w <= 20) return w;
     return 40;
   }
 
-  function drawHistogram(baseArr, curArr) {
-    const canvas = $("hist");
+  function drawChart() {
+    const canvas = $("chart");
     const rect = canvas.getBoundingClientRect();
     const cssW = Math.max(320, rect.width);
-    const cssH = 290;
+    const cssH = 300;
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);
@@ -705,57 +1665,129 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cssW, cssH);
 
-    if (!Array.isArray(baseArr) || !Array.isArray(curArr)) return;
-    const allMax = Math.max(1, ...baseArr, ...curArr);
-    const binW = chooseBinWidth(allMax);
-    const nBins = Math.floor(allMax / binW) + 1;
-    const baseCounts = new Array(nBins).fill(0);
-    const curCounts = new Array(nBins).fill(0);
-    for (const v of baseArr) baseCounts[Math.min(nBins - 1, Math.floor(v / binW))]++;
-    for (const v of curArr) curCounts[Math.min(nBins - 1, Math.floor(v / binW))]++;
-    const maxCount = Math.max(1, ...baseCounts, ...curCounts);
-
-    const pad = { l: 42, r: 14, t: 16, b: 40 };
-    const plotW = cssW - pad.l - pad.r;
-    const plotH = cssH - pad.t - pad.b;
-    const x = (i) => pad.l + (i / nBins) * plotW;
-    const y = (c) => pad.t + plotH - (c / maxCount) * plotH;
-
-    // grid + y ticks
-    ctx.font = '11px ui-monospace, "Cascadia Mono", Consolas, monospace';
-    ctx.fillStyle = "#61728f";
-    ctx.strokeStyle = "rgba(143,161,189,0.14)";
-    ctx.lineWidth = 1;
-    const yTickStep = niceStep(maxCount, 4);
-    for (let t = 0; t <= maxCount; t += yTickStep) {
-      const yy = Math.round(y(t)) + 0.5;
-      ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(pad.l + plotW, yy); ctx.stroke();
-      ctx.textAlign = "right"; ctx.textBaseline = "middle";
-      ctx.fillText(String(t), pad.l - 7, yy);
+    if (!currentResult || !baselineResult) {
+      ctx.fillStyle = "#647592";
+      ctx.font = '13px "Segoe UI", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillText("运行模拟后显示分布对比", cssW / 2, cssH / 2);
+      $("chartFoot").textContent = "";
+      return;
     }
 
-    // bars: baseline (wide outline + light fill), current (narrower fill)
+    const baseArr = baselineResult.hpLosses || [];
+    const curArr = currentResult.hpLosses || [];
+    const dataMax = Math.max(1, ...baseArr, ...curArr);
+    const includeThreshold = riskThreshold <= dataMax + 20;
+    const xLimit = Math.max(dataMax, includeThreshold ? riskThreshold : 0, 1);
+
+    if (chartMode === "hist") {
+      drawHistogram(ctx, cssW, cssH, baseArr, curArr, xLimit);
+    } else {
+      drawCdf(ctx, cssW, cssH, baseArr, curArr, xLimit);
+    }
+  }
+
+  function canvasFrame(cssW, cssH) {
+    const pad = { l: 44, r: 14, t: 16, b: 40 };
+    const plotW = cssW - pad.l - pad.r;
+    const plotH = cssH - pad.t - pad.b;
+    return { pad, plotW, plotH };
+  }
+
+  function drawXAxis(ctx, pad, plotW, plotH, xLimit, xOf) {
+    const step = niceStep(xLimit, 7);
+    ctx.font = '11px ui-monospace, "Cascadia Mono", Consolas, monospace';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillStyle = "#8fa1bd";
+    for (let v = 0; v <= xLimit + 1e-9; v += step) {
+      const xx = xOf(v);
+      ctx.fillText(fmtNum(Math.round(v * 100) / 100), xx, pad.t + plotH + 7);
+      ctx.strokeStyle = "rgba(143,161,189,0.28)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(xx + 0.5, pad.t + plotH);
+      ctx.lineTo(xx + 0.5, pad.t + plotH + 4);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#61728f";
+    ctx.textAlign = "left";
+    ctx.fillText("HP loss（combat_hp_loss）", pad.l, 300 - 15);
+    ctx.textAlign = "right";
+    ctx.fillText(`X = ${riskThreshold}`, pad.l + plotW, 300 - 15);
+  }
+
+  function drawThreshold(ctx, pad, plotH, xOf, xLimit) {
+    if (riskThreshold < 0 || riskThreshold > xLimit) return;
+    const xx = xOf(riskThreshold);
+    ctx.save();
+    ctx.strokeStyle = "rgba(251,113,133,0.85)";
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(xx, pad.t);
+    ctx.lineTo(xx, pad.t + plotH);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#fb7185";
+    ctx.font = '10px ui-monospace, "Cascadia Mono", Consolas, monospace';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(`X=${riskThreshold}`, xx, pad.t - 2);
+    ctx.restore();
+  }
+
+  function drawHistogram(ctx, cssW, cssH, baseArr, curArr, xLimit) {
+    const { pad, plotW, plotH } = canvasFrame(cssW, cssH);
+    const binW = chooseBinWidth(xLimit);
+    const nBins = Math.max(1, Math.ceil(xLimit / binW));
+    const xMaxPlot = nBins * binW;
+    const baseCounts = new Array(nBins).fill(0);
+    const curCounts = new Array(nBins).fill(0);
+    for (const v of baseArr) baseCounts[Math.min(nBins - 1, Math.max(0, Math.floor(v / binW)))]++;
+    for (const v of curArr) curCounts[Math.min(nBins - 1, Math.max(0, Math.floor(v / binW)))]++;
+    const maxCount = Math.max(1, ...baseCounts, ...curCounts);
+    const xOf = (v) => pad.l + (v / xMaxPlot) * plotW;
+    const yOf = (c) => pad.t + plotH - (c / maxCount) * plotH;
+
+    ctx.font = '11px ui-monospace, "Cascadia Mono", Consolas, monospace';
+    const yStep = niceStep(maxCount, 4);
+    for (let t = 0; t <= maxCount + 1e-9; t += yStep) {
+      const yy = Math.round(yOf(t)) + 0.5;
+      ctx.strokeStyle = "rgba(143,161,189,0.14)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, yy);
+      ctx.lineTo(pad.l + plotW, yy);
+      ctx.stroke();
+      ctx.fillStyle = "#61728f";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(Math.round(t)), pad.l - 7, yy);
+    }
+
     for (let i = 0; i < nBins; i++) {
       const slotW = plotW / nBins;
       const gap = Math.max(1, slotW * 0.12);
       const baseW = slotW - gap * 2;
       if (baseCounts[i] > 0) {
-        const bx = x(i) + gap;
-        const by = y(baseCounts[i]);
-        ctx.fillStyle = "rgba(125, 211, 252, 0.14)";
-        ctx.strokeStyle = "rgba(125, 211, 252, 0.85)";
+        const bx = xOf(i * binW) + gap;
+        const by = yOf(baseCounts[i]);
+        ctx.fillStyle = "rgba(125,211,252,0.14)";
+        ctx.strokeStyle = "rgba(125,211,252,0.85)";
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.rect(bx + 0.5, by + 0.5, Math.max(1, baseW - 1), Math.max(0, pad.t + plotH - by - 0.5));
-        ctx.fill(); ctx.stroke();
+        ctx.fill();
+        ctx.stroke();
       }
       if (curCounts[i] > 0) {
         const cw = Math.max(2, baseW * 0.62);
-        const cx = x(i) + gap + (baseW - cw) / 2;
-        const cy = y(curCounts[i]);
+        const cx = xOf(i * binW) + gap + (baseW - cw) / 2;
+        const cy = yOf(curCounts[i]);
         const grad = ctx.createLinearGradient(0, cy, 0, pad.t + plotH);
-        grad.addColorStop(0, "rgba(251, 191, 36, 0.92)");
-        grad.addColorStop(1, "rgba(251, 146, 60, 0.45)");
+        grad.addColorStop(0, "rgba(251,191,36,0.92)");
+        grad.addColorStop(1, "rgba(251,146,60,0.42)");
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.rect(cx, cy, cw, Math.max(0, pad.t + plotH - cy));
@@ -763,114 +1795,309 @@
       }
     }
 
-    // x axis
     ctx.strokeStyle = "rgba(143,161,189,0.35)";
-    ctx.beginPath(); ctx.moveTo(pad.l, pad.t + plotH + 0.5); ctx.lineTo(pad.l + plotW, pad.t + plotH + 0.5); ctx.stroke();
-    const xTickStepBins = Math.max(1, Math.ceil(nBins / 8));
-    ctx.fillStyle = "#8fa1bd";
-    ctx.textAlign = "center"; ctx.textBaseline = "top";
-    for (let i = 0; i <= nBins; i += xTickStepBins) {
-      const xx = x(i);
-      ctx.fillText(String(i * binW), xx, pad.t + plotH + 8);
-      ctx.strokeStyle = "rgba(143,161,189,0.28)";
-      ctx.beginPath(); ctx.moveTo(xx + 0.5, pad.t + plotH); ctx.lineTo(xx + 0.5, pad.t + plotH + 4); ctx.stroke();
-    }
-    ctx.fillStyle = "#61728f";
-    ctx.textAlign = "left";
-    ctx.fillText("HP loss（combat_hp_loss）", pad.l, cssH - 16);
-    ctx.textAlign = "right";
-    ctx.fillText(`bin = ${binW} HP`, pad.l + plotW, cssH - 16);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t + plotH + 0.5);
+    ctx.lineTo(pad.l + plotW, pad.t + plotH + 0.5);
+    ctx.stroke();
+    drawXAxis(ctx, pad, plotW, plotH, xMaxPlot, xOf);
+    drawThreshold(ctx, pad, plotH, xOf, xMaxPlot);
 
+    const baseRisk = riskOf(baseArr, riskThreshold);
+    const curRisk = riskOf(curArr, riskThreshold);
     $("chartFoot").textContent =
-      `基线 n=${baseArr.length} · 均值 ${fmt2(baseArr.reduce((a, b) => a + b, 0) / baseArr.length)} · 当前 n=${curArr.length} · 当前均值 ${fmt2(curArr.reduce((a, b) => a + b, 0) / curArr.length)}`;
+      `直方图 · bin = ${binW} HP · 基线 n=${baseArr.length} 均值 ${fmt2(avg(baseArr))} ｜ 当前 n=${curArr.length} 均值 ${fmt2(avg(curArr))} ｜ P(loss > ${riskThreshold}) ${fmtPct(baseRisk)} → ${fmtPct(curRisk)}`;
   }
 
-  function niceStep(maxValue, targetTicks) {
-    const raw = Math.max(1, maxValue / targetTicks);
-    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
-    const norm = raw / mag;
-    const step = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
-    return step * mag;
+  function drawCdfLine(ctx, sorted, xOf, yOf, xMaxPlot, color) {
+    if (!sorted.length) return;
+    const n = sorted.length;
+    ctx.beginPath();
+    ctx.moveTo(xOf(0), yOf(0));
+    let prevY = 0;
+    let i = 0;
+    while (i < n) {
+      const v = sorted[i];
+      let j = i;
+      while (j < n && sorted[j] === v) j++;
+      const y = j / n;
+      ctx.lineTo(xOf(v), yOf(prevY));
+      ctx.lineTo(xOf(v), yOf(y));
+      prevY = y;
+      i = j;
+    }
+    ctx.lineTo(xOf(xMaxPlot), yOf(prevY));
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
   }
 
-  function bindEvents() {
-    $("runBtn").addEventListener("click", () => { if (!state.busy) runCurrent(); });
+  function drawCdf(ctx, cssW, cssH, baseArr, curArr, xLimit) {
+    const { pad, plotW, plotH } = canvasFrame(cssW, cssH);
+    const xMaxPlot = Math.max(xLimit, 1);
+    const xOf = (v) => pad.l + (v / xMaxPlot) * plotW;
+    const yOf = (p) => pad.t + plotH - p * plotH;
 
-    $("strikeSlider").addEventListener("input", (e) => {
-      const v = Number(e.target.value);
-      $("strikeVal").textContent = String(v);
-      state.strike = v === 6 ? null : v;
-      renderExplain();
-      renderConfigChips();
-    });
-    $("strikeSlider").addEventListener("change", () => {
-      if (!state.busy) runCurrent();
-    });
+    ctx.font = '11px ui-monospace, "Cascadia Mono", Consolas, monospace';
+    for (const p of [0, 0.25, 0.5, 0.75, 1]) {
+      const yy = Math.round(yOf(p)) + 0.5;
+      ctx.strokeStyle = "rgba(143,161,189,0.14)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, yy);
+      ctx.lineTo(pad.l + plotW, yy);
+      ctx.stroke();
+      ctx.fillStyle = "#61728f";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`${Math.round(p * 100)}%`, pad.l - 7, yy);
+    }
 
-    $("seedsSelect").addEventListener("change", (e) => {
-      if (state.busy) return;
-      state.seeds = Number(e.target.value);
-      baseResult = null;
-      runCurrent();
-    });
+    const baseSorted = baseArr.slice().sort((a, b) => a - b);
+    const curSorted = curArr.slice().sort((a, b) => a - b);
+    const fillCurve = (sorted, color) => {
+      if (!sorted.length) return;
+      ctx.beginPath();
+      ctx.moveTo(xOf(0), yOf(0));
+      let prevY = 0;
+      let i = 0;
+      while (i < sorted.length) {
+        const v = sorted[i];
+        let j = i;
+        while (j < sorted.length && sorted[j] === v) j++;
+        const y = j / sorted.length;
+        ctx.lineTo(xOf(v), yOf(prevY));
+        ctx.lineTo(xOf(v), yOf(y));
+        prevY = y;
+        i = j;
+      }
+      ctx.lineTo(xOf(xMaxPlot), yOf(prevY));
+      ctx.lineTo(xOf(xMaxPlot), yOf(0));
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    };
+    fillCurve(baseSorted, "rgba(125,211,252,0.10)");
+    fillCurve(curSorted, "rgba(251,191,36,0.10)");
+    drawCdfLine(ctx, baseSorted, xOf, yOf, xMaxPlot, "rgba(125,211,252,0.95)");
+    drawCdfLine(ctx, curSorted, xOf, yOf, xMaxPlot, "rgba(251,191,36,0.95)");
 
-    window.addEventListener("resize", () => {
-      if (baseResult && currentResult) drawHistogram(baseResult.hpLosses, currentResult.hpLosses);
-    });
+    ctx.strokeStyle = "rgba(143,161,189,0.35)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t + plotH + 0.5);
+    ctx.lineTo(pad.l + plotW, pad.t + plotH + 0.5);
+    ctx.stroke();
+    drawXAxis(ctx, pad, plotW, plotH, xMaxPlot, xOf);
+    drawThreshold(ctx, pad, plotH, xOf, xMaxPlot);
+
+    const baseRisk = riskOf(baseArr, riskThreshold);
+    const curRisk = riskOf(curArr, riskThreshold);
+    $("chartFoot").textContent =
+      `CDF（P(loss ≤ x)）· 基线 n=${baseArr.length} ｜ 当前 n=${curArr.length} ｜ P(loss > ${riskThreshold}) ${fmtPct(baseRisk)} → ${fmtPct(curRisk)}`;
   }
 
-  function applyQuery() {
-    const q = new URLSearchParams(window.location.search);
-    let wantsRun = false;
-    const presetId = q.get("preset");
-    if (presetId) {
-      const p = PRESETS.find((x) => x.id === presetId);
-      if (p) {
-        state.presetId = p.id;
-        state.energy = p.energy;
-        state.draw = p.draw;
-        state.relic = p.relic;
-        wantsRun = true;
+  function avg(arr) {
+    return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+  }
+
+  // ---------- export / share ----------
+
+  function downloadFile(name, blob) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function b64urlEncode(text) {
+    const bytes = new TextEncoder().encode(text);
+    let bin = "";
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function b64urlDecode(text) {
+    let s = text.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    const bin = atob(s);
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+
+  function buildShareUrl() {
+    const payload = { v: 1, current: snapshotConfig(), baseline: canonicalConfig(baselineConfig) };
+    const encoded = b64urlEncode(JSON.stringify(payload));
+    return `${location.origin}${location.pathname}?s=${encoded}`;
+  }
+
+  async function copyShareLink() {
+    if (!meta) return;
+    const url = buildShareUrl();
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast("配置链接已复制");
+    } catch (_) {
+      window.prompt("复制配置链接：", url);
+    }
+  }
+
+  function exportCsv() {
+    if (!currentResult) { showToast("还没有模拟结果"); return; }
+    const cur = currentResult;
+    const base = baselineResult;
+    const header = "seed_index,seed,hp_loss,net_hp_loss,turns,baseline_hp_loss,baseline_net_hp_loss,baseline_turns";
+    const rows = [header];
+    const n = cur.hpLosses.length;
+    const sameSeeds = base && base.scenario.seeds === cur.scenario.seeds;
+    for (let i = 0; i < n; i++) {
+      const baseHp = sameSeeds && i < base.hpLosses.length ? base.hpLosses[i] : "";
+      const baseNet = sameSeeds && i < base.netHpLosses.length ? base.netHpLosses[i] : "";
+      const baseTurns = sameSeeds && i < base.turns.length ? base.turns[i] : "";
+      rows.push([
+        i, `S${String(i).padStart(5, "0")}`,
+        cur.hpLosses[i], cur.netHpLosses[i], cur.turns[i],
+        baseHp, baseNet, baseTurns,
+      ].join(","));
+    }
+    const blob = new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    downloadFile("sts2_demo_results.csv", blob);
+    showToast("已导出当前结果 CSV");
+  }
+
+  function exportJson() {
+    if (!meta) return;
+    const doc = {
+      exportedAt: new Date().toISOString(),
+      tool: "sts2-draw-audit live demo",
+      currentConfig: snapshotConfig(),
+      baselineConfig: canonicalConfig(baselineConfig),
+      currentSummary: currentResult ? currentResult.summary : null,
+      baselineSummary: baselineResult ? baselineResult.summary : null,
+    };
+    const blob = new Blob([JSON.stringify(doc, null, 2)], { type: "application/json;charset=utf-8" });
+    downloadFile("sts2_scenario.json", blob);
+    showToast("已导出场景 JSON");
+  }
+
+  function exportPng() {
+    if (!currentResult) { showToast("还没有模拟结果"); return; }
+    const canvas = $("chart");
+    canvas.toBlob((blob) => {
+      if (!blob) { showToast("导出图片失败"); return; }
+      downloadFile("sts2_distribution.png", blob);
+      showToast("已导出分布图 PNG");
+    }, "image/png");
+  }
+
+  // ---------- boot / URL state ----------
+
+  function applyUrlState() {
+    const params = new URLSearchParams(location.search);
+    const encoded = params.get("s");
+    if (encoded) {
+      try {
+        const payload = JSON.parse(b64urlDecode(encoded));
+        const current = payload && payload.current ? payload.current : payload;
+        applyConfigToState(current);
+        baselineConfig = payload && payload.baseline
+          ? canonicalConfig(payload.baseline)
+          : officialConfig();
+        if (payload && payload.current) baselineResult = null;
+        return true;
+      } catch (err) {
+        showToast("链接中的配置无法解析，已使用默认场景");
       }
     }
-    const strike = Number(q.get("strike"));
-    if (Number.isInteger(strike) && strike >= 4 && strike <= 10) {
-      state.strike = strike === 6 ? null : strike;
-      $("strikeSlider").value = String(strike);
-      $("strikeVal").textContent = String(strike);
-      wantsRun = true;
+
+    // Legacy query params from the first demo page.
+    let touched = false;
+    const preset = params.get("preset");
+    if (preset) {
+      const map = {
+        baseline: { energy: 3, draw: 5, modifiers: [] },
+        free_energy: { energy: 3, draw: 5, modifiers: [{ type: "energy", amount: 1 }] },
+        philosophers_stone: { energy: 3, draw: 5, modifiers: [{ type: "energy", amount: 1 }, { type: "enemy_strength", amount: 1 }] },
+        velvet_choker: { energy: 3, draw: 5, modifiers: [{ type: "energy", amount: 1 }, { type: "max_cards", amount: 6 }] },
+        fasting: { energy: 3, draw: 5, modifiers: [{ type: "energy", amount: -1 }, { type: "strength", amount: 3 }, { type: "dexterity", amount: 3 }] },
+        fasting_plus: { energy: 3, draw: 5, modifiers: [{ type: "energy", amount: -1 }, { type: "strength", amount: 4 }, { type: "dexterity", amount: 4 }] },
+      };
+      const entry = map[preset];
+      if (entry) {
+        state.energy = entry.energy;
+        state.draw = entry.draw;
+        state.modifiers = clone(entry.modifiers);
+        touched = true;
+      }
     }
-    const seeds = Number(q.get("seeds"));
-    if ([50, 100, 200].includes(seeds)) {
+    const strikeRaw = params.get("strike");
+    if (strikeRaw !== null && strikeRaw.trim() !== "") {
+      const strike = Number(strikeRaw);
+      if (Number.isFinite(strike) && strike >= 0 && strike <= 30) {
+        state.cardOverrides.strike_ironclad = { damage: strike };
+        touched = true;
+      }
+    }
+    const seeds = Number(params.get("seeds"));
+    if (Number.isInteger(seeds) && seeds >= meta.limits.seedsMin && seeds <= meta.limits.seedsMax) {
       state.seeds = seeds;
-      $("seedsSelect").value = String(seeds);
+      touched = true;
     }
-    return wantsRun;
+    if (touched) {
+      state.deck = { ...meta.defaultScenario.deck };
+      state.characterId = meta.defaultScenario.characterId;
+      baselineConfig = officialConfig();
+      baselineResult = null;
+    }
+    return touched;
   }
 
   async function boot() {
-    const wantsRun = applyQuery();
-    renderPresets();
-    renderExplain();
-    renderConfigChips();
-    bindEvents();
     try {
       const res = await fetch("/api/meta");
-      if (res.ok) meta = await res.json();
-    } catch (_) { /* meta is optional */ }
-    try {
-      await ensureBaseline(state.seeds);
-      setBusy(false);
-      if (wantsRun) {
-        await runCurrent();
-      } else {
-        currentResult = baseResult;
-        renderResults();
-        $("statusTitle").textContent = "Baseline · 已加载";
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      meta = await res.json();
     } catch (err) {
-      setBusy(false);
       showError(`无法连接本地模拟服务：${err.message}。请先运行 \`dotnet run -c Release --project code/SimRunner -- --serve\`。`);
+      return;
+    }
+    for (const card of meta.cards) cardsById[card.id] = card;
+    for (const tpl of meta.deckTemplates) templatesById[tpl.id] = tpl;
+    for (const enemy of meta.enemies) enemiesById[enemy.id] = enemy;
+
+    const d = meta.defaultScenario;
+    state.characterId = d.characterId;
+    state.deck = { ...d.deck };
+    state.enemyId = d.enemyId;
+    state.enemyHp = null;
+    state.policy = d.policy;
+    state.energy = d.energy;
+    state.draw = d.draw;
+    state.seeds = d.seeds;
+    state.modifiers = [];
+    state.cardOverrides = {};
+
+    buildStaticControls();
+    baselineConfig = officialConfig();
+    baselineResult = null;
+    const fromUrl = applyUrlState();
+    $("riskThresholdInput").value = String(riskThreshold);
+    syncControls();
+    refreshDerived();
+    renderResults();
+    renderHistory();
+
+    if (fromUrl) {
+      // URL link carries a scenario; run it immediately (baseline also fetched).
+      await runCurrent();
+    } else {
+      // Default load: show official baseline as both baseline and current.
+      await runCurrent();
     }
   }
 

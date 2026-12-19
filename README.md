@@ -77,9 +77,16 @@ C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_analyze_q1_energy.m
 dotnet run -c Release --project code/SimRunner -- --serve --open
 ```
 
-浏览器打开 `http://localhost:5173`（或加 `--port 5174`）。页面为 `code/live-demo/index.html`，单文件离线；后端复用 `code/SimRunner`（`--serve` 模式），固定 `q1_bash / Ironclad / Seapunk / balanced`，支持预设（Baseline、Free +1 Energy、Philosopher's Stone、Velvet Choker、Fasting/Fasting+）与 Strike 伤害滑条。Baseline 与官方 `results/summary.csv` 的 E0015 一致；live 结果仅作探索性演示，正式结论以 `results/` 为准。
+浏览器打开 `http://localhost:5173`（或加 `--port 5174`）。页面为 `code/live-demo/index.html`（单文件离线、无 CDN），是“抽牌系统设计工作台”：
 
-可选 URL 参数：`?preset=fasting`、`?strike=10`、`?seeds=50`。更多说明见 `docs/展示与live-demo构想.md`。
+- 自定义角色、敌人（+HP）、策略、能量、抽牌、seeds；
+- 牌组编辑器（13 张支持卡牌计数、模板载入、费用曲线）；
+- 可叠加修正器（能量、抽牌、玩家力量/敏捷、敌人力量、每回合最多出牌）；
+- 卡牌数值覆写（任意可改牌的伤害/格挡/抽牌，同步 AI 估值）；
+- 任意结果设为基线、运行历史、直方图/CDF、风险阈值 `P(loss > X)`、同 seed 配对 CI；
+- 导出配置链接（`?s=...`）、逐 seed CSV、场景 JSON、分布图 PNG。
+
+快捷预设（Free +1、Philosopher's Stone、Velvet Choker、Fasting、Fasting+）以修正器套装形式保留；旧 URL 参数 `?preset=fasting`、`?strike=10`、`?seeds=50` 仍兼容。默认官方基线（Ironclad 初始 / Seapunk / balanced / 100 seeds）与 `results/summary.csv` 的 E0015 逐行一致；live 结果仅作探索性演示，正式结论以 `results/` 为准。更多说明见 `docs/展示与live-demo构想.md`。
 
 ## 数据工作流
 

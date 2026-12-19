@@ -66,7 +66,7 @@
 - 能量/属性数值的 demo 不是正式实验结论：标注“演示，非正式结果”；
 - 展示时间：25 分钟上限；建议 15 分钟讲述 + 5 分钟 live + 5 分钟 Q&A。
 
-## 5. 实现（2026-12-19 已完成）
+## 5. 实现（2026-12-19；2026-12-19 P0 工作台升级）
 
 **启动**（仓库根目录）：
 
@@ -75,16 +75,22 @@ dotnet run -c Release --project code/SimRunner -- --serve --open
 ```
 
 - 默认 `http://localhost:5173`，可用 `--port`、`--web`、`--results`、`--data` 覆盖；
-- 后端：`code/SimRunner/Demo.cs`（ASP.NET Core minimal API，`--serve` 复用 `Program.RunOneAsync`）；`GET /api/meta`、`POST /api/simulate`；串行执行 + 结果缓存 + 启动时预热/预计算 baseline。
-- 前端：`code/live-demo/index.html`（单文件离线，无 CDN）；点击预设即模拟；Strike 滑条；同 seed 配对均值差与 95% CI；baseline/current 叠加直方图；耗时与缓存状态；官方 E0015 基线校验。
-- 修改项：`StrikeIronclad._damage` 反射覆写；`PhilosophersStone`/`VelvetChoker` 用仓库原版遗物，`PhilosophersStone` 的敌人 +1 力量在直接 runner 中手动 `PowerCmd.Apply<StrengthPower>`；`Fasting` 用自定义 `DemoFastingRelic`（`ModifyMaxEnergy −1` + 开战后 `StrengthPower`/`DexterityPower`）。
-- URL 直达（方便排练/演示）：`?preset=fasting`、`?preset=philosophers_stone`、`?strike=10`、`?seeds=50`。
-- 校验：Baseline 100 seeds 与官方 E0015 逐行一致（均值 8.16 / q95 13 / 回合 5.05）；正式 runner 单格回归 100 行与官方逐行一致；self-test 11 组全 PASS。
-- 实测（100 seeds，探索性）：Free +1 4.51/6；Philosopher's Stone 6.97/10（比 Free +1 高 2.46）；Velvet Choker 4.51/6（与 Free +1 逐 seed 相同，6 张上限不触发）；Fasting 7.48/19；Fasting+ 3.95/5；Strike 4→11.86/21，Strike 10→4.51/6。
-- 性能：首次 baseline 约 3 s（JIT+预热），之后 100 seeds 约 0.9–1.5 s；重复设置命中缓存。
+- 后端：`code/SimRunner/Demo.cs`（ASP.NET Core minimal API，`--serve` 复用 `Program.RunOneAsync`）；`GET /api/meta`、`POST /api/simulate`；串行执行 + 结果缓存 + 启动预热。
+- 前端：`code/live-demo/index.html`（单文件离线，无 CDN）：**设计工作台**，支持：
+  - 场景：角色（Ironclad/Silent）、策略（aggressive/defensive/balanced）、敌人与 HP、能量/抽牌/seeds；
+  - 牌组编辑器：13 张支持卡牌的加减计数、模板载入（初始/Twin/Silent ±/Q4/Q5 等）、实时张数/费用曲线；
+  - 可叠加修正器：能量、抽牌、玩家力量/敏捷、敌人力量、每回合最多出牌；快捷套装（Free +1、Philosopher's Stone、Velvet Choker、Fasting、Fasting+）等价于修正器组合；
+  - 卡牌数值覆写：当前牌组内任意可改牌（Strike/Defend/Bash/Twin Strike/Neutralize/Survivor/Shrug/Setup Strike/Dismantle/Flechettes 等）的伤害/格挡/抽牌；同步 AI 策略使用的 `CardMeta` 与实际字段；
+  - 工作台：任意结果设基线（自定义基线）、运行历史（载入/设基线）、直方图/CDF 切换、风险阈值 X 与 P(loss>X)、同 seed 配对 Δmean/CI、Δq95、Δrisk、net HP loss；
+  - 导出：配置链接（`?s=...` 可复现完整场景与基线）、CSV（逐 seed + 基线列）、场景 JSON、分布图 PNG；
+  - 兼容旧参数：`?preset=fasting`、`?strike=10`、`?seeds=50`。
+- 实现要点：`StrikeIronclad` 等用反射字段覆写；Silent 基础牌用可注入数值的 `DemoStrikeSilent`/`DemoDefendSilent`；修正器聚合为 `DemoModifiers`（能量/抽牌通过 `ExperimentTuningRelic`，力量/敏捷/敌人力量在开战后 `PowerCmd.Apply`，出牌上限用 `DemoCardLimitRelic.ShouldPlay`）；自定义牌组按 `SimCatalog.CardOrder`（与 `decks.csv` 顺序一致）构造，保证与官方同 seed 逐行一致；覆盖期间在串行锁内临时替换 `SimCatalog` 元数据并恢复。
+- 校验：自定义牌组默认场景 100 seeds 与官方 E0015 逐行一致（均值 8.16 / q95 13 / 回合 5.05）；正式 runner 单格回归 100 行与官方逐行一致；self-test 11 组全 PASS；全部 12 张可覆写牌（伤害/格挡/抽牌）API 测试通过；UI 通过 CDP 自动化测试（牌组编辑、修正器、模板、覆写、风险阈值、CDF、设基线、历史、导出、复制链接）。
+- 实测（100 seeds，探索性）：Free +1 4.51/6；Philosopher's Stone 6.97/10（比 Free +1 高 2.46）；Velvet Choker 4.51/6（与 Free +1 逐 seed 相同，6 张上限不触发）；Fasting 7.48/19；Fasting+ 3.95/5；Strike 4→11.86/21，Strike 10→4.51/6；2 能量 32.67/51；6 能量 2.49/6。
+- 性能：首次 baseline 约 3 s（JIT+预热），之后 100 seeds 约 0.6–1.5 s；重复设置命中缓存。
 
 ## 6. 下一步
 
 1. 备份录屏/截图，排练现场节奏；
 2. 把 `展示要点.md` 第 8 节的实测表同步给 C/B；
-3. 如需，给页面加更多 preset（例如 draw 滑条）或对比多个敌人的自定义入口。
+3. P1 候选：费用覆写（`TryModifyEnergyCostInCombat`）、升级选择、追踪牌首抽/首打、1D 扫描曲线、bootstrap q95 CI、命名场景保存（localStorage）。

@@ -90,6 +90,25 @@ public static class SimCatalog
             ["flechettes"] = typeof(Flechettes),
         };
 
+    /// <summary>自定义牌组的固定出牌顺序；对官方牌组与 decks.csv 的卡牌顺序一致，
+    /// 因此同一组牌 + 同一 seed 可逐行复现官方结果。</summary>
+    public static readonly IReadOnlyList<string> CardOrder =
+    [
+        "strike_ironclad",
+        "defend_ironclad",
+        "bash",
+        "twin_strike",
+        "setup_strike",
+        "dismantle",
+        "shrug_it_off",
+        "strike_silent",
+        "defend_silent",
+        "neutralize",
+        "survivor",
+        "anticipate",
+        "flechettes",
+    ];
+
     public static IReadOnlyDictionary<string, CardMeta> Cards { get; private set; } =
         new Dictionary<string, CardMeta>(StringComparer.OrdinalIgnoreCase);
 
@@ -99,7 +118,13 @@ public static class SimCatalog
     public static void SetCards(IReadOnlyDictionary<string, CardMeta> cards)
     {
         Cards = cards;
-        CardsByType = cards.Values.ToDictionary(meta => CardTypes[meta.CardId], meta => meta);
+        Dictionary<Type, CardMeta> byType =
+            cards.Values.ToDictionary(meta => CardTypes[meta.CardId], meta => meta);
+        if (cards.TryGetValue("strike_silent", out CardMeta? strikeSilent))
+            byType[typeof(DemoStrikeSilent)] = strikeSilent;
+        if (cards.TryGetValue("defend_silent", out CardMeta? defendSilent))
+            byType[typeof(DemoDefendSilent)] = defendSilent;
+        CardsByType = byType;
     }
 
     public static CardMeta Meta(CardModel card) =>
@@ -230,7 +255,9 @@ public static class Program
         ModelDb.Init(ContentRegistry.AllTypes.Concat(new[]
         {
             typeof(ExperimentTuningRelic),
-            typeof(DemoFastingRelic),
+            typeof(DemoCardLimitRelic),
+            typeof(DemoStrikeSilent),
+            typeof(DemoDefendSilent),
         }));
     }
 
@@ -249,15 +276,27 @@ public static class Program
         };
         Player player = Player.CreateForNewRun(character, runState);
         runState.AddPlayer(player);
-        ReplaceDeck(player, experiment.DeckId, experiment.UpgradeVariant);
-        AddTuningRelic(player, experiment.Energy - 3, experiment.Draw - 5);
-        if (demo is not null)
+        if (demo?.DeckCounts is not null)
         {
-            AddDemoRelic(player, demo);
-            if (demo.StrikeDamage is decimal strikeDamage)
+            ReplaceCustomDeck(player, demo.DeckCounts, demo.CardOverrides);
+        }
+        else
+        {
+            ReplaceDeck(player, experiment.DeckId, experiment.UpgradeVariant);
+            if (demo?.CardOverrides is { Count: > 0 })
             {
-                OverrideStrikeDamage(player, strikeDamage);
+                ApplyCardOverrides(player, demo.CardOverrides);
             }
+        }
+
+        DemoModifiers modifiers = demo?.Modifiers ?? new DemoModifiers();
+        AddTuningRelic(
+            player,
+            experiment.Energy - 3 + modifiers.EnergyDelta,
+            experiment.Draw - 5 + modifiers.DrawDelta);
+        if (modifiers.MaxCardsPerTurn > 0)
+        {
+            AddCardLimitRelic(player, modifiers.MaxCardsPerTurn);
         }
 
         var combatState = new CombatState(runState);
@@ -268,13 +307,13 @@ public static class Program
             selection);
         combatState.CardSelectionSource = selectionSource;
         IPolicy policy = PolicyFactory.Create(experiment.Policy, experiment.TrackedCard, selectionSource);
-        Creature enemy = AddEnemy(combatState, experiment.EnemyId);
+        Creature enemy = AddEnemy(combatState, experiment.EnemyId, demo?.EnemyHp);
         var engine = new CombatEngine(combatState);
 
         await engine.StartCombatAsync();
         if (demo is not null)
         {
-            await ApplyDemoStartEffectsAsync(combatState, player, enemy, demo);
+            await ApplyDemoStartEffectsAsync(combatState, player, enemy, modifiers);
         }
 
         int turn = 1;
@@ -365,7 +404,7 @@ public static class Program
             selection);
     }
 
-    internal static Creature AddEnemy(CombatState combatState, string enemyId)
+    internal static Creature AddEnemy(CombatState combatState, string enemyId, int? hpOverride = null)
     {
         EnemySpec spec = combatState == null
             ? throw new ArgumentNullException(nameof(combatState))
@@ -393,12 +432,13 @@ public static class Program
         }
 
         Creature enemy = combatState.AddMonster(model, CombatSide.Enemy);
-        enemy.SetMaxHpInternal(spec.Hp);
-        enemy.SetCurrentHpInternal(spec.Hp);
+        int hp = hpOverride ?? spec.Hp;
+        enemy.SetMaxHpInternal(hp);
+        enemy.SetCurrentHpInternal(hp);
         return enemy;
     }
 
-    private static Dictionary<string, EnemySpec> CurrentEnemies = new(StringComparer.OrdinalIgnoreCase);
+    internal static Dictionary<string, EnemySpec> CurrentEnemies = new(StringComparer.OrdinalIgnoreCase);
 
     private static void ReplaceDeck(Player player, string deckId, string upgradeVariant)
     {
@@ -451,47 +491,119 @@ public static class Program
         player.AddRelicInternal(tuning);
     }
 
-    private static readonly FieldInfo StrikeDamageField =
-        typeof(StrikeIronclad).GetField("_damage", BindingFlags.Instance | BindingFlags.NonPublic)
-        ?? throw new InvalidOperationException("StrikeIronclad._damage field not found.");
+    private static readonly Dictionary<(Type Type, string Field), FieldInfo> DemoFieldCache = new();
 
-    private static void OverrideStrikeDamage(Player player, decimal damage)
+    private static FieldInfo DemoField(Type type, string fieldName)
     {
-        foreach (StrikeIronclad card in player.Deck.Cards.OfType<StrikeIronclad>())
+        (Type, string) key = (type, fieldName);
+        if (DemoFieldCache.TryGetValue(key, out FieldInfo? field)) return field;
+        field = type.GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
+            ?? throw new InvalidOperationException(
+                $"Card {type.Name} has no editable field '{fieldName}' for live demo overrides.");
+        DemoFieldCache[key] = field;
+        return field;
+    }
+
+    private static void SetCardField(CardModel card, string fieldName, object value)
+    {
+        FieldInfo field = DemoField(card.GetType(), fieldName);
+        object converted;
+        if (field.FieldType == typeof(int))
         {
-            StrikeDamageField.SetValue(card, damage);
+            converted = Convert.ToInt32(value, CultureInfo.InvariantCulture);
+        }
+        else
+        {
+            converted = Convert.ToDecimal(value, CultureInfo.InvariantCulture);
+        }
+
+        field.SetValue(card, converted);
+    }
+
+    private static Type DemoCardType(string cardId, DemoCardOverride? cardOverride)
+    {
+        if (cardOverride is not null)
+        {
+            if (string.Equals(cardId, "strike_silent", StringComparison.OrdinalIgnoreCase))
+                return typeof(DemoStrikeSilent);
+            if (string.Equals(cardId, "defend_silent", StringComparison.OrdinalIgnoreCase))
+                return typeof(DemoDefendSilent);
+        }
+
+        return SimCatalog.CardTypes[cardId];
+    }
+
+    private static void ApplyCardOverrideToCard(CardModel card, DemoCardOverride? cardOverride)
+    {
+        if (cardOverride is null) return;
+
+        if (card is DemoStrikeSilent demoStrike)
+        {
+            if (cardOverride.Damage is decimal demoDamage) demoStrike.DamageValue = demoDamage;
+            return;
+        }
+
+        if (card is DemoDefendSilent demoDefend)
+        {
+            if (cardOverride.Block is decimal demoBlock) demoDefend.BlockValue = demoBlock;
+            return;
+        }
+
+        if (card is StrikeSilent or DefendSilent)
+        {
+            throw new InvalidOperationException(
+                "Silent basic card overrides require the custom deck path.");
+        }
+
+        if (cardOverride.Damage is decimal damage) SetCardField(card, "_damage", damage);
+        if (cardOverride.Block is decimal block) SetCardField(card, "_block", block);
+        if (cardOverride.Draw is int draw) SetCardField(card, "_cards", draw);
+    }
+
+    private static void ReplaceCustomDeck(
+        Player player,
+        IReadOnlyDictionary<string, int> deckCounts,
+        IReadOnlyDictionary<string, DemoCardOverride>? overrides)
+    {
+        foreach (CardModel existing in player.Deck.Cards.ToList())
+        {
+            player.Deck.RemoveInternal(existing);
+        }
+
+        foreach (string cardId in SimCatalog.CardOrder)
+        {
+            if (!deckCounts.TryGetValue(cardId, out int count) || count <= 0) continue;
+            DemoCardOverride? cardOverride = null;
+            overrides?.TryGetValue(cardId, out cardOverride);
+            Type cardType = DemoCardType(cardId, cardOverride);
+            for (int i = 0; i < count; i++)
+            {
+                var card = (CardModel)ModelDb.GetById<CardModel>(ModelDb.GetId(cardType)).MutableClone();
+                card.AssignOwner(player);
+                ApplyCardOverrideToCard(card, cardOverride);
+                player.Deck.AddInternal(card);
+            }
         }
     }
 
-    private static void AddDemoRelic(Player player, DemoConfig demo)
+    private static void ApplyCardOverrides(
+        Player player,
+        IReadOnlyDictionary<string, DemoCardOverride> overrides)
     {
-        switch (DemoServer.NormalizeRelic(demo.Relic))
+        foreach (CardModel card in player.Deck.Cards)
         {
-            case "none":
-                return;
-            case "philosophers_stone":
-                AddRelicCopy<PhilosophersStone>(player);
-                return;
-            case "velvet_choker":
-                AddRelicCopy<VelvetChoker>(player);
-                return;
-            case "fasting":
-            case "fasting_plus":
-                var fasting = (DemoFastingRelic)ModelDb.Relic<DemoFastingRelic>().MutableClone();
-                decimal gain = DemoServer.NormalizeRelic(demo.Relic) == "fasting_plus" ? 4m : 3m;
-                fasting.StrengthGain = gain;
-                fasting.DexterityGain = gain;
-                fasting.AssignOwner(player);
-                player.AddRelicInternal(fasting);
-                return;
-            default:
-                throw new InvalidOperationException($"Unsupported demo relic '{demo.Relic}'.");
+            string cardId = SimCatalog.CardId(card);
+            if (overrides.TryGetValue(cardId, out DemoCardOverride? cardOverride))
+            {
+                ApplyCardOverrideToCard(card, cardOverride);
+            }
         }
     }
 
-    private static void AddRelicCopy<T>(Player player) where T : RelicModel
+    private static void AddCardLimitRelic(Player player, int maxCardsPerTurn)
     {
-        var relic = (RelicModel)ModelDb.Relic<T>().MutableClone();
+        var relic = (DemoCardLimitRelic)ModelDb.Relic<DemoCardLimitRelic>().MutableClone();
+        relic.MaxCardsPerTurn = maxCardsPerTurn;
         relic.AssignOwner(player);
         player.AddRelicInternal(relic);
     }
@@ -500,23 +612,26 @@ public static class Program
         CombatState combatState,
         Player player,
         Creature enemy,
-        DemoConfig demo)
+        DemoModifiers modifiers)
     {
-        switch (DemoServer.NormalizeRelic(demo.Relic))
+        if (modifiers.Strength != 0)
         {
-            case "philosophers_stone":
-                // Direct runner adds monsters without room/creature-added hooks, so apply the
-                // relic's enemy Strength manually (the relic itself still supplies +1 max energy).
-                await PowerCmd.Apply<StrengthPower>(combatState, enemy, 1m, null, null);
-                return;
-            case "fasting":
-            case "fasting_plus":
-                DemoFastingRelic fasting = player.Relics.OfType<DemoFastingRelic>().Single();
-                await PowerCmd.Apply<StrengthPower>(
-                    combatState, player.Creature, fasting.StrengthGain, null, null);
-                await PowerCmd.Apply<DexterityPower>(
-                    combatState, player.Creature, fasting.DexterityGain, null, null);
-                return;
+            await PowerCmd.Apply<StrengthPower>(
+                combatState, player.Creature, modifiers.Strength, null, null);
+        }
+
+        if (modifiers.Dexterity != 0)
+        {
+            await PowerCmd.Apply<DexterityPower>(
+                combatState, player.Creature, modifiers.Dexterity, null, null);
+        }
+
+        if (modifiers.EnemyStrength != 0)
+        {
+            // Direct runner adds monsters without room/creature-added hooks, so enemy
+            // Strength from a modifier is applied manually here.
+            await PowerCmd.Apply<StrengthPower>(
+                combatState, enemy, modifiers.EnemyStrength, null, null);
         }
     }
 
@@ -641,7 +756,7 @@ public static class Program
         return CurrentDecks;
     }
 
-    private static Dictionary<string, IReadOnlyList<Type>> CurrentDecks =
+    internal static Dictionary<string, IReadOnlyList<Type>> CurrentDecks =
         new Dictionary<string, IReadOnlyList<Type>>(StringComparer.OrdinalIgnoreCase);
 
     private static List<ExperimentSpec> LoadExperiments(string path)
