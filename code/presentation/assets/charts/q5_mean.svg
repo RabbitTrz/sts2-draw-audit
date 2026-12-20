@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1060" height="440" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1060 440" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1060" height="440"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-440)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1060" height="440" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(6%,10%,16%); fill-rule: evenodd;"/>
+			<text x="28" y="404" style="font-family: Microsoft YaHei; font-size: 23px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,808) scale(1,-1)">Q5 · 同为 +3 格挡，升级选择随策略改变</text>
+			<text x="28" y="376" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,752) scale(1,-1)">Δ均值 = Defend − Shrug（HP）· 每层 n=100 对 · 青色/负值偏 Defend，琥珀/正值偏 Shrug</text>
+			<text x="28" y="22" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,44) scale(1,-1)">来源：results/q5_upgrade.csv · 正式矩阵 · 预计算</text>
+			<text x="25" y="334" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(36%,91%,83%); stroke:none;" transform="translate(0,668) scale(1,-1)">激进策略</text>
+			<rect x="25.0" y="225.0" width="81.66666666666667" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(36%,32%,19%); fill-rule: evenodd;"/>
+			<text x="42.65804036458334" y="252.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,505) scale(1,-1)">+1.08</text>
+			<rect x="109.66666666666667" y="225.0" width="81.66666666666667" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(24%,24%,20%); fill-rule: evenodd;"/>
+			<text x="127.32470703125" y="252.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,505) scale(1,-1)">+0.32</text>
+			<rect x="194.33333333333334" y="225.0" width="81.66666666666666" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(39%,34%,19%); fill-rule: evenodd;"/>
+			<text x="211.99137369791669" y="252.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,505) scale(1,-1)">+1.29</text>
+			<text x="283" y="253.5" style="font-family: Microsoft YaHei; font-size: 11px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,507) scale(1,-1)">5攻 / 4防</text>
+			<rect x="25.0" y="160.0" width="81.66666666666667" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(23%,23%,20%); fill-rule: evenodd;"/>
+			<text x="42.65804036458334" y="187.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,375) scale(1,-1)">+0.24</text>
+			<rect x="109.66666666666667" y="160.0" width="81.66666666666667" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(35%,31%,19%); fill-rule: evenodd;"/>
+			<text x="127.32470703125" y="187.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,375) scale(1,-1)">+1.03</text>
+			<rect x="194.33333333333334" y="160.0" width="81.66666666666666" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(31%,29%,19%); fill-rule: evenodd;"/>
+			<text x="211.99137369791669" y="187.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,375) scale(1,-1)">+0.78</text>
+			<text x="283" y="188.5" style="font-family: Microsoft YaHei; font-size: 11px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,377) scale(1,-1)">6攻 / 3防</text>
+			<rect x="25.0" y="95.0" width="81.66666666666667" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(34%,31%,19%); fill-rule: evenodd;"/>
+			<text x="42.65804036458334" y="122.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,245) scale(1,-1)">+0.96</text>
+			<rect x="109.66666666666667" y="95.0" width="81.66666666666667" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(16%,35%,38%); fill-rule: evenodd;"/>
+			<text x="130.1064453125" y="122.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,245) scale(1,-1)">-0.91</text>
+			<rect x="194.33333333333334" y="95.0" width="81.66666666666666" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(33%,30%,19%); fill-rule: evenodd;"/>
+			<text x="211.99137369791669" y="122.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,245) scale(1,-1)">+0.89</text>
+			<text x="283" y="123.5" style="font-family: Microsoft YaHei; font-size: 11px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,247) scale(1,-1)">4攻 / 5防</text>
+			<text x="49.33333333333334" y="304" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,608) scale(1,-1)">小啃兽</text>
+			<text x="128.0" y="304" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,608) scale(1,-1)">缩小甲虫</text>
+			<text x="212.66666666666666" y="304" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,608) scale(1,-1)">海洋混混</text>
+			<text x="370" y="334" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(36%,91%,83%); stroke:none;" transform="translate(0,668) scale(1,-1)">防御策略</text>
+			<rect x="370.0" y="225.0" width="81.66666666666669" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(20%,45%,47%); fill-rule: evenodd;"/>
+			<text x="390.4397786458333" y="252.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,505) scale(1,-1)">-1.70</text>
+			<rect x="454.6666666666667" y="225.0" width="81.66666666666669" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(17%,37%,40%); fill-rule: evenodd;"/>
+			<text x="475.1064453125" y="252.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,505) scale(1,-1)">-1.09</text>
+			<rect x="539.3333333333334" y="225.0" width="81.66666666666663" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(18%,42%,44%); fill-rule: evenodd;"/>
+			<text x="559.7731119791667" y="252.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,505) scale(1,-1)">-1.43</text>
+			<text x="628" y="253.5" style="font-family: Microsoft YaHei; font-size: 11px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,507) scale(1,-1)">5攻 / 4防</text>
+			<rect x="370.0" y="160.0" width="81.66666666666669" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(22%,52%,52%); fill-rule: evenodd;"/>
+			<text x="390.4397786458333" y="187.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,375) scale(1,-1)">-2.17</text>
+			<rect x="454.6666666666667" y="160.0" width="81.66666666666669" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(18%,39%,42%); fill-rule: evenodd;"/>
+			<text x="475.1064453125" y="187.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,375) scale(1,-1)">-1.26</text>
+			<rect x="539.3333333333334" y="160.0" width="81.66666666666663" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(19%,42%,44%); fill-rule: evenodd;"/>
+			<text x="559.7731119791667" y="187.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,375) scale(1,-1)">-1.46</text>
+			<text x="628" y="188.5" style="font-family: Microsoft YaHei; font-size: 11px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,377) scale(1,-1)">6攻 / 3防</text>
+			<rect x="370.0" y="95.0" width="81.66666666666669" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(17%,37%,40%); fill-rule: evenodd;"/>
+			<text x="390.4397786458333" y="122.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,245) scale(1,-1)">-1.07</text>
+			<rect x="454.6666666666667" y="95.0" width="81.66666666666669" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(14%,31%,35%); fill-rule: evenodd;"/>
+			<text x="475.1064453125" y="122.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,245) scale(1,-1)">-0.61</text>
+			<rect x="539.3333333333334" y="95.0" width="81.66666666666663" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(21%,48%,48%); fill-rule: evenodd;"/>
+			<text x="559.7731119791667" y="122.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,245) scale(1,-1)">-1.87</text>
+			<text x="628" y="123.5" style="font-family: Microsoft YaHei; font-size: 11px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,247) scale(1,-1)">4攻 / 5防</text>
+			<text x="394.3333333333333" y="304" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,608) scale(1,-1)">小啃兽</text>
+			<text x="473.0" y="304" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,608) scale(1,-1)">缩小甲虫</text>
+			<text x="557.6666666666666" y="304" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,608) scale(1,-1)">海洋混混</text>
+			<text x="715" y="334" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(36%,91%,83%); stroke:none;" transform="translate(0,668) scale(1,-1)">均衡策略</text>
+			<rect x="715.0" y="225.0" width="81.66666666666663" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(19%,42%,44%); fill-rule: evenodd;"/>
+			<text x="735.4397786458334" y="252.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,505) scale(1,-1)">-1.47</text>
+			<rect x="799.6666666666666" y="225.0" width="81.66666666666663" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(27%,64%,61%); fill-rule: evenodd;"/>
+			<text x="820.1064453125" y="252.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,505) scale(1,-1)">-3.11</text>
+			<rect x="884.3333333333334" y="225.0" width="81.66666666666663" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(15%,31%,36%); fill-rule: evenodd;"/>
+			<text x="904.7731119791667" y="252.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,505) scale(1,-1)">-0.65</text>
+			<text x="973" y="253.5" style="font-family: Microsoft YaHei; font-size: 11px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,507) scale(1,-1)">5攻 / 4防</text>
+			<rect x="715.0" y="160.0" width="81.66666666666663" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(12%,25%,30%); fill-rule: evenodd;"/>
+			<text x="735.4397786458334" y="187.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,375) scale(1,-1)">-0.16</text>
+			<rect x="799.6666666666666" y="160.0" width="81.66666666666663" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(24%,56%,55%); fill-rule: evenodd;"/>
+			<text x="820.1064453125" y="187.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,375) scale(1,-1)">-2.53</text>
+			<rect x="884.3333333333334" y="160.0" width="81.66666666666663" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(16%,34%,38%); fill-rule: evenodd;"/>
+			<text x="904.7731119791667" y="187.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,375) scale(1,-1)">-0.84</text>
+			<text x="973" y="188.5" style="font-family: Microsoft YaHei; font-size: 11px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,377) scale(1,-1)">6攻 / 3防</text>
+			<rect x="715.0" y="95.0" width="81.66666666666663" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(22%,53%,52%); fill-rule: evenodd;"/>
+			<text x="735.4397786458334" y="122.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,245) scale(1,-1)">-2.24</text>
+			<rect x="799.6666666666666" y="95.0" width="81.66666666666663" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(27%,65%,62%); fill-rule: evenodd;"/>
+			<text x="820.1064453125" y="122.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,245) scale(1,-1)">-3.15</text>
+			<rect x="884.3333333333334" y="95.0" width="81.66666666666663" height="62.0" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(17%,39%,41%); fill-rule: evenodd;"/>
+			<text x="904.7731119791667" y="122.5" style="font-family: Microsoft YaHei; font-size: 18px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,245) scale(1,-1)">-1.20</text>
+			<text x="973" y="123.5" style="font-family: Microsoft YaHei; font-size: 11px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,247) scale(1,-1)">4攻 / 5防</text>
+			<text x="739.3333333333334" y="304" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,608) scale(1,-1)">小啃兽</text>
+			<text x="818.0" y="304" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,608) scale(1,-1)">缩小甲虫</text>
+			<text x="902.6666666666666" y="304" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,608) scale(1,-1)">海洋混混</text>
+			<text x="28" y="57" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,114) scale(1,-1)">颜色表示点估计方向；具体 95% CI 见网页数据表。不能据此声称 Defend 全面更强。</text>
+		</g>
+	</g>
+</svg>

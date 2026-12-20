@@ -1,0 +1,34 @@
+{
+  "browser": "chrome",
+  "sourceTablesExact": 20,
+  "viewports": [
+    {
+      "width": 1366,
+      "height": 768,
+      "sectionNavigation": 11,
+      "overflow": false
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "sectionNavigation": 11,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "sectionNavigation": 11,
+      "overflow": false
+    }
+  ],
+  "checks": [
+    "Q1 9 filters, Q5/Q3 3 policies: rendered values and figures match sources",
+    "Q4 all 72 card/enemy/policy/turn filters: conditional means exactly formatted from CSV",
+    "171-cell browser: question filters and numeric sorting",
+    "Live standalone link, launch command, 3 clearly labeled placeholders; all chart images loaded",
+    "Temporary image inserted via declared path, auto-cataloged, displayed, removed; text fallback restored",
+    "Zero console/page errors and zero external requests throughout"
+  ],
+  "errors": [],
+  "externalRequests": []
+}

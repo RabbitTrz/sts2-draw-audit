@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>游戏数值设计中的蒙特卡洛方法 · 第4组</title>
+  <meta name="description" content="杀戮尖塔2抽牌系统的设计审计：五个课题、两个核心发现，以及蒙特卡洛与真实玩家测试的分工。离线课堂展示。">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="presentation_data.js"></script>
+  <script defer src="assets/available_assets.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<aside class="rail">
+  <a href="#overview" class="brand"><span class="brand-mark" aria-hidden="true">M<span>C</span></span><span>抽牌系统<br><strong>设计审计</strong></span></a>
+  <div class="rail-label">数值方法 · 第 4 组</div>
+  <nav aria-label="章节导航">
+    <a href="#overview">总览</a><a href="#opening">开场问题</a><a href="#routes">三条路线</a><a href="#method">方法与数据</a>
+    <a href="#q1">Q1 · 能量悬崖</a><a href="#relics">遗物实验</a><a href="#q5">Q5 · 升级选择</a><a href="#live">Live 工作台</a><a href="#limits">局限与展望</a>
+    <span class="nav-divider">深入阅读 / Q&amp;A</span><a href="#topics">五个课题详情</a><a href="#appendix">术语与附录</a>
+  </nav>
+  <div class="rail-bottom"><span class="badge">离线 · 预计算</span><p>课堂展示 · 约 20 分钟<br>← / → 切换章节</p><button id="present-mode" class="quiet" type="button" aria-pressed="false">专注展示</button></div>
+</aside>
+<header class="topline"><span id="current-section">总览</span><span>Slay the Spire 2 <b>v0.114.0</b></span><div class="progress" id="progress"></div></header>
+<main id="main">
+  <section id="overview" class="section hero" aria-labelledby="hero-title">
+    <div class="eyebrow">MONTE CARLO / DESIGN AUDIT</div>
+    <div class="hero-grid"><div>
+      <h1 id="hero-title">游戏数值设计中的<br><em>蒙特卡洛方法</em></h1>
+      <p class="subtitle">《杀戮尖塔 2》抽牌系统的设计审计</p>
+      <p class="hero-question">它能替代玩家测试的哪些部分？<br>哪些判断，仍然必须交给玩家？</p>
+      <div class="actions"><a class="button primary" href="#opening">开始展示</a><a class="button" href="#live">看 Live 工作台</a><a class="text-link" href="#topics">五个课题详情</a></div>
+    </div><div class="hero-art" aria-label="两个核心发现">
+      <div class="hero-art-label">同一个设计旋钮，不同的收益</div>
+      <div class="energy-mini" id="hero-energy"></div>
+      <p>Q1 · 能量的非线性收益</p>
+      <div class="mini-divider"></div>
+      <div class="hero-contrast"><span>平均收益</span><span class="not-equal">≠</span><span>稳定性</span></div>
+      <p>Q5 · 升级决策的两个维度</p>
+    </div></div>
+    <div class="hero-stats"><div><strong id="run-count">17,100</strong><span>场战斗 · 171 格 × 100 种子</span></div><div><strong>5</strong><span>个课题 · Q1–Q5 完整展开</span></div><div><strong>2</strong><span>个核心发现 · 能量 / 升级</span></div></div>
+    <div class="boundary"><span class="badge">正式矩阵</span>13 卡 / 3 敌人 / 3 策略 / 单战斗<span class="badge explore">探索性扩展</span>Live：20 卡（含小刀衍生牌）/ 5 敌人</div>
+    <div class="asset-strip cover-assets" data-assets="card:bash,card:twin_strike,relic:velvet_choker,relic:philosophers_stone,enemy:byrdonis,enemy:coral"></div>
+    <p class="source">从静态卡牌打分，转向高保真单战斗模拟与分布审计。第 4 组：张佳铭、谢远方、上官嘉怡、余宣乐。</p>
+  </section>
+
+  <section id="opening" class="section">
+    <div class="eyebrow">从一个设计问题开始</div><h2>加一点数值，<br>到底改变了多少体验？</h2>
+    <p class="lead">平衡设计需要高频、小步、重复验证。玩家告诉我们体验如何；模拟帮助我们测清变化的幅度。</p>
+    <div class="split"><article class="panel"><span class="small-label">行业背景</span><h3>让迭代可观察</h3><p>组内展示材料以 Anthony 的《杀戮尖塔》Early Access（抢先体验）设计经验，以及 StS2 的 ±1 数值平衡调整为背景：一次小改动，也需要在多种情境下反复验证。</p><p>真实玩家测试提供学习、适应、创造力与乐趣的信号。它的主要成本在招募、组织与分析，样本规模取决于投入。</p></article>
+    <article class="panel accent"><span class="small-label">资源受限的开发者</span><h3>没有足够测试预算时</h3><p>个体开发者、mod（模组）作者可能只有个位数或两位数测试者，甚至无人测试。可控、可重复的模拟能先筛掉高风险改动，把有限的真人测试预算留给体验问题。</p><p><strong>我们的局限同样明确：</strong>固定的三种 AI，不能覆盖不同牌组和真实玩家风格。</p></article></div>
+    <div class="statement">共同结构：规则 + 随机性 + 决策 + 重复对局<br><span>关键差别：模型可以复现；玩家会学习、适应与创造。</span></div>
+    <p class="source">背景与讲述口径：docs/展示要点.md §1。有关游戏现状的表述沿用项目材料的版本背景。</p>
+  </section>
+
+  <section id="routes" class="section">
+    <div class="eyebrow">研究路线的转变</div><h2>从给卡牌打分，<br>到观察一场战斗的分布。</h2>
+    <div class="table-wrap"><table><caption>三条路线各自回答什么</caption><thead><tr><th>维度</th><th>真实玩家测试</th><th>静态 SVD / 回归</th><th>蒙特卡洛模拟</th></tr></thead><tbody>
+      <tr><th>成本与速度</th><td>组织成本高；速度依投入</td><td>成本低，计算快</td><td>可自动批量运行，预计算后快速查询</td></tr>
+      <tr><th>覆盖范围</th><td>玩家与玩法由投入决定</td><td>卡面文本特征</td><td>已建模的牌组、敌人、固定策略</td></tr>
+      <tr><th>上下文</th><td>真实风格、适应与创造力</td><td>条件、触发与能力难以线性化</td><td>保留牌序、费用、回合与规则</td></tr>
+      <tr><th>可验证性</th><td>体验是最终判据，但有主观混杂</td><td>缺少 ground truth，排名难验证</td><td>模型内可重放；不等于真实玩家真值</td></tr>
+      <tr><th>输出</th><td>体验、风格、问题清单</td><td>系数与残差</td><td>均值、方差、尾部、风险、配对差</td></tr>
+      <tr><th>主要局限</th><td>难以穷举参数</td><td>共线性使系数难识别</td><td>依赖模型保真度与 AI</td></tr>
+    </tbody></table></div>
+    <div class="reason-grid"><article><b>缺少真值</b><p>静态强度排名没有独立验证依据。</p></article><article><b>高度共线</b><p>费用、稀有度、类型与关键词纠缠。</p></article><article><b>价值依赖情境</b><p>同一张牌在不同牌组、敌人和策略中价值不同。</p></article><article><b>分布可以复现</b><p>模拟把假设转成可比较的结果。</p></article></div>
+    <div class="takeaway">模拟做前置筛选与回归检查；玩家测试提供体验与最终判断；静态特征保留描述性价值。</div>
+  </section>
+
+  <section id="method" class="section">
+    <div class="eyebrow">方法与证据</div><h2>100 个种子，<br>把一次运气变成可读的分布。</h2>
+    <div class="pipeline" aria-label="数据管线"><div><b>场景 CSV</b><span>牌组 / 敌人 / 参数</span></div><div><b>C# SimRunner</b><span>高保真单战斗模拟</span></div><div><b>北太天元</b><span>正式统计与不确定性</span></div><div><b>展示网页</b><span>本地读取 / 图表呈现</span></div></div>
+    <p class="source">Python 用于上游编码/QA 与本页数据转换、绘图；本页不重新模拟、拟合或计算置信区间。Live 工作台独立使用 C# 后端。</p>
+    <div class="method-grid"><article class="panel"><h3>固定环境</h3><p>171 格 × 100 seeds；种子 S00000–S00099。固定敌人 HP 与行动，洗牌是唯一随机源。单战斗、Ascension 0。</p><p>Ironclad：80 HP，胜利后 BurningBlood 回 6；Silent：70 HP，RingOfTheSnake 首回合多抽 2。</p></article><article class="panel"><h3>固定策略</h3><p><b>aggressive 激进：</b>伤害优先。<br><b>defensive 防御：</b>先挡住当前预期伤害。<br><b>balanced 均衡：</b>能击杀则进攻；否则按本场 8、本回合 3 的掉血预算决策。</p><p>均不读取隐藏牌序；均衡策略只有本回合仍会掉血时才触发累计预算防御。</p></article></div>
+    <div class="method-grid"><article class="panel"><h3>重复采样</h3><div class="formula">ȳ = (1/n) Σ Y<sub>s</sub></div><p>大数定律支撑均值收敛。独立样本、有限方差等条件下，均值标准误约按 1/√n 缩小；4 倍样本才约减半。</p></article><article class="panel"><h3>同种子配对</h3><div class="formula">Δ<sub>s</sub> = Y<sub>s</sub><sup>A</sup> − Y<sub>s</sub><sup>B</sup></div><p>共享随机数（CRN）使 A/B 面对相同种子；当结果正相关时，可降低差值方差。配对不保证消掉全部牌序噪声。</p></article><article class="panel"><h3>报告不确定性</h3><p>1000 次 Bootstrap 重采样；配对比较按同一 seed 成对抽取。报告 95% CI，同时观察均值、q95 和风险阈值。</p><p id="baseline-ci"></p></article><article class="panel"><h3>分层与验证</h3><p>先按牌组、敌人、策略分层。Q5 的 27 个检验经 BH-FDR 后 14 个显著；效应量与 CI 仍是重点。</p><p>上游记录：self-test 11 组、1,000 行 replay 0 diff、E0015 逐行对齐。这些是上游验证记录，本页未重跑模拟。</p></article></div>
+    <div class="notice">正式矩阵 17,100 场全部获胜、无死亡/超时，最低剩余 HP 为 13。胜率已饱和，主分析看战损、分布与回合数。</div>
+    <div id="topic-overview"></div>
+    <details><summary>指标定义与统计口径</summary><div id="metric-definitions"></div><p>q95 是 95% 分位阈值，并非最坏 5% 的平均战损。方差与标准差反映离散程度；风险概率表示超过特定预算的比例。</p><p>B 的 q95 点估计使用 quantile 插值，Bootstrap CI 使用重采样第 95 个顺序统计量近似；展示保留这一原始口径。CI 不代表个体战斗范围。</p></details>
+    <p class="source">来源：results/summary.csv、analysis_notes.md、data_qa.md；模拟器版本见附录。</p>
+  </section>
+
+  <section id="q1" class="section">
+    <div class="eyebrow">核心发现 · Q1</div><h2>第 3 点能量，<br>跨过一道悬崖。</h2>
+    <p class="lead">同样增加 1 点能量，收益取决于当前能量预算。2 费牌在 2 能量下的节奏与决策代价尤其明显。</p>
+    <div class="asset-strip" data-assets="card:bash,card:twin_strike"></div>
+    <div class="controls"><label>玩家策略<select id="q1-policy"><option value="balanced">均衡 balanced</option><option value="aggressive">激进 aggressive</option><option value="defensive">防御 defensive</option></select></label><label>每回合抽牌<select id="q1-draw"><option value="4">4 张</option><option value="5" selected>5 张</option><option value="6">6 张</option></select></label></div>
+    <figure><img id="q1-curve" class="chart" src="assets/charts/q1_curve_balanced_d5.svg" width="1060" height="500" alt="Bash 和 Twin 牌组在2、3、4能量下的平均战损与q95"><figcaption>实线为均值，虚线为 q95。每点 n=100；误差区间可在下表查看。数据：q1_curves.csv。</figcaption></figure>
+    <div class="key-strip" id="q1-marginals"></div><div id="q1-values"></div>
+    <h3>把 Bash 换成 Twin Strike，差距在哪里？</h3>
+    <figure><img id="q1-contrast" class="chart" src="assets/charts/q1_contrast_balanced.svg" width="1060" height="483" alt="Twin减Bash的配对战损差及95%置信区间"><figcaption>控制组并非等强度卡牌，只用于观察曲线形状与决策复杂度；每层 100 对种子。数据：q1_deck_contrast.csv。</figcaption></figure>
+    <details><summary>抽牌边际与三种策略的敏感性</summary><div id="q1-sensitivity"></div><p>默认均衡、抽 5 时，2 能量的尾部 q95 为 Bash 51 对 Twin 24。抽牌增量的收益明显小于跨越 2→3 能量的收益；这一幅度仍依赖策略。</p></details>
+    <div class="takeaway">这是固定牌组、敌人、策略下的非线性证据。Bash→Twin 的控制组不能单独证明“Bash 弱”或应如何改卡。</div>
+  </section>
+
+  <section id="relics" class="section exploration">
+    <div class="eyebrow">探索性扩展 · 100 seeds / 场景</div><h2>加 1 点能量的代价，<br>由联动决定。</h2>
+    <p class="lead">用无代价加能量作为参考，观察负面效果收回多少收益。以下为组内已预跑的 Live 探索性数据，不进入 171 格正式矩阵。</p>
+    <div class="asset-strip small" data-assets="relic:burning_blood,relic:ring_of_the_snake,relic:philosophers_stone,relic:velvet_choker"></div>
+    <div id="relic-table"></div>
+    <p class="source">均衡策略、Seapunk、100 seeds。Fasting 是 StS1 / 自定义 modifier（修正器），不使用伪造的 StS2 官方图。Philosopher's Stone 回收约 67% 的无代价加能量收益。</p>
+    <h3>天鹅绒项圈：6 张上限，什么时候才成为代价？</h3>
+    <div class="split"><article class="panel"><span class="badge explore">卡组 1 · 高费牌</span><h3>Silent 初始 + 三张高费牌</h3><p>Dash（冲刺）、Predator（猎杀者）、Leg Sweep（扫腿）。4 能量通常只能打 3–4 张，6 张上限不活跃。</p><div class="asset-strip" data-assets="card:dash,card:predator,card:leg_sweep"></div></article><article class="panel"><span class="badge explore">卡组 2 · 0 费链</span><h3>Silent 初始 + 小刀生成链</h3><p>Sucker Punch（先制打击）、Cloak and Dagger+（斗篷与匕首+）、Blade Dance+（刀刃之舞+）。后两者生成 0 费 Shiv，上限可被触发。</p><div class="asset-strip" data-assets="card:sucker_punch,card:cloak_and_dagger+,card:blade_dance+,card:shiv"></div></article></div>
+    <div class="asset-strip enemies" data-assets="enemy:byrdonis,enemy:coral"></div>
+    <div id="choker-table"></div>
+    <div class="notice explore-note">基础能量 3、抽 5，Free / Choker 均增加 1 能量；balanced、每场景 100 seeds。异鸟 HP 90，珊瑚 HP 80。Silent 初始包对异鸟全部死亡（战损记 70）；对珊瑚均值 / q95 为 28.40 / 43。</div>
+    <div class="statement amber">同一个限制，代价可以从 0 到 +9.63 HP。<span>卡组 2 对异鸟：Choker 相比 Free 的 q95 还增加了 11 HP。</span></div>
+    <p><strong>“合模性”的参考：</strong>用均值衡量预期提升，用方差与尾部衡量不同联动下的波动边界。这里展示情境差异，而不是给遗物一个跨情境的单一强度分。</p>
+    <p class="source">来源：docs/展示要点.md §4.1；来源表逐项读取，不重新模拟、不混入正式分析。</p>
+  </section>
+
+  <section id="q5" class="section">
+    <div class="eyebrow">核心发现 · Q5</div><h2>平均更好，<br>不一定更稳定。</h2>
+    <p class="lead">升级一张 Defend（5→8），或一张 Shrug It Off（8→11）：单次打出的增量都是 +3 格挡。真正需要比较的是策略、出牌机会与整个结果分布。</p>
+    <div class="asset-strip" data-assets="card:defend_ironclad+,card:shrug_it_off+"></div>
+    <h3>一个问题，两种读法</h3>
+    <div class="split"><article class="panel accent"><span class="small-label">平均收益</span><div class="big-number">19 <small>/ 27 层</small></div><p>Defend 的均值更低。但 defensive / balanced 都是 9/9，aggressive 有 8/9 偏 Shrug。</p></article><article class="panel"><span class="small-label">稳定性</span><div class="big-number">17 <small>/ 27 层</small></div><p>Defend 的方差更低；仅 15/27 层的方差比 CI 不含 1，不能据此声称全面占优。</p></article></div>
+    <figure><img class="chart" src="assets/charts/q5_mean.svg" width="1060" height="440" alt="27层Defend减Shrug的平均战损差热图"><figcaption>Δ = Defend − Shrug。负值表示升级 Defend 战损更低；每层 100 对。数据：q5_upgrade.csv；CI 见可筛选表。</figcaption></figure>
+    <div id="q5-summary-mean"></div><div id="q5-summary-var"></div>
+    <div class="controls"><label>查看分层策略<select id="q5-policy"><option value="balanced">均衡 balanced</option><option value="defensive">防御 defensive</option><option value="aggressive">激进 aggressive</option></select></label></div>
+    <figure><img id="q5-ratio" class="chart" src="assets/charts/q5_variance_balanced.svg" width="1060" height="483" alt="分层方差比及配对Bootstrap置信区间"><figcaption>比值 = Var(Defend) / Var(Shrug)，小于 1 偏向 Defend 更稳定。100 对/层；1000 次配对 Bootstrap，95% CI。数据：q5_variance.csv。</figcaption></figure>
+    <div id="q5-examples" class="split"></div>
+    <details><summary>本策略的均值、q95、风险与置信区间</summary><div id="q5-detail"></div></details>
+    <div class="reason-grid metrics-five"><article><b>均值</b><p>平均战损与收益</p></article><article><b>方差 / SD</b><p>结果的离散程度</p></article><article><b>q95</b><p>尾部的分位阈值</p></article><article><b>P(loss &gt; X)</b><p>风险预算超标比例</p></article><article><b>配对差</b><p>同种子改动方向</p></article></div>
+    <div class="takeaway">按设计目标选指标。均衡策略下，均值和 q95 常偏向 Defend，方差却未必如此；100 seeds 的区间仍有不确定性。</div>
+    <p class="source">来源：q5_upgrade.csv、q5_variance.csv、q5_variance_summary.csv；B 的方差/尾部补充分析，2026-12-19。</p>
+  </section>
+
+  <section id="live" class="section exploration">
+    <div class="eyebrow">探索性工具 · 独立本地后台</div><h2>让设计师提假设，<br>让工作台给出分布。</h2>
+    <p class="lead">这是设计辅助工作台，不会自动给出“某张牌应该填几”的唯一答案。正式结论来自预计算 CSV；现场运行用于探索。</p>
+    <div class="launch-box"><div><b>在仓库根目录启动</b><pre><code id="live-command">dotnet run -c Release --project code/SimRunner -- --serve --open</code></pre></div><div class="actions"><button class="button" id="copy-command">复制命令</button><a class="button primary" href="http://localhost:5173" target="_blank" rel="noopener">打开 Live Demo</a></div><p id="copy-status" role="status">需要 .NET 9 和本地后台。后台未运行时，下面的预计算表仍可完整展示。</p></div>
+    <div class="reason-grid"><article><b>参数设置</b><p>19 个模板；牌组与升级数量；能量、抽牌、力量、敏捷、敌人力量与每回合出牌上限；伤害、格挡、抽牌、费用覆写。</p></article><article><b>结果展示</b><p>直方图 / CDF；风险 P(loss&gt;X)；同种子配对均值 CI、Bootstrap q95 CI；首抽/首打追踪；1D 参数扫描。</p></article><article><b>历史与复现</b><p>任意结果设基线、运行历史、localStorage 命名场景；URL / CSV / JSON / PNG 导出。</p></article><article><b>基线核验</b><p>上游记录：默认 Baseline 与 E0015 逐行一致，均值 8.16、q95 13、回合 5.05。页面展示该记录，不替代现场复验。</p></article></div>
+    <h3>备用展示区</h3><p>截图由主讲后续放入指定路径；当前明确显示占位，不冒充实机截图。若现场服务不可用，直接使用本页预计算表。</p>
+    <div class="backup-grid" id="live-backups"></div>
+    <div class="asset-strip small" data-assets="relic:velvet_choker"></div><h3>天鹅绒项圈：预跑结果已备好</h3><div id="live-choker-table"></div>
+    <h3>现场小实验：删 Strike，还是删 Bash？</h3>
+    <div class="asset-strip" data-assets="card:strike_ironclad,card:bash,card:predator"></div>
+    <p>组内讲稿用 Anthony 对 Bash 教学设计的评价作引子。玩家的强度直觉与新手引导价值回答的是不同问题；这里量化的是特定情境的战损差异。</p>
+    <div id="delete-table"></div>
+    <div class="split"><article class="panel"><span class="small-label">删 Bash − 删 Strike</span><div class="big-number amber-text">+0.06 <small>HP</small></div><p>95% CI [−0.17, 0.30]，包含 0。该情境下差异很小。</p></article><article class="panel"><span class="small-label">加入 Predator 后</span><div class="big-number amber-text">+0.89 <small>HP</small></div><p>95% CI [0.62, 1.16]。联动改变结果，仍不足以外推到所有牌组。</p></article></div>
+    <p class="source">Live 探索性预跑 · 500 seeds · Seapunk · balanced · 能量 3 / 抽牌 5。来源：展示要点.md §6、展示网页_逐页设计.md P7；现场以实际结果为准。</p>
+    <details><summary>现场操作顺序与失败时的备用路径</summary><ol><li>展示参数 / 结果 / 历史三页；载入 Baseline 看 E0015 校验。</li><li>展示 Choker 预计算表；有时间再选模板、设基线复现一组。</li><li>初始牌组 5 Strike / 4 Defend / 1 Bash：Strike 改为 4，运行并设基线；恢复 Strike 为 5、Bash 改为 0，再运行。</li><li>可选：两组都加入 Predator 1 张重复比较；带过扫描、追踪和导出。</li><li>延迟或失败时回到本节表格与备用截图槽位；无需等待后台恢复。</li></ol></details>
+  </section>
+
+  <section id="limits" class="section">
+    <div class="eyebrow">回到最初的问题</div><h2>把重复试验交给模型，<br>把体验判断留给玩家。</h2>
+    <div class="split"><article class="panel accent"><h3>可以前置的工作</h3><ul><li>大量参数与牌组的相对比较</li><li>版本回归、阈值与联动检查</li><li>均值、方差、q95 与风险审计</li><li>同种子配对、敏感性扫描、可复现导出</li><li>筛选高风险改动，缩小设计空间</li></ul></article><article class="panel"><h3>无法替代的判断</h3><ul><li>乐趣、手感、可读性与学习曲线</li><li>玩家风格、创造力与元游戏</li><li>真实玩家如何适应新的平衡</li><li>当前仅三种固定 AI 的覆盖盲区</li><li>模型外的长期资源与体验价值</li></ul></article></div>
+    <div class="notice">模型边界：单战斗、固定敌人、无地图/药水/经济、仅初始遗物；正式胜率饱和。100 seeds 对尾部仍有抽样不确定性，模拟器也存在保真偏差。模型内的真值不是真实玩家体验的真值。</div>
+    <h3>下一步，扩大模型，也校准模型</h3>
+    <div class="reason-grid"><article><b>更完整的内容</b><p>全角色、牌组与遗物；多幕、商店、地图、金币与药水经济。</p></article><article><b>更真实的策略</b><p>自定义 AI，更多玩家风格，从玩家日志校准。</p></article><article><b>可扩展的工具</b><p>自定义卡牌、敌人、遗物模板；开放 mod 作者 API 与数据导入。</p></article><article><b>混合测试流程</b><p>MC 筛选高风险改动；真人测试聚焦体验与风格。</p></article></div>
+    <div class="statement">分布是证据，设计仍需判断。</div>
+  </section>
+
+  <section id="topics" class="section">
+    <div class="eyebrow">课题详情 · Q&amp;A</div><h2>五个问题，<br>保留完整的证据。</h2>
+    <div class="topic-tabs" role="tablist" aria-label="研究课题"><button id="tab-q1" role="tab" aria-controls="topic-q1" aria-selected="true" tabindex="0" data-topic="q1">Q1 参数弹性</button><button id="tab-q2" role="tab" aria-controls="topic-q2" aria-selected="false" tabindex="-1" data-topic="q2">Q2 牌组构成</button><button id="tab-q3" role="tab" aria-controls="topic-q3" aria-selected="false" tabindex="-1" data-topic="q3">Q3 角色与敌人</button><button id="tab-q4" role="tab" aria-controls="topic-q4" aria-selected="false" tabindex="-1" data-topic="q4">Q4 牌序方差</button><button id="tab-q5" role="tab" aria-controls="topic-q5" aria-selected="false" tabindex="-1" data-topic="q5">Q5 升级选择</button></div>
+    <article id="topic-q1" class="topic-panel" role="tabpanel" aria-labelledby="tab-q1"><h3>Q1 · 能量 / 抽牌 / 控制组</h3><p>54 格，Bash 与 Twin 两牌组，2/3/4 能量 × 4/5/6 抽牌 × 三种策略。完整曲线、控制组 CI、边际效应与策略敏感性位于主叙事页。</p><a class="button primary" href="#q1">查看 Q1 完整图表</a></article>
+    <article id="topic-q2" class="topic-panel" role="tabpanel" aria-labelledby="tab-q2" hidden><h3>Q2 · Silent 多 / 少一对打防</h3><div class="asset-strip" data-assets="card:strike_silent,card:defend_silent,card:neutralize,card:survivor"></div><p>10 / 12 / 14 张牌组，仅增减一对 Strike/Defend。每个策略内，plus−base 与 minus−base 使用同一批 100 个种子配对。</p><figure><img class="chart" src="assets/charts/q2_paired.svg" width="1060" height="372" alt="Q2多或少一对打防的配对战损差与置信区间"><figcaption>负值=战损降低；95% CI。数据：q2_paired.csv。</figcaption></figure><div id="q2-values"></div><div id="q2-quantiles"></div><div class="takeaway">少一对基础牌在激进与均衡策略下显著降低战损；增加一对的 CI 多含 0。结果与稀释关键牌的解释一致，不能据此说“防御无用”。</div></article>
+    <article id="topic-q3" class="topic-panel" role="tabpanel" aria-labelledby="tab-q3" hidden><h3>Q3a · 初始遗物改变角色对比</h3><div class="asset-strip small" data-assets="relic:burning_blood,relic:ring_of_the_snake"></div><p>战斗内战损与计入回血后的净战损必须分开看。Silent 战斗内均值在 8/9 层更低；计入 BurningBlood 后，净战损变为 5 层 Silent 较低、4 层 Ironclad 较低，多层 CI 含 0。</p><div class="controls"><label>玩家策略<select id="q3-policy"><option value="balanced">均衡 balanced</option><option value="aggressive">激进 aggressive</option><option value="defensive">防御 defensive</option></select></label></div><figure><img id="q3-chart" class="chart" src="assets/charts/q3_balance_balanced.svg" width="1060" height="372" alt="Q3a战斗内和回血后的角色配对差"><figcaption>Silent−Ironclad；负值=Silent 战损更低；100 对/层，95% CI。数据：q3_balance.csv。</figcaption></figure><div id="q3-values"></div><p class="source">dominance 标签按胜率、战斗内均值、q95 判定，仅针对该口径，不自动适用于净战损。角色 HP 与初始包不同，这是整体包对比。</p><h3>Q3b · 敌人难度：均值与尾部各有排序</h3><div class="asset-strip" data-assets="enemy:nibbit,enemy:shrinker_beetle,enemy:seapunk"></div><figure><img class="chart" src="assets/charts/q3_enemy.svg" width="1060" height="450" alt="三策略下敌人的平均战损与q95散点图"><figcaption>Q3a 的 Ironclad 切片，无额外模拟；每点 n=100。数据：q3_enemy.csv。</figcaption></figure><div id="q3-enemies"></div><div class="takeaway">Seapunk 的平均战损在三策略下都最高；q95 的最高者会变。比较“难度”时，先说明看的是均值还是尾部。</div></article>
+    <article id="topic-q4" class="topic-panel" role="tabpanel" aria-labelledby="tab-q4" hidden><h3>Q4 · 牌序与“能不能用上”</h3><div class="asset-strip" data-assets="card:setup_strike,card:dismantle,card:anticipate,card:flechettes"></div><figure><img class="chart" src="assets/charts/q4_cards.svg" width="1060" height="440" alt="四张研究牌首打回合方差解释力与晚打差值"><figcaption>每牌汇总 9 个敌人×策略层，每层 n=100。数据：q4_card_summary.csv。</figcaption></figure><div id="q4-summary"></div><div class="notice">3,600 场中 176 场从未打出研究牌（first_play_turn=-1）。它们保留在条件表中，但不进入方差分解；tracked_card_discarded=0。不能把未打出当成第 −1 回合来拟合。</div><div class="controls"><label>研究牌<select id="q4-card"></select></label><label>敌人<select id="q4-enemy"></select></label><label>策略<select id="q4-policy"><option value="balanced">均衡 balanced</option><option value="aggressive">激进 aggressive</option><option value="defensive">防御 defensive</option></select></label><label>时序<select id="q4-turn"><option value="play">首次打出</option><option value="draw">首次抽到</option></select></label></div><div id="q4-decomposition"></div><div id="q4-conditional"></div><div class="takeaway">卡平均解释力约 6%–19%；Dismantle 的晚打−早打差值最大。具体分层可反向，不能将关联解释成普遍因果。</div></article>
+    <article id="topic-q5" class="topic-panel" role="tabpanel" aria-labelledby="tab-q5" hidden><h3>Q5 · 均值、方差与尾部同时看</h3><p>54 个实验格形成 27 个同 seed 升级对比。主叙事页包含均值热图、方差比与 CI、策略汇总、两个相反例子，以及逐层数据。</p><a class="button primary" href="#q5">查看 Q5 完整图表</a></article>
+    <details class="all-data"><summary>正式矩阵数据浏览 · 171 个实验格</summary><div class="controls"><label>课题<select id="data-question"><option value="all">全部</option><option>Q1</option><option>Q2</option><option>Q3a</option><option>Q4</option><option>Q5</option></select></label><label>策略<select id="data-policy"><option value="all">全部</option><option value="aggressive">激进</option><option value="defensive">防御</option><option value="balanced">均衡</option></select></label></div><p>点击表头排序。n、均值 CI、q95 CI 与变体信息直接来自 summary.csv；空值显示“—”，不会替换成 0。</p><div id="summary-browser"></div></details>
+  </section>
+
+  <section id="appendix" class="section">
+    <div class="eyebrow">附录 · 术语 / 方法 / 复现</div><h2>结论背后，<br>每一个数字都有来处。</h2>
+    <details open><summary>术语速查</summary><div id="glossary"></div></details>
+    <details><summary>蒙特卡洛公式与 Bootstrap 细节</summary><div class="formula">Var(Ȳ<sub>A</sub> − Ȳ<sub>B</sub>) = [Var(Y<sub>A</sub>) + Var(Y<sub>B</sub>) − 2 Cov(Y<sub>A</sub>,Y<sub>B</sub>)] / n</div><p>共享随机数的收益取决于协方差；正相关才有助于相对独立抽样降低差值方差。组内关于“方差平均下降 48%”的数字仍标为初步计算，本页不把它列为已固化正式结论。</p><ol><li>从每格 100 个 seed 样本中有放回重采样 100 个；A/B 使用同一组索引。</li><li>重复 1000 次，得到目标统计量的重采样分布。</li><li>以 2.5% 与 97.5% 分位形成 percentile 95% CI。固定 RNG seed=20261214。</li></ol><p>方差分解：Var(Y)=Var(E[Y|T])+E[Var(Y|T)]，T 为首次打出回合；类别解释力 R²=var_between/var_total。B 的 Q4 方差按 n_played 作分母。</p><p id="appendix-ci"></p></details>
+    <details><summary>DDL2 · 小样本探索性响应面与优化</summary><p>Q1 每层只有 9 个格点，二次模型包含 6 个参数。高 R² 不保证预测可靠；不外推到能量 2–4、抽牌 4–6 之外。下表保留 B 的留一验证误差。</p><div id="ddl2-diagnostics"></div><p>离散约束枚举 24 种设置中 23 个可行；模型预测最优点仍需对照实际模拟。q95 面比均值面更不稳，优化建议不等于已验证的游戏设计结论。</p><div id="ddl2-optimization"></div><h3>Q5 探索性响应面 / 多重比较</h3><div id="ddl2-q5"></div><p>BH-FDR q=0.05：14/27 拒绝。该结果用于探索性筛选，不能替代效应量、CI 与设计判断。</p></details>
+    <details><summary>备用数字与 Q&amp;A</summary><div id="backup-presets"></div><div id="qa-list"></div></details>
+    <details><summary>版本、来源与复现</summary><div id="provenance"></div><p>重建：在仓库根目录运行 <code>python code/presentation/build_presentation_data.py</code>；图表重建另运行 <code>python code/presentation/render_figures.py</code>（需要 ReportLab）。</p><p>打开 <code>code/presentation/index.html</code> 即可离线查看。源 CSV / 模拟代码 / Live 工作台未修改。图表来源与筛选记录保存在 <code>figures/presentation/figure_sources.json</code>。</p><p>AI 辅助：页面实现、数据适配、图表制作与验收脚本由助手辅助完成；正式统计沿用 B 的北太天元交付。自动检查不能替代组内 review 与主讲排练。</p></details>
+    <p class="source">游戏图片由主讲后续在本地加入；当前为无图版，固定槽位支持自动回退。Images © Mega Crit; used for non-commercial classroom presentation only; not included in public repository.</p>
+  </section>
+  <footer><b>第 4 组 · 抽牌系统设计审计</b><p>results_2026-12-14_official.csv · 171 格 × 100 seeds · 正式矩阵 13 卡 / 3 敌 / 3 策略；Live 为探索性扩展。</p><a href="#overview">返回总览</a></footer>
+</main>
+<div id="fatal" role="alert" hidden>本地数据未加载。请保持 index.html、app.js、styles.css、presentation_data.js 与 assets 文件夹相邻，并重新打开。</div>
+<noscript><div class="noscript">启用 JavaScript 可查看数据表与筛选；静态图表及正文仍可阅读。</div></noscript>
+</body>
+</html>

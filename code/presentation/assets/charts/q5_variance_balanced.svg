@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1060" height="483" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1060 483" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1060" height="483"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-483)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1060" height="483" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(6%,10%,16%); fill-rule: evenodd;"/>
+			<text x="28" y="447" style="font-family: Microsoft YaHei; font-size: 23px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,894) scale(1,-1)">Q5 · 平均更好，不一定更稳定</text>
+			<text x="28" y="419" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,838) scale(1,-1)">均衡策略 · 方差比=Var(Defend)/Var(Shrug) · n=100 对/层 · 95% 配对 Bootstrap CI</text>
+			<text x="28" y="22" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,44) scale(1,-1)">来源：results/q5_variance.csv · 正式矩阵 · 预计算</text>
+			<path d="M 240,63 L 240,389 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="231.5185546875" y="39" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,78) scale(1,-1)">0.0</text>
+			<path d="M 358,63 L 358,389 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="349.5185546875" y="39" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,78) scale(1,-1)">0.6</text>
+			<path d="M 476,63 L 476,389 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="467.5185546875" y="39" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,78) scale(1,-1)">1.2</text>
+			<path d="M 594,63 L 594,389 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="585.5185546875" y="39" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,78) scale(1,-1)">1.8</text>
+			<path d="M 712,63 L 712,389 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="703.5185546875" y="39" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,78) scale(1,-1)">2.4</text>
+			<path d="M 830,63 L 830,389 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="821.5185546875" y="39" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,78) scale(1,-1)">2.9</text>
+			<path d="M 434.681413,63 L 434.681413,389 Z" style="stroke: rgb(67%,73%,81%); stroke-linecap: butt; stroke-width: 1.2; stroke-dasharray: 4, 4;"/>
+			<text x="109.658203125" y="368" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,736) scale(1,-1)">5攻 / 4防 · 小啃兽</text>
+			<path d="M 356.040475,373 L 524.873381,373 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 356.040475,368 L 356.040475,378 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 524.873381,368 L 524.873381,378 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="415.95692473375004" cy="373" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(36%,91%,83%); fill-rule: evenodd;"/>
+			<text x="850" y="368" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(36%,91%,83%); stroke:none;" transform="translate(0,736) scale(1,-1)">0.91 [0.61, 1.44]</text>
+			<text x="95.658203125" y="331" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,662) scale(1,-1)">5攻 / 4防 · 缩小甲虫</text>
+			<path d="M 389.500329,336 L 616.832501,336 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 389.500329,331 L 389.500329,341 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 616.832501,331 L 616.832501,341 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="476.24451691661113" cy="336" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(98%,74%,14%); fill-rule: evenodd;"/>
+			<text x="850" y="331" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(98%,74%,14%); stroke:none;" transform="translate(0,662) scale(1,-1)">1.20 [0.78, 1.89]</text>
+			<text x="95.658203125" y="294" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,588) scale(1,-1)">5攻 / 4防 · 海洋混混</text>
+			<path d="M 321.438283,299 L 415.900531,299 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 321.438283,294 L 321.438283,304 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 415.900531,294 L 415.900531,304 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="362.3847160664152" cy="299" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(36%,91%,83%); fill-rule: evenodd;"/>
+			<text x="850" y="294" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(36%,91%,83%); stroke:none;" transform="translate(0,588) scale(1,-1)">0.64 [0.44, 0.91]</text>
+			<text x="109.658203125" y="257" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,514) scale(1,-1)">6攻 / 3防 · 小啃兽</text>
+			<path d="M 417.516009,262 L 772.903226,262 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 417.516009,257 L 417.516009,267 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 772.903226,257 L 772.903226,267 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="530.1925508975633" cy="262" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(98%,74%,14%); fill-rule: evenodd;"/>
+			<text x="850" y="257" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(98%,74%,14%); stroke:none;" transform="translate(0,514) scale(1,-1)">1.47 [0.92, 2.66]</text>
+			<text x="95.658203125" y="220" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,440) scale(1,-1)">6攻 / 3防 · 缩小甲虫</text>
+			<path d="M 498.458521,225 L 750.022875,225 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 498.458521,220 L 498.458521,230 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 750.022875,220 L 750.022875,230 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="597.8099582300223" cy="225" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(98%,74%,14%); fill-rule: evenodd;"/>
+			<text x="850" y="220" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(98%,74%,14%); stroke:none;" transform="translate(0,440) scale(1,-1)">1.80 [1.31, 2.55]</text>
+			<text x="95.658203125" y="183" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,366) scale(1,-1)">6攻 / 3防 · 海洋混混</text>
+			<path d="M 327.211661,188 L 422.670883,188 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 327.211661,183 L 327.211661,193 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 422.670883,183 L 422.670883,193 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="372.29400398065513" cy="188" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(36%,91%,83%); fill-rule: evenodd;"/>
+			<text x="850" y="183" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(36%,91%,83%); stroke:none;" transform="translate(0,366) scale(1,-1)">0.69 [0.47, 0.94]</text>
+			<text x="109.658203125" y="146" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,292) scale(1,-1)">4攻 / 5防 · 小啃兽</text>
+			<path d="M 303.867941,151 L 390.635745,151 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 303.867941,146 L 303.867941,156 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 390.635745,146 L 390.635745,156 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="339.97241624254934" cy="151" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(36%,91%,83%); fill-rule: evenodd;"/>
+			<text x="850" y="146" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(36%,91%,83%); stroke:none;" transform="translate(0,292) scale(1,-1)">0.53 [0.36, 0.78]</text>
+			<text x="95.658203125" y="109" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,218) scale(1,-1)">4攻 / 5防 · 缩小甲虫</text>
+			<path d="M 402.759674,114 L 666.857986,114 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 402.759674,109 L 402.759674,119 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 666.857986,109 L 666.857986,119 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="521.1700967136137" cy="114" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(98%,74%,14%); fill-rule: evenodd;"/>
+			<text x="850" y="109" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(98%,74%,14%); stroke:none;" transform="translate(0,218) scale(1,-1)">1.42 [0.84, 2.14]</text>
+			<text x="95.658203125" y="72" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,144) scale(1,-1)">4攻 / 5防 · 海洋混混</text>
+			<path d="M 297.096774,77 L 390.17258,77 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 297.096774,72 L 297.096774,82 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 390.17258,72 L 390.17258,82 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="333.9618578818133" cy="77" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(36%,91%,83%); fill-rule: evenodd;"/>
+			<text x="850" y="72" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(36%,91%,83%); stroke:none;" transform="translate(0,144) scale(1,-1)">0.51 [0.32, 0.78]</text>
+			<text x="394.9248046875" y="11" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,22) scale(1,-1)">方差比（无量纲）；小于 1 = Defend 更稳定</text>
+		</g>
+	</g>
+</svg>

@@ -1,0 +1,1 @@
+window.PRESENTATION_ASSETS = [];

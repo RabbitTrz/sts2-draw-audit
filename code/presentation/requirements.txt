@@ -1,0 +1,2 @@
+# Only needed to regenerate vector figures; viewing and data build need no packages.
+reportlab>=4.0,<5.0

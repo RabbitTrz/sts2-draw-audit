@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1060" height="372" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1060 372" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1060" height="372"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-372)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1060" height="372" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(6%,10%,16%); fill-rule: evenodd;"/>
+			<text x="28" y="336" style="font-family: Microsoft YaHei; font-size: 23px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,672) scale(1,-1)">Q2 · 少一对基础牌，收益取决于策略</text>
+			<text x="28" y="308" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,616) scale(1,-1)">Silent ± 一对 Strike/Defend · n=100 对/层 · 负值=战损降低 · 95% CI</text>
+			<text x="28" y="22" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,44) scale(1,-1)">来源：results/q2_paired.csv · 正式矩阵 · 预计算</text>
+			<path d="M 240,63 L 240,278 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="228.9228515625" y="39" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,78) scale(1,-1)">-3.4</text>
+			<path d="M 358,63 L 358,278 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="346.9228515625" y="39" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,78) scale(1,-1)">-2.3</text>
+			<path d="M 476,63 L 476,278 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="464.9228515625" y="39" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,78) scale(1,-1)">-1.2</text>
+			<path d="M 594,63 L 594,278 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="582.9228515625" y="39" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,78) scale(1,-1)">-0.1</text>
+			<path d="M 712,63 L 712,278 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="703.5185546875" y="39" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,78) scale(1,-1)">1.1</text>
+			<path d="M 830,63 L 830,278 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="821.5185546875" y="39" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,78) scale(1,-1)">2.2</text>
+			<path d="M 599.641856,63 L 599.641856,278 Z" style="stroke: rgb(67%,73%,81%); stroke-linecap: butt; stroke-width: 1.2; stroke-dasharray: 4, 4;"/>
+			<text x="140.3447265625" y="257" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,514) scale(1,-1)">激进 · 多一对</text>
+			<path d="M 583.746318,262 L 772.903226,262 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 583.746318,257 L 583.746318,267 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 772.903226,257 L 772.903226,267 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="682.2986565126805" cy="262" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(98%,74%,14%); fill-rule: evenodd;"/>
+			<text x="850" y="257" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(98%,74%,14%); stroke:none;" transform="translate(0,514) scale(1,-1)">0.78 [-0.15, 1.64]</text>
+			<text x="140.3447265625" y="220" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,440) scale(1,-1)">激进 · 少一对</text>
+			<path d="M 297.096774,225 L 495.261154,225 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 297.096774,220 L 297.096774,230 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 495.261154,220 L 495.261154,230 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="397.23866657087433" cy="225" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(36%,91%,83%); fill-rule: evenodd;"/>
+			<text x="850" y="220" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(36%,91%,83%); stroke:none;" transform="translate(0,440) scale(1,-1)">-1.91 [-2.85, -0.98]</text>
+			<text x="140.3447265625" y="183" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,366) scale(1,-1)">防御 · 多一对</text>
+			<path d="M 569.970185,188 L 728.395718,188 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 569.970185,183 L 569.970185,193 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 728.395718,183 L 728.395718,193 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="652.6269846971765" cy="188" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(98%,74%,14%); fill-rule: evenodd;"/>
+			<text x="850" y="183" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(98%,74%,14%); stroke:none;" transform="translate(0,366) scale(1,-1)">0.50 [-0.28, 1.22]</text>
+			<text x="140.3447265625" y="146" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,292) scale(1,-1)">防御 · 少一对</text>
+			<path d="M 481.48502,151 L 612.358287,151 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 481.48502,146 L 481.48502,156 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 612.358287,146 L 612.358287,156 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="550.8955384725914" cy="151" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(36%,91%,83%); fill-rule: evenodd;"/>
+			<text x="850" y="146" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(36%,91%,83%); stroke:none;" transform="translate(0,292) scale(1,-1)">-0.46 [-1.11, 0.12]</text>
+			<text x="140.3447265625" y="109" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,218) scale(1,-1)">均衡 · 多一对</text>
+			<path d="M 561.492564,114 L 690.776277,114 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 561.492564,109 L 561.492564,119 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 690.776277,109 L 690.776277,119 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="627.1941231410302" cy="114" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(98%,74%,14%); fill-rule: evenodd;"/>
+			<text x="850" y="109" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(98%,74%,14%); stroke:none;" transform="translate(0,218) scale(1,-1)">0.26 [-0.36, 0.86]</text>
+			<text x="140.3447265625" y="72" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,144) scale(1,-1)">均衡 · 少一对</text>
+			<path d="M 404.126733,77 L 526.522379,77 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 404.126733,72 L 404.126733,82 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 526.522379,72 L 526.522379,82 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="468.238738415116" cy="77" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(36%,91%,83%); fill-rule: evenodd;"/>
+			<text x="850" y="72" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(36%,91%,83%); stroke:none;" transform="translate(0,144) scale(1,-1)">-1.24 [-1.84, -0.69]</text>
+			<text x="483.30322265625" y="11" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,22) scale(1,-1)">配对差值（HP）</text>
+		</g>
+	</g>
+</svg>

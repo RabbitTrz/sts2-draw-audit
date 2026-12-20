@@ -1,0 +1,151 @@
+[
+  {
+    "file": "q1_curve_aggressive_d4.svg",
+    "source": "q1_curves.csv",
+    "selection": {
+      "policy": "aggressive",
+      "draw": 4
+    }
+  },
+  {
+    "file": "q1_curve_aggressive_d5.svg",
+    "source": "q1_curves.csv",
+    "selection": {
+      "policy": "aggressive",
+      "draw": 5
+    }
+  },
+  {
+    "file": "q1_curve_aggressive_d6.svg",
+    "source": "q1_curves.csv",
+    "selection": {
+      "policy": "aggressive",
+      "draw": 6
+    }
+  },
+  {
+    "file": "q1_contrast_aggressive.svg",
+    "source": "q1_deck_contrast.csv",
+    "selection": {
+      "policy": "aggressive"
+    }
+  },
+  {
+    "file": "q1_curve_defensive_d4.svg",
+    "source": "q1_curves.csv",
+    "selection": {
+      "policy": "defensive",
+      "draw": 4
+    }
+  },
+  {
+    "file": "q1_curve_defensive_d5.svg",
+    "source": "q1_curves.csv",
+    "selection": {
+      "policy": "defensive",
+      "draw": 5
+    }
+  },
+  {
+    "file": "q1_curve_defensive_d6.svg",
+    "source": "q1_curves.csv",
+    "selection": {
+      "policy": "defensive",
+      "draw": 6
+    }
+  },
+  {
+    "file": "q1_contrast_defensive.svg",
+    "source": "q1_deck_contrast.csv",
+    "selection": {
+      "policy": "defensive"
+    }
+  },
+  {
+    "file": "q1_curve_balanced_d4.svg",
+    "source": "q1_curves.csv",
+    "selection": {
+      "policy": "balanced",
+      "draw": 4
+    }
+  },
+  {
+    "file": "q1_curve_balanced_d5.svg",
+    "source": "q1_curves.csv",
+    "selection": {
+      "policy": "balanced",
+      "draw": 5
+    }
+  },
+  {
+    "file": "q1_curve_balanced_d6.svg",
+    "source": "q1_curves.csv",
+    "selection": {
+      "policy": "balanced",
+      "draw": 6
+    }
+  },
+  {
+    "file": "q1_contrast_balanced.svg",
+    "source": "q1_deck_contrast.csv",
+    "selection": {
+      "policy": "balanced"
+    }
+  },
+  {
+    "file": "q2_paired.svg",
+    "source": "q2_paired.csv",
+    "selection": {}
+  },
+  {
+    "file": "q3_balance_aggressive.svg",
+    "source": "q3_balance.csv",
+    "selection": {}
+  },
+  {
+    "file": "q3_balance_defensive.svg",
+    "source": "q3_balance.csv",
+    "selection": {}
+  },
+  {
+    "file": "q3_balance_balanced.svg",
+    "source": "q3_balance.csv",
+    "selection": {}
+  },
+  {
+    "file": "q3_enemy.svg",
+    "source": "q3_enemy.csv",
+    "selection": {}
+  },
+  {
+    "file": "q4_cards.svg",
+    "source": "q4_card_summary.csv",
+    "selection": {}
+  },
+  {
+    "file": "q5_mean.svg",
+    "source": "q5_upgrade.csv",
+    "selection": {}
+  },
+  {
+    "file": "q5_variance_aggressive.svg",
+    "source": "q5_variance.csv",
+    "selection": {
+      "policy": "aggressive"
+    }
+  },
+  {
+    "file": "q5_variance_defensive.svg",
+    "source": "q5_variance.csv",
+    "selection": {
+      "policy": "defensive"
+    }
+  },
+  {
+    "file": "q5_variance_balanced.svg",
+    "source": "q5_variance.csv",
+    "selection": {
+      "policy": "balanced"
+    }
+  }
+]

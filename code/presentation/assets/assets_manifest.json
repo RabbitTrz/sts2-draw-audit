@@ -1,0 +1,182 @@
+{
+  "gameVersion": "0.114.0",
+  "credit": "Images © Mega Crit; used for non-commercial classroom presentation only; not included in public repository.",
+  "cards": {
+    "strike_ironclad": {
+      "file": "game/cards/card_strike_ironclad.png",
+      "label": "Strike Ironclad",
+      "source": null
+    },
+    "defend_ironclad": {
+      "file": "game/cards/card_defend_ironclad.png",
+      "label": "Defend Ironclad",
+      "source": null
+    },
+    "bash": {
+      "file": "game/cards/card_bash.png",
+      "label": "Bash",
+      "source": null
+    },
+    "twin_strike": {
+      "file": "game/cards/card_twin_strike.png",
+      "label": "Twin Strike",
+      "source": null
+    },
+    "strike_silent": {
+      "file": "game/cards/card_strike_silent.png",
+      "label": "Strike Silent",
+      "source": null
+    },
+    "defend_silent": {
+      "file": "game/cards/card_defend_silent.png",
+      "label": "Defend Silent",
+      "source": null
+    },
+    "neutralize": {
+      "file": "game/cards/card_neutralize.png",
+      "label": "Neutralize",
+      "source": null
+    },
+    "survivor": {
+      "file": "game/cards/card_survivor.png",
+      "label": "Survivor",
+      "source": null
+    },
+    "shrug_it_off": {
+      "file": "game/cards/card_shrug_it_off.png",
+      "label": "Shrug It Off",
+      "source": null
+    },
+    "setup_strike": {
+      "file": "game/cards/card_setup_strike.png",
+      "label": "Setup Strike",
+      "source": null
+    },
+    "dismantle": {
+      "file": "game/cards/card_dismantle.png",
+      "label": "Dismantle",
+      "source": null
+    },
+    "anticipate": {
+      "file": "game/cards/card_anticipate.png",
+      "label": "Anticipate",
+      "source": null
+    },
+    "flechettes": {
+      "file": "game/cards/card_flechettes.png",
+      "label": "Flechettes",
+      "source": null
+    },
+    "dash": {
+      "file": "game/cards/card_dash.png",
+      "label": "Dash",
+      "source": null
+    },
+    "predator": {
+      "file": "game/cards/card_predator.png",
+      "label": "Predator",
+      "source": null
+    },
+    "leg_sweep": {
+      "file": "game/cards/card_leg_sweep.png",
+      "label": "Leg Sweep",
+      "source": null
+    },
+    "sucker_punch": {
+      "file": "game/cards/card_sucker_punch.png",
+      "label": "Sucker Punch",
+      "source": null
+    },
+    "cloak_and_dagger": {
+      "file": "game/cards/card_cloak_and_dagger.png",
+      "label": "Cloak And Dagger",
+      "source": null
+    },
+    "blade_dance": {
+      "file": "game/cards/card_blade_dance.png",
+      "label": "Blade Dance",
+      "source": null
+    },
+    "shiv": {
+      "file": "game/cards/card_shiv.png",
+      "label": "Shiv",
+      "source": null
+    }
+  },
+  "relics": {
+    "burning_blood": {
+      "file": "game/relics/relic_burning_blood.png",
+      "label": "Burning Blood",
+      "source": null
+    },
+    "ring_of_the_snake": {
+      "file": "game/relics/relic_ring_of_the_snake.png",
+      "label": "Ring Of The Snake",
+      "source": null
+    },
+    "philosophers_stone": {
+      "file": "game/relics/relic_philosophers_stone.png",
+      "label": "Philosophers Stone",
+      "source": null
+    },
+    "velvet_choker": {
+      "file": "game/relics/relic_velvet_choker.png",
+      "label": "Velvet Choker",
+      "source": null
+    },
+    "sozu": {
+      "file": "game/relics/relic_sozu.png",
+      "label": "Sozu",
+      "source": null
+    },
+    "ectoplasm": {
+      "file": "game/relics/relic_ectoplasm.png",
+      "label": "Ectoplasm",
+      "source": null
+    }
+  },
+  "enemies": {
+    "nibbit": {
+      "file": "game/enemies/enemy_nibbit.png",
+      "label": "Nibbit",
+      "source": null
+    },
+    "shrinker_beetle": {
+      "file": "game/enemies/enemy_shrinker_beetle.png",
+      "label": "Shrinker Beetle",
+      "source": null
+    },
+    "seapunk": {
+      "file": "game/enemies/enemy_seapunk.png",
+      "label": "Seapunk",
+      "source": null
+    },
+    "byrdonis": {
+      "file": "game/enemies/enemy_byrdonis.png",
+      "label": "Byrdonis",
+      "source": null
+    },
+    "coral": {
+      "file": "game/enemies/enemy_coral.png",
+      "label": "Coral",
+      "source": null
+    }
+  },
+  "live": {
+    "baseline": {
+      "file": "live/live-baseline.png",
+      "label": "Baseline 结果",
+      "source": null
+    },
+    "choker": {
+      "file": "live/live-choker.png",
+      "label": "Choker 对比",
+      "source": null
+    },
+    "bash": {
+      "file": "live/live-bash.png",
+      "label": "删 Strike / Bash",
+      "source": null
+    }
+  }
+}

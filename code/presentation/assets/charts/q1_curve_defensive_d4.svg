@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1060" height="500" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1060 500" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1060" height="500"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-500)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1060" height="500" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(6%,10%,16%); fill-rule: evenodd;"/>
+			<text x="28" y="464" style="font-family: Microsoft YaHei; font-size: 23px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,928) scale(1,-1)">Q1 · 能量的收益并不线性</text>
+			<text x="28" y="436" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,872) scale(1,-1)">防御策略 · 海洋混混 · 每回合抽 4 张 · 每点 n=100 · 实线=均值，虚线=q95</text>
+			<text x="28" y="22" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,44) scale(1,-1)">来源：results/q1_curves.csv · 正式矩阵 · 预计算</text>
+			<g transform="">
+				<g transform="">
+					<g transform="">
+						<path d="M 90,100 L 850,100 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+					</g>
+					<g transform="">
+						<path d="M 90,100 L 90,95 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 470,100 L 470,95 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 850,100 L 850,95 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+					</g>
+					<g transform="">
+						<g transform=" matrix(1,0,0,1,90,95)">
+							<text x="-4.10498046875" y="-14.000000000000002" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,-28) scale(1,-1)">2</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,470,95)">
+							<text x="-4.10498046875" y="-14.000000000000002" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,-28) scale(1,-1)">3</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,850,95)">
+							<text x="-4.10498046875" y="-14.000000000000002" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,-28) scale(1,-1)">4</text>
+						</g>
+					</g>
+				</g>
+				<g transform="">
+					<g transform="">
+						<path d="M 90,100 L 90,370 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+					</g>
+					<g transform="">
+						<path d="M 90,100 L 85,100 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 90,145 L 85,145 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 90,190 L 85,190 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 90,235 L 85,235 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 90,280 L 85,280 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 90,325 L 85,325 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 90,370 L 85,370 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+					</g>
+					<g transform="">
+						<g transform=" matrix(1,0,0,1,85,100)">
+							<text x="-8.2099609375" y="-5.600000000000001" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,-11) scale(1,-1)">0</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,85,145)">
+							<text x="-16.419921875" y="-5.600000000000001" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,-11) scale(1,-1)">10</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,85,190)">
+							<text x="-16.419921875" y="-5.600000000000001" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,-11) scale(1,-1)">20</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,85,235)">
+							<text x="-16.419921875" y="-5.600000000000001" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,-11) scale(1,-1)">30</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,85,280)">
+							<text x="-16.419921875" y="-5.600000000000001" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,-11) scale(1,-1)">40</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,85,325)">
+							<text x="-16.419921875" y="-5.600000000000001" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,-11) scale(1,-1)">50</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,85,370)">
+							<text x="-16.419921875" y="-5.600000000000001" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,-11) scale(1,-1)">60</text>
+						</g>
+					</g>
+				</g>
+				<path d="M 90,145 L 850,145 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 0.25;"/>
+				<path d="M 90,190 L 850,190 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 0.25;"/>
+				<path d="M 90,235 L 850,235 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 0.25;"/>
+				<path d="M 90,280 L 850,280 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 0.25;"/>
+				<path d="M 90,325 L 850,325 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 0.25;"/>
+				<path d="M 90,370 L 850,370 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 0.25;"/>
+				<g transform="">
+					<polyline points="90 262.18, 470 145.495, 850 120.475" style="stroke: rgb(36%,91%,83%); stroke-linecap: round; stroke-width: 2.5; fill: None; fill-rule: evenodd;"/>
+					<polyline points="90 334, 470 190, 850 145" style="stroke: rgb(36%,91%,83%); stroke-linecap: round; stroke-width: 2.5; fill: None; fill-rule: evenodd; stroke-dasharray: 7, 5;"/>
+					<polyline points="90 197.38, 470 136.18, 850 120.565" style="stroke: rgb(98%,74%,14%); stroke-linecap: round; stroke-width: 2.5; fill: None; fill-rule: evenodd;"/>
+					<polyline points="90 237.25, 470 172, 850 145" style="stroke: rgb(98%,74%,14%); stroke-linecap: round; stroke-width: 2.5; fill: None; fill-rule: evenodd; stroke-dasharray: 7, 5;"/>
+				</g>
+			</g>
+			<text x="32" y="385" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,770) scale(1,-1)">战损 / HP</text>
+			<text x="435.0" y="56" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,112) scale(1,-1)">每回合能量</text>
+			<path d="M 875,330 L 915,330 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<text x="925" y="325" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(36%,91%,83%); stroke:none;" transform="translate(0,650) scale(1,-1)">Bash 均值</text>
+			<path d="M 875,291 L 915,291 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 2.5; stroke-dasharray: 7, 4;"/>
+			<text x="925" y="286" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(36%,91%,83%); stroke:none;" transform="translate(0,572) scale(1,-1)">Bash q95</text>
+			<path d="M 875,252 L 915,252 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 2.5;"/>
+			<text x="925" y="247" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(98%,74%,14%); stroke:none;" transform="translate(0,494) scale(1,-1)">Twin 均值</text>
+			<path d="M 875,213 L 915,213 Z" style="stroke: rgb(98%,74%,14%); stroke-linecap: butt; stroke-width: 2.5; stroke-dasharray: 7, 4;"/>
+			<text x="925" y="208" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(98%,74%,14%); stroke:none;" transform="translate(0,416) scale(1,-1)">Twin q95</text>
+			<text x="90" y="425" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(36%,91%,83%); stroke:none;" transform="translate(0,850) scale(1,-1)">2 能量 · Bash 36.04 / 52.00</text>
+			<text x="90" y="403" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(98%,74%,14%); stroke:none;" transform="translate(0,806) scale(1,-1)">2 能量 · Twin 21.64 / 30.50</text>
+			<text x="470" y="425" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(36%,91%,83%); stroke:none;" transform="translate(0,850) scale(1,-1)">3 能量 · Bash 10.11 / 20.00</text>
+			<text x="470" y="403" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(98%,74%,14%); stroke:none;" transform="translate(0,806) scale(1,-1)">3 能量 · Twin 8.04 / 16.00</text>
+			<text x="750" y="425" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(36%,91%,83%); stroke:none;" transform="translate(0,850) scale(1,-1)">4 能量 · Bash 4.55 / 10.00</text>
+			<text x="750" y="403" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(98%,74%,14%); stroke:none;" transform="translate(0,806) scale(1,-1)">4 能量 · Twin 4.57 / 10.00</text>
+		</g>
+	</g>
+</svg>

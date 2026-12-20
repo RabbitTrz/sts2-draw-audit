@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1060" height="483" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1060 483" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1060" height="483"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-483)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1060" height="483" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(6%,10%,16%); fill-rule: evenodd;"/>
+			<text x="28" y="447" style="font-family: Microsoft YaHei; font-size: 23px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,894) scale(1,-1)">Q1 · 替换 Bash 的配对效应</text>
+			<text x="28" y="419" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,838) scale(1,-1)">均衡策略 · Twin − Bash · n=100 对/层 · 点=配对均值差，线=95% CI</text>
+			<text x="28" y="22" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,44) scale(1,-1)">来源：results/q1_deck_contrast.csv · 正式矩阵 · 预计算</text>
+			<path d="M 240,63 L 240,389 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="225.404296875" y="39" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,78) scale(1,-1)">-26.0</text>
+			<path d="M 358,63 L 358,389 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="343.404296875" y="39" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,78) scale(1,-1)">-20.2</text>
+			<path d="M 476,63 L 476,389 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="461.404296875" y="39" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,78) scale(1,-1)">-14.4</text>
+			<path d="M 594,63 L 594,389 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="582.9228515625" y="39" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,78) scale(1,-1)">-8.6</text>
+			<path d="M 712,63 L 712,389 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="700.9228515625" y="39" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,78) scale(1,-1)">-2.8</text>
+			<path d="M 830,63 L 830,389 Z" style="stroke: rgb(16%,22%,31%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="821.5185546875" y="39" style="font-family: Microsoft YaHei; font-size: 12px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,78) scale(1,-1)">3.1</text>
+			<path d="M 768.035641,63 L 768.035641,389 Z" style="stroke: rgb(67%,73%,81%); stroke-linecap: butt; stroke-width: 1.2; stroke-dasharray: 4, 4;"/>
+			<text x="127.0283203125" y="368" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,736) scale(1,-1)">能量 2 / 抽牌 4</text>
+			<path d="M 465.839727,373 L 531.045087,373 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 465.839727,368 L 465.839727,378 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 531.045087,368 L 531.045087,378 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="499.50719137584906" cy="373" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(36%,91%,83%); fill-rule: evenodd;"/>
+			<text x="850" y="368" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(36%,91%,83%); stroke:none;" transform="translate(0,736) scale(1,-1)">-13.24 [-14.90, -11.69]</text>
+			<text x="127.0283203125" y="331" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,662) scale(1,-1)">能量 2 / 抽牌 5</text>
+			<path d="M 405.197728,336 L 477.907282,336 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 405.197728,331 L 405.197728,341 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 477.907282,331 L 477.907282,341 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="443.52996177433107" cy="336" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(36%,91%,83%); fill-rule: evenodd;"/>
+			<text x="850" y="331" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(36%,91%,83%); stroke:none;" transform="translate(0,662) scale(1,-1)">-16.00 [-17.89, -14.30]</text>
+			<text x="127.0283203125" y="294" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,588) scale(1,-1)">能量 2 / 抽牌 6</text>
+			<path d="M 297.096774,299 L 362.200726,299 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 297.096774,294 L 297.096774,304 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 362.200726,294 L 362.200726,304 Z" style="stroke: rgb(36%,91%,83%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="330.5614223248907" cy="299" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(36%,91%,83%); fill-rule: evenodd;"/>
+			<text x="850" y="294" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(36%,91%,83%); stroke:none;" transform="translate(0,588) scale(1,-1)">-21.57 [-23.22, -20.01]</text>
+			<text x="127.0283203125" y="257" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,514) scale(1,-1)">能量 3 / 抽牌 4</text>
+			<path d="M 716.72318,262 L 749.883604,262 Z" style="stroke: rgb(49%,82%,98%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 716.72318,257 L 716.72318,267 Z" style="stroke: rgb(49%,82%,98%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 749.883604,257 L 749.883604,267 Z" style="stroke: rgb(49%,82%,98%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="733.9625443445261" cy="262" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(49%,82%,98%); fill-rule: evenodd;"/>
+			<text x="850" y="257" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(49%,82%,98%); stroke:none;" transform="translate(0,514) scale(1,-1)">-1.68 [-2.53, -0.90]</text>
+			<text x="127.0283203125" y="220" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,440) scale(1,-1)">能量 3 / 抽牌 5</text>
+			<path d="M 750.492052,225 L 772.903226,225 Z" style="stroke: rgb(49%,82%,98%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 750.492052,220 L 750.492052,230 Z" style="stroke: rgb(49%,82%,98%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 772.903226,220 L 772.903226,230 Z" style="stroke: rgb(49%,82%,98%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="761.5455270467234" cy="225" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(49%,82%,98%); fill-rule: evenodd;"/>
+			<text x="850" y="220" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(49%,82%,98%); stroke:none;" transform="translate(0,440) scale(1,-1)">-0.32 [-0.86, 0.24]</text>
+			<text x="127.0283203125" y="183" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,366) scale(1,-1)">能量 3 / 抽牌 6</text>
+			<path d="M 733.455504,188 L 754.041333,188 Z" style="stroke: rgb(49%,82%,98%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 733.455504,183 L 733.455504,193 Z" style="stroke: rgb(49%,82%,98%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 754.041333,183 L 754.041333,193 Z" style="stroke: rgb(49%,82%,98%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="744.30616285785" cy="188" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(49%,82%,98%); fill-rule: evenodd;"/>
+			<text x="850" y="183" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(49%,82%,98%); stroke:none;" transform="translate(0,366) scale(1,-1)">-1.17 [-1.71, -0.69]</text>
+			<text x="127.0283203125" y="146" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,292) scale(1,-1)">能量 4 / 抽牌 4</text>
+			<path d="M 758.401878,151 L 766.51452,151 Z" style="stroke: rgb(49%,82%,98%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 758.401878,146 L 758.401878,156 Z" style="stroke: rgb(49%,82%,98%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 766.51452,146 L 766.51452,156 Z" style="stroke: rgb(49%,82%,98%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="762.7624233424085" cy="151" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(49%,82%,98%); fill-rule: evenodd;"/>
+			<text x="850" y="146" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(49%,82%,98%); stroke:none;" transform="translate(0,292) scale(1,-1)">-0.26 [-0.47, -0.07]</text>
+			<text x="127.0283203125" y="109" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,218) scale(1,-1)">能量 4 / 抽牌 5</text>
+			<path d="M 768.035641,114 L 768.035641,114 Z" style="stroke: rgb(49%,82%,98%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 768.035641,109 L 768.035641,119 Z" style="stroke: rgb(49%,82%,98%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 768.035641,109 L 768.035641,119 Z" style="stroke: rgb(49%,82%,98%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="768.035640623711" cy="114" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(49%,82%,98%); fill-rule: evenodd;"/>
+			<text x="850" y="109" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(49%,82%,98%); stroke:none;" transform="translate(0,218) scale(1,-1)">0.00 [0.00, 0.00]</text>
+			<text x="127.0283203125" y="72" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(90%,93%,97%); stroke:none;" transform="translate(0,144) scale(1,-1)">能量 4 / 抽牌 6</text>
+			<path d="M 764.9934,77 L 769.252537,77 Z" style="stroke: rgb(49%,82%,98%); stroke-linecap: butt; stroke-width: 2.3;"/>
+			<path d="M 764.9934,72 L 764.9934,82 Z" style="stroke: rgb(49%,82%,98%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<path d="M 769.252537,72 L 769.252537,82 Z" style="stroke: rgb(49%,82%,98%); stroke-linecap: butt; stroke-width: 1.5;"/>
+			<circle cx="767.4271924758683" cy="77" r="4.6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(49%,82%,98%); fill-rule: evenodd;"/>
+			<text x="850" y="72" style="font-family: Microsoft YaHei; font-size: 13px;fill: rgb(49%,82%,98%); stroke:none;" transform="translate(0,144) scale(1,-1)">-0.03 [-0.15, 0.06]</text>
+			<text x="483.30322265625" y="11" style="font-family: Microsoft YaHei; font-size: 14px;fill: rgb(67%,73%,81%); stroke:none;" transform="translate(0,22) scale(1,-1)">配对差值（HP）</text>
+		</g>
+	</g>
+</svg>
