@@ -237,16 +237,16 @@
               <div class="note">游戏内所有元素的“强度 / 平衡性 / 模”都可以表示为<b>在一场战斗中的战损期望</b>。能量、抽牌、敌人、遗物、牌组，乃至一张卡牌的某个具体数字，都可以用这个方式估计。</div>
             </div>
             <div class="param-grid">
-              <div class="param-card"><div class="pc-head"><img class="art-ico" src="../assets/images/cards/card_bash.png" alt=""><h3>能量</h3></div><p>Bash 2 → 3 能量（balanced，抽 5）</p><div class="pv">32.67 → 8.16</div></div>
-              <div class="param-card"><div class="pc-head"><img class="ico" src="../assets/images/decor/icon_scroll.png" alt=""><h3>抽牌</h3></div><p>3 能量 balanced，Bash draw 4→5</p><div class="pv">−2.01 战损</div></div>
+              <div class="param-card"><div class="pc-head"><img class="art-ico" src="../assets/images/cards/card_bash.png" alt=""><h3>能量</h3></div><p>Bash 2 → 3 能量（balanced，抽 5）</p><div class="pv">33.35 → 8.16</div></div>
+              <div class="param-card"><div class="pc-head"><img class="ico" src="../assets/images/decor/icon_scroll.png" alt=""><h3>抽牌</h3></div><p>3 能量 balanced，Bash draw 4→5</p><div class="pv">−2.54 战损</div></div>
               <div class="param-card"><div class="pc-head"><img class="art-ico" src="../assets/images/enemies/enemy_seapunk.png" alt=""><h3>敌人</h3></div><p>balanced Ironclad 初始：Seapunk / Nibbit / Shrinker</p><div class="pv">8.16 / 6.43 / 6.26</div></div>
-              <div class="param-card"><div class="pc-head"><img class="art-ico" src="../assets/images/relics/relic_philosophers_stone.png" alt=""><h3>遗物</h3></div><p>Philosopher's Stone（基线 8.16）</p><div class="pv">8.16 → 6.97</div></div>
+              <div class="param-card"><div class="pc-head"><img class="art-ico" src="../assets/images/relics/relic_philosophers_stone.png" alt=""><h3>遗物</h3></div><p>Philosopher's Stone（基线 8.16）</p><div class="pv">8.16 → 6.88</div></div>
               <div class="param-card"><div class="pc-head"><img class="ico" src="../assets/images/decor/icon_cards.png" alt=""><h3>牌组</h3></div><p>Silent minus − base（balanced）</p><div class="pv">−1.24 战损</div></div>
               <div class="param-card"><div class="pc-head"><img class="art-ico" src="../assets/images/cards/card_strike_ironclad.png" alt=""><h3>单卡数字</h3></div><p>Strike 伤害 4 / 6 / 10</p><div class="pv">11.86 / 8.16 / 4.51</div></div>
             </div>
             <div class="quote sm">同一把尺子：任何设计参数的变化，都落到<b>战损分布的期望</b>（以及方差 / q95 等分布特征）上。这就是设计审计的统一建模。</div>
           </div>
-          <div class="source">数据：results/q1_curves.csv、q2_paired.csv、q3_*.csv、summary.csv 及 Live 遗物实验（探索性）；负值 / 缩减 = 战损更低。</div>
+          <div class="source">数据：results/key1000/*.csv（关键实验 1000 seeds）与 results/*.csv（Q2–Q4 100 seeds 补充）；负值 / 缩减 = 战损更低。</div>
         </div>
       </article>
 
@@ -331,7 +331,7 @@
               </div>
               <div class="panel">
                 <h3><img class="ico" src="../assets/images/decor/icon_search.png" alt="">Bootstrap 与置信区间</h3>
-                <p class="muted" style="margin:0;font-size:15.5px">每格 100 个 seed 中有放回重采样 100 次、重复 1000 次；配对比较按同一 seed 成对抽取；取 2.5% / 97.5% 分位形成 percentile 95% CI。<b>CI 不代表个体战斗范围。</b></p>
+                <p class="muted" style="margin:0;font-size:15.5px">关键实验每格 1000 个 seed 中有放回重采样 1000 次、重复 1000 次；配对比较按同一 seed 成对抽取；取 2.5% / 97.5% 分位形成 percentile 95% CI。<b>CI 不代表个体战斗范围。</b></p>
               </div>
             </div>
             <div class="stack">
@@ -347,14 +347,14 @@
               <div class="panel">
                 <h3><img class="ico" src="../assets/images/decor/icon_shield.png" alt="">分层、多重比较与可信度</h3>
                 <ul class="metric-list">
-                  <li><span class="bul"></span><span><b>先分层再看：</b>牌组 / 敌人 / 策略；Q5 的 27 个检验经 BH-FDR 后 14 个显著；主结论仍看效应量 + CI</span></li>
-                  <li><span class="bul rose"></span><span><b>模型边界：</b>单战斗、固定敌人、无地图/药水/经济、仅初始遗物；胜率饱和；100 seeds 对尾部仍有抽样不确定性</span></li>
+                  <li><span class="bul"></span><span><b>先分层再看：</b>牌组 / 敌人 / 策略；Q5 27 层中 26 层均值差 CI 不含 0；主结论看效应量 + CI（BH-FDR 仅附录探索）</span></li>
+                  <li><span class="bul rose"></span><span><b>模型边界：</b>单战斗、固定敌人、无地图/药水/经济、仅初始遗物；胜率饱和；1000 seeds 对 q95 尾部仍存在抽样不确定性</span></li>
                   <li><span class="bul teal"></span><span><b>模型内真值 ≠ 玩家体验真值</b></span></li>
                 </ul>
               </div>
             </div>
           </div>
-          <div class="source">来源：results/summary.csv、analysis_notes.md；E0015 的 q95 点估计与 CI 保留 B 原口径。</div>
+          <div class="source">来源：results/key1000/*.csv、results/summary.csv；E0015 的 CI 示例为原 100-seed 口径。</div>
         </div>
       </article>
 
@@ -396,7 +396,7 @@
                       <line x1="700" y1="28" x2="730" y2="28" stroke="#f0c674" stroke-width="2.5"/><text x="738" y="33">Twin 均值</text>
                       <line x1="700" y1="50" x2="730" y2="50" stroke="#f0c674" stroke-width="2.2" stroke-dasharray="6 5"/><text x="738" y="55">Twin q95</text>
                     </g>
-                    <text x="120" y="24" fill="#f0c674" font-size="17" font-weight="700">2→3 能量悬崖：Bash 均值 −24.51</text>
+                    <text x="120" y="24" fill="#f0c674" font-size="17" font-weight="700">2→3 能量悬崖：Bash 均值 −25.19</text>
                     <!-- Bash q95 / mean -->
                     <polyline points="120,83 470,353 820,402" fill="none" stroke="#5eead4" stroke-width="2.2" stroke-dasharray="7 6" opacity="0.9"/>
                     <polyline points="120,213 470,387 820,413" fill="none" stroke="#5eead4" stroke-width="3.2" stroke-linejoin="round"/>
@@ -408,21 +408,21 @@
                     <g fill="#f0c674"><circle cx="120" cy="275" r="5"/><circle cx="470" cy="342" r="4.5"/><circle cx="820" cy="402" r="4.5"/><circle cx="120" cy="327" r="5"/><circle cx="470" cy="389" r="4.5"/><circle cx="820" cy="413" r="4.5"/></g>
                     <!-- e2 labels -->
                     <g font-size="14" font-weight="700">
-                      <text x="130" y="78" fill="#5eead4">q95 51</text>
-                      <text x="130" y="207" fill="#5eead4">32.67</text>
-                      <text x="130" y="270" fill="#f0c674">q95 24</text>
-                      <text x="130" y="321" fill="#f0c674">16.67</text>
+                      <text x="130" y="78" fill="#5eead4">q95 48</text>
+                      <text x="130" y="207" fill="#5eead4">33.35</text>
+                      <text x="130" y="270" fill="#f0c674">q95 23</text>
+                      <text x="130" y="321" fill="#f0c674">16.30</text>
                     </g>
                     <!-- e3 / e4 small values -->
                     <g font-size="12.5" fill="#a9b7cd">
                       <text x="478" y="382">8.16</text><text x="478" y="348" fill="#5eead4">q95 13</text>
-                      <text x="478" y="402">7.84</text><text x="478" y="333" fill="#f0c674">q95 14.5</text>
-                      <text x="828" y="397" fill="#a9b7cd" text-anchor="end">4.51 / 6</text>
+                      <text x="478" y="402">8.12</text><text x="478" y="333" fill="#f0c674">q95 13</text>
+                      <text x="828" y="397" fill="#a9b7cd" text-anchor="end">4.74 / 6</text>
                     </g>
                   </g>
                 </svg>
               </div>
-              <div class="caption">均衡策略 balanced · Seapunk · 每回合抽 5 张 · 每点 n=100 · 实线=均值，虚线=q95 · 来源 results/q1_curves.csv</div>
+              <div class="caption">均衡策略 balanced · Seapunk · 每回合抽 5 张 · 每点 n=1000 · 实线=均值，虚线=q95 · 来源 results/key1000/q1_curves_1000.csv</div>
             </div>
             <div class="stack">
               <div class="row" style="align-items:flex-end;gap:12px">
@@ -430,14 +430,14 @@
                 <div class="art-col"><img class="card-art sm" src="../assets/images/cards/card_twin_strike.png" alt="Twin Strike"><span class="name"><b>Twin Strike</b> · 1 费</span></div>
               </div>
               <div class="num-grid">
-                <div class="num-box"><div class="n">32.67</div><div class="l">Bash · 2 能量均值</div><div class="d">3 能量 8.16 → 4 能量 4.51</div></div>
-                <div class="num-box"><div class="n tealv">16.67</div><div class="l">Twin · 2 能量均值</div><div class="d">3 能量 7.84 → 4 能量 4.51</div></div>
+                <div class="num-box"><div class="n">33.35</div><div class="l">Bash · 2 能量均值</div><div class="d">3 能量 8.16 → 4 能量 4.74</div></div>
+                <div class="num-box"><div class="n tealv">16.30</div><div class="l">Twin · 2 能量均值</div><div class="d">3 能量 8.12 → 4 能量 4.74</div></div>
               </div>
-              <div class="quote sm">Bash 2→3 能量：<b>−24.51</b>；3→4：<b>−3.65</b><br>Twin 2→3 能量：<b>−8.83</b>；3→4：<b>−3.33</b></div>
-              <div class="pill gold">q95 · 2 能量：Bash 51 vs Twin 24</div>
+              <div class="quote sm">Bash 2→3 能量：<b>−25.19</b>；3→4：<b>−3.42</b><br>Twin 2→3 能量：<b>−8.18</b>；3→4：<b>−3.38</b></div>
+              <div class="pill gold">q95 · 2 能量：Bash 48 vs Twin 23</div>
             </div>
           </div>
-          <div class="source">来源：results/q1_curves.csv / summary.csv · 正式矩阵 · 预计算 · 固定牌组/敌人/策略下的非线性证据。</div>
+          <div class="source">来源：results/key1000/q1_curves_1000.csv / summary_1000.csv · 1000 seeds · 固定牌组/敌人/策略下的非线性证据。</div>
         </div>
       </article>
 
@@ -447,35 +447,35 @@
           <div class="slide-head">
             <div class="kicker">核心发现 1 · 控制组与敏感性</div>
             <h2>把 Bash 换成 Twin Strike，<em>差距在哪里？</em></h2>
-            <p class="lead">控制组不是“等强度卡牌”，只用于观察曲线形状与决策复杂度；每层 100 对种子。</p>
+            <p class="lead">控制组不是“等强度卡牌”，只用于观察曲线形状与决策复杂度；每层 1000 对种子。</p>
           </div>
           <div class="slide-body grid-2 wide-left" style="align-content:center">
             <div class="stack">
               <div class="img-frame"><img class="chart" src="../assets/charts/q1_contrast_balanced.svg" alt="Q1 控制组平衡策略"></div>
-              <div class="caption">均衡策略 · Twin − Bash 配对差（负值 = Twin 更低）· 95% CI · 来源 results/q1_deck_contrast.csv</div>
+              <div class="caption">均衡策略 · Twin − Bash 配对差（负值 = Twin 更低）· 95% CI · 来源 results/key1000/q1_deck_contrast_1000.csv</div>
             </div>
             <div class="stack">
               <div class="panel tight">
                 <h3><img class="ico" src="../assets/images/decor/icon_exclaim.png" alt="">2 能量时的配对差（Twin − Bash）</h3>
                 <div class="strip" style="grid-template-columns:repeat(3,1fr);margin-top:6px">
-                  <div class="st"><div class="k">draw 4</div><div class="v tealv">−13.24</div></div>
-                  <div class="st"><div class="k">draw 5</div><div class="v tealv">−16.00</div></div>
-                  <div class="st"><div class="k">draw 6</div><div class="v tealv">−21.57</div></div>
+                  <div class="st"><div class="k">draw 4</div><div class="v tealv">−13.15</div></div>
+                  <div class="st"><div class="k">draw 5</div><div class="v tealv">−17.05</div></div>
+                  <div class="st"><div class="k">draw 6</div><div class="v tealv">−21.14</div></div>
                 </div>
                 <p class="small muted" style="margin:8px 0 0">3 / 4 能量时差值接近 0（多数 ±2 内）。</p>
               </div>
               <div class="panel tight">
                 <h3><img class="ico" src="../assets/images/decor/icon_leaf.png" alt="">抽牌边际（balanced，3 能量）</h3>
-                <p class="muted" style="margin:0;font-size:15.5px">Bash draw 4→5 <b class="gold">−2.01</b>，5→6 <b class="gold">−1.01</b>；Twin −0.65（CI 含 0）、−1.86。<br><span class="faint">抽牌增量收益明显小于跨过 2→3 能量。</span></p>
+                <p class="muted" style="margin:0;font-size:15.5px">Bash draw 4→5 <b class="gold">−2.54</b>，5→6 <b class="gold">−1.26</b>；Twin −1.07、−2.01。<br><span class="faint">抽牌增量收益明显小于跨过 2→3 能量。</span></p>
               </div>
               <div class="panel tight">
                 <h3><img class="ico" src="../assets/images/decor/icon_star.png" alt="">策略敏感性与尾部</h3>
-                <p class="muted" style="margin:0;font-size:15.5px">Bash 2→3 能量：aggressive <b>−14.2</b> · defensive <b>−28.0</b> · balanced <b>−24.5</b>。<br>2 能量 q95：Bash 46–51 vs Twin 21–28（draw 4–6）。</p>
+                <p class="muted" style="margin:0;font-size:15.5px">Bash 2→3 能量：aggressive <b>−14.2</b> · defensive <b>−29.5</b> · balanced <b>−25.2</b>。<br>2 能量 q95：Bash 46–51 vs Twin 20–31（draw 4–6）。</p>
               </div>
             </div>
           </div>
           <div class="quote sm" style="margin-top:12px">不是“Bash 很弱”：2 费牌在 2 能量下的<strong>节奏 / 决策代价</strong>是非线性的；3 能量后差距消失。</div>
-          <div class="source">来源：results/q1_deck_contrast.csv、q1_marginal.csv、summary.csv。</div>
+          <div class="source">来源：results/key1000/q1_deck_contrast_1000.csv、q1_marginal_1000.csv、summary_1000.csv · 每层 1000 对。</div>
         </div>
       </article>
 
@@ -492,20 +492,20 @@
               <table class="tbl compact">
                 <thead><tr><th>实验</th><th>均值</th><th>q95</th><th>回合</th><th>观察</th></tr></thead>
                 <tbody>
-                  <tr><td><span class="with-img"><img src="../assets/images/relics/relic_burning_blood.png" alt="">Baseline</span></td><td>8.16</td><td>13</td><td>5.05</td><td class="mutedv">官方 E0015</td></tr>
-                  <tr><td><span class="with-img"><img src="../assets/images/decor/icon_orb.png" alt="">Free +1 Energy</span></td><td class="goldv">4.51</td><td class="goldv">6</td><td>3.23</td><td>+1 能量基准：−3.65 / −7</td></tr>
-                  <tr><td><span class="with-img"><img src="../assets/images/relics/relic_philosophers_stone.png" alt="">Philosopher's Stone</span></td><td>6.97</td><td>10</td><td>3.52</td><td>敌人 +1 力量：吃回约 67%</td></tr>
-                  <tr><td><span class="with-img"><img src="../assets/images/relics/relic_velvet_choker.png" alt="">Velvet Choker（旧牌组）</span></td><td>4.51</td><td>6</td><td>3.23</td><td>与 Free+1 逐 seed 相同</td></tr>
-                  <tr><td><span class="with-img"><span class="tag">Fasting</span></span></td><td>7.48</td><td class="rosev">19</td><td>5.93</td><td>−1 能量 +3/+3；尾部更差</td></tr>
-                  <tr><td><span class="with-img"><span class="tag">Fasting+</span></span></td><td class="tealv">3.95</td><td class="tealv">5</td><td>4.53</td><td>−1 能量 +4/+4；优于基线</td></tr>
+                  <tr><td><span class="with-img"><img src="../assets/images/relics/relic_burning_blood.png" alt="">Baseline</span></td><td>8.16</td><td>13</td><td>4.99</td><td class="mutedv">官方 E0015</td></tr>
+                  <tr><td><span class="with-img"><img src="../assets/images/decor/icon_orb.png" alt="">Free +1 Energy</span></td><td class="goldv">4.74</td><td class="goldv">6</td><td>3.19</td><td>+1 能量基准：−3.42 / −7</td></tr>
+                  <tr><td><span class="with-img"><img src="../assets/images/relics/relic_philosophers_stone.png" alt="">Philosopher's Stone</span></td><td>6.88</td><td>12</td><td>3.56</td><td>敌人 +1 力量：吃回约 63%</td></tr>
+                  <tr><td><span class="with-img"><img src="../assets/images/relics/relic_velvet_choker.png" alt="">Velvet Choker（旧牌组）</span></td><td>4.74</td><td>6</td><td>3.19</td><td>与 Free+1 逐 seed 相同</td></tr>
+                  <tr><td><span class="with-img"><span class="tag">Fasting</span></span></td><td>7.27</td><td class="rosev">15</td><td>5.89</td><td>−1 能量 +3/+3；尾部更差</td></tr>
+                  <tr><td><span class="with-img"><span class="tag">Fasting+</span></span></td><td class="tealv">4.04</td><td class="tealv">10</td><td>4.50</td><td>−1 能量 +4/+4；优于基线</td></tr>
                 </tbody>
               </table>
-              <p class="small faint" style="margin:8px 0 0">Fasting 为 StS1 / 自定义 modifier，不使用伪造的 StS2 官方图；100 seeds，balanced，Seapunk。</p>
+              <p class="small faint" style="margin:8px 0 0">Fasting 为 StS1 / 自定义 modifier，不使用伪造的 StS2 官方图；1000 seeds，balanced，Seapunk。</p>
             </div>
             <div class="stack">
               <div class="panel tight">
                 <h3><img class="ico" src="../assets/images/decor/icon_orb.png" alt="">加能量的基准</h3>
-                <p class="muted" style="margin:0;font-size:15.5px">白送 +1 能量：均值 <b class="gold">8.16 → 4.51</b>，q95 <b>13 → 6</b>。<br>Philosopher's Stone 的敌人力量把 3.65 的收益吃回 <b>2.46</b>；Fasting 用属性补回均值（7.48），但 <b class="rose">q95 19 vs 13</b>。</p>
+                <p class="muted" style="margin:0;font-size:15.5px">白送 +1 能量：均值 <b class="gold">8.16 → 4.74</b>，q95 <b>13 → 6</b>。<br>Philosopher's Stone 的敌人力量把 3.42 的收益吃回 <b>2.14</b>；Fasting 用属性补回均值（7.27），但 <b class="rose">q95 15 vs 13</b>。</p>
               </div>
               <div class="panel tight">
                 <h3><img class="ico" src="../assets/images/decor/icon_snake.png" alt="">“合模性”参考</h3>
@@ -519,7 +519,7 @@
               </div>
             </div>
           </div>
-          <div class="source">来源：docs/展示要点.md §4.1 · Live 探索性 100 seeds · 不进入 171 格正式矩阵。</div>
+          <div class="source">来源：results/key1000/relic_table_1000.csv · 1000 seeds · Seapunk · balanced。</div>
         </div>
       </article>
 
@@ -561,10 +561,10 @@
               </div>
             </div>
             <div class="panel tight" style="flex:0.75;display:flex;align-items:center">
-              <p class="small muted" style="margin:0">基础 3 能量 / 抽 5；<b class="gold">Free +1</b> 与 <b class="gold">Velvet Choker</b> 都 +1 能量；balanced、100 seeds。<br>Silent 初始对异鸟全部死亡（战损记 70）；对珊瑚 28.40 / 43。</p>
+              <p class="small muted" style="margin:0">基础 3 能量 / 抽 5；<b class="gold">Free +1</b> 与 <b class="gold">Velvet Choker</b> 都 +1 能量；balanced、1000 seeds。</p>
             </div>
           </div>
-          <div class="source">来源：docs/展示要点.md §4.1 · Live 扩展（20 卡 / 5 敌人）· 探索性 100 seeds。</div>
+          <div class="source">来源：results/key1000/relic_table_1000.csv · 扩展实验 1000 seeds · 异鸟 90 HP / 珊瑚 80 HP。</div>
           <img class="deco-float c" src="../assets/images/decor/icon_cards.png" alt="">
         </div>
       </article>
@@ -574,44 +574,77 @@
         <div class="slide-inner">
           <div class="slide-head">
             <div class="kicker">天鹅绒项圈对比实验 · 2/2</div>
-            <h2>同样的限制，代价可以从 <em>0 到 +9.63 HP</em></h2>
+            <h2>同样的限制，代价可以从 <em>0 到 +9.56 HP</em></h2>
           </div>
           <div class="slide-body grid-2 wide-left" style="align-content:center">
             <div class="panel">
               <div class="row" style="justify-content:space-between;margin-bottom:6px">
                 <h3 style="margin:0"><img class="relic-art" style="width:40px;height:40px;display:inline;vertical-align:middle" src="../assets/images/relics/relic_velvet_choker.png" alt=""> Velvet Choker 结果</h3>
-                <span class="tag">100 seeds · balanced</span>
+                <span class="tag">1000 seeds · balanced</span>
               </div>
               <table class="tbl">
                 <thead><tr><th>场景</th><th>Free +1 均值 / q95</th><th>Choker 均值 / q95</th><th>解读</th></tr></thead>
                 <tbody>
-                  <tr><td>卡组1 vs 异鸟</td><td>7.08 / 16.1</td><td>7.08 / 16.1</td><td class="mutedv">上限不触发</td></tr>
-                  <tr><td>卡组2 vs 异鸟</td><td>10.58 / 20</td><td class="rosev">20.21 / 31</td><td>均值 +9.63 · q95 +11</td></tr>
-                  <tr><td>卡组1 vs 珊瑚</td><td>3.98 / 13</td><td>3.98 / 13</td><td class="mutedv">上限不触发</td></tr>
-                  <tr><td>卡组2 vs 珊瑚</td><td>6.37 / 17.1</td><td class="rosev">8.98 / 17.1</td><td>代价方向一致</td></tr>
+                  <tr><td>卡组1 vs 异鸟</td><td>7.34 / 16</td><td>7.34 / 16</td><td class="mutedv">上限不触发</td></tr>
+                  <tr><td>卡组2 vs 异鸟</td><td>10.50 / 19</td><td class="rosev">20.06 / 32</td><td>均值 +9.56 · q95 +13</td></tr>
+                  <tr><td>卡组1 vs 珊瑚</td><td>4.00 / 13</td><td>4.00 / 13</td><td class="mutedv">上限不触发</td></tr>
+                  <tr><td>卡组2 vs 珊瑚</td><td>5.86 / 15</td><td class="rosev">9.07 / 19</td><td>代价方向一致</td></tr>
                 </tbody>
               </table>
               <div class="quote sm" style="margin-top:14px">卡组 2 的 Blade Dance+ 与 Cloak and Dagger+ 生成 <b>0 费 Shiv</b>，4 能量下单回合可超过 6 张——<b>Choker 的每回合最多 6 张上限被触发</b>。</div>
             </div>
             <div class="stack">
               <div class="num-grid">
-                <div class="num-box"><div class="n rosev">+9.63</div><div class="l">卡组2 vs 异鸟 · 均值差</div></div>
-                <div class="num-box"><div class="n rosev">+11</div><div class="l">q95 差（HP）</div></div>
+                <div class="num-box"><div class="n rosev">+9.56</div><div class="l">卡组2 vs 异鸟 · 均值差</div></div>
+                <div class="num-box"><div class="n rosev">+13</div><div class="l">q95 差（HP）</div></div>
               </div>
               <div class="panel tight">
                 <h3><img class="ico" src="../assets/images/decor/icon_snake.png" alt="">“合模性”的参考</h3>
-                <p class="muted" style="margin:0;font-size:15.5px">均值衡量预期提升；方差与尾部衡量不同联动下的波动边界。<br><b class="gold">同一个 +1 能量，在有的牌组代价为 0，在有的牌组变成 +9.63 均值。</b></p>
+                <p class="muted" style="margin:0;font-size:15.5px">均值衡量预期提升；方差与尾部衡量不同联动下的波动边界。<br><b class="gold">同一个 +1 能量，在有的牌组代价为 0，在有的牌组变成 +9.56 均值。</b></p>
               </div>
               <div class="row" style="justify-content:space-around;align-items:center;padding:4px 0">
                 <div class="art-col"><img class="enemy-art lg" src="../assets/images/enemies/enemy_byrdonis.png" alt=""><span class="name">异鸟 · 90 HP</span></div>
                 <div class="art-col"><img class="enemy-art lg" src="../assets/images/enemies/enemy_coral.png" alt=""><span class="name">珊瑚 · 80 HP</span></div>
               </div>
-              <p class="small faint" style="margin:0">展示情境差异，而不是给遗物一个跨情境的单一强度分；Live 探索性，不进入正式矩阵。</p>
+              <p class="small faint" style="margin:0">展示情境差异，而不是给遗物一个跨情境的单一强度分；扩展实验 1000 seeds（不进入原 171 格矩阵）。</p>
             </div>
           </div>
-          <div class="source">来源：docs/展示要点.md §4.1 · 预计算 Live 探索数据。</div>
+          <div class="source">来源：results/key1000/relic_table_1000.csv · 1000 seeds · 异鸟 90 HP / 珊瑚 80 HP。</div>
         </div>
       </article>
+
+      <!-- 11 多组线性插值 -->
+      <article class="slide" data-title="多组线性插值 · Choker vs 贤者之石">
+        <div class="slide-inner">
+          <div class="slide-head">
+            <div class="kicker">算法限度内的方案 · 多组线性插值</div>
+            <h2>把上下文变成一条设计轴：<em>多组实验，看响应曲线</em></h2>
+            <p class="lead">Silent 初始 + 3 个特殊牌位全部升级：M0=3×Dash+，M1=2×Dash+ + 1×Cloak+，M2=1×Dash+ + 2×Cloak+，M3=3×Cloak+；每组 1000 seeds。</p>
+          </div>
+          <div class="slide-body grid-2 wide-left" style="align-content:center">
+            <div class="stack">
+              <div class="img-frame"><img class="chart" src="../assets/charts/interp_choker.svg" alt="多组线性插值：Choker vs 贤者之石"></div>
+              <div class="caption">Δ = 使用遗物 − 无遗物（负值=改善）· 异鸟 90 HP · balanced · 每格 n=1000 · 误差线 95% Bootstrap CI · 来源 results/key1000/interp_choker_contrast.csv</div>
+            </div>
+            <div class="stack">
+              <table class="tbl compact">
+                <thead><tr><th>λ</th><th>ΔChoker</th><th>ΔPhilo</th><th>ΔC−ΔP</th><th>Var比</th></tr></thead>
+                <tbody>
+                  <tr><td>0</td><td>−7.42</td><td>−5.46</td><td>−1.96</td><td>0.91</td></tr>
+                  <tr><td>1/3</td><td>−6.76</td><td>−4.48</td><td>−2.29</td><td>0.89</td></tr>
+                  <tr><td>2/3</td><td>−6.89</td><td>−5.71</td><td>−1.18</td><td>1.13</td></tr>
+                  <tr><td>1</td><td class="rosev">−2.35</td><td>−7.22</td><td class="rosev">+4.87</td><td class="rosev">1.96</td></tr>
+                </tbody>
+              </table>
+              <div class="panel tight">
+                <p class="small muted" style="margin:0"><b class="gold">组成线性，但响应非线性：</b>Choker 在 λ=0–2/3 近似平台，λ=1 才恶化；端点线性插值预测 M1/M2 误差 <b>+1.03 / +2.85 HP</b>（R²=0.68）。<br><span class="faint">多组设计能发现阈值；线性插值只是一阶近似。Philo 方差稳定 ≈40，Choker 方差 39→78。</span></p>
+              </div>
+            </div>
+          </div>
+          <div class="source">来源：results/key1000/interp_choker_contrast.csv、interp_choker_linear_check.csv · 4 组 × 3 臂（无遗物 / Choker / Philo）× 1000 seeds = 12,000 场 · 异鸟 90 HP。</div>
+        </div>
+      </article>
+
 
       <!-- 11 Q5 mean -->
       <article class="slide" data-title="Q5 · 均值与策略依赖">
@@ -624,7 +657,7 @@
           <div class="slide-body grid-2 wide-left" style="align-content:center">
             <div class="stack">
               <div class="img-frame"><img class="chart" src="../assets/charts/q5_mean.svg" alt="Q5 均值热图"></div>
-              <div class="caption">Δ均值 = Defend − Shrug（HP）· 每层 n=100 对 · 来源 results/q5_upgrade.csv</div>
+              <div class="caption">Δ均值 = Defend − Shrug（HP）· 每层 n=1000 对 · 来源 results/key1000/q5_upgrade_1000.csv</div>
             </div>
             <div class="stack">
               <div class="row" style="align-items:flex-end;gap:12px;justify-content:center">
@@ -632,15 +665,15 @@
                 <div class="art-col"><img class="card-art" style="height:160px" src="../assets/images/cards/card_shrug_it_off_plus.png" alt="Shrug It Off+"><span class="name"><b>Shrug It Off+</b> · 8→11</span></div>
               </div>
               <div class="num-grid">
-                <div class="num-box"><div class="n">19 / 27</div><div class="l">Defend 均值更低（Shrug 8）</div></div>
-                <div class="num-box"><div class="n tealv">9 / 9</div><div class="l">defensive / balanced 都选 Defend</div></div>
+                <div class="num-box"><div class="n">18 / 27</div><div class="l">Defend 均值更低（Shrug 9）</div></div>
+                <div class="num-box"><div class="n tealv">9/9 · 8/9</div><div class="l">defensive / balanced 选 Defend</div></div>
                 <div class="num-box"><div class="n rosev">8 / 9</div><div class="l">aggressive 选 Shrug</div></div>
-                <div class="num-box"><div class="n" style="font-size:24px;color:var(--gold)">−1.41 / −1.71 / +0.63</div><div class="l">均值差：defensive / balanced / aggressive</div></div>
+                <div class="num-box"><div class="n" style="font-size:24px;color:var(--gold)">−1.08 / −1.45 / +0.62</div><div class="l">均值差：defensive / balanced / aggressive</div></div>
               </div>
-              <p class="small muted" style="margin:0">均值差多数只有 1–2 HP（overall 平均 −0.83），方向随策略变化。<br><span class="faint">均值只是第一个点；第二个点看方差与尾部。</span></p>
+              <p class="small muted" style="margin:0">均值差多数只有 1–2 HP（overall 平均 −0.64），方向随策略变化。<br><span class="faint">均值只是第一个点；第二个点看方差与尾部。</span></p>
             </div>
           </div>
-          <div class="source">来源：results/q5_upgrade.csv · 正式矩阵 54 格 = 27 个同 seed 配对层。</div>
+          <div class="source">来源：results/key1000/q5_upgrade_1000.csv · 54 格 = 27 个同 seed 配对层 · 每层 1000 对。</div>
         </div>
       </article>
 
@@ -656,13 +689,13 @@
               <table class="tbl compact">
                 <thead><tr><th>分层</th><th>Defend 方差更低</th><th>方差比 CI 显著<br>D/S/不显著</th><th>几何平均<br>方差比</th><th>均值差<br>D−S</th><th>q95 更低<br>D/S/相等</th></tr></thead>
                 <tbody>
-                  <tr><td>aggressive</td><td>4 / 9</td><td>2 / 2 / 5</td><td class="rosev">1.097</td><td class="rosev">+0.63</td><td>0 / 5 / 4</td></tr>
-                  <tr><td>defensive</td><td class="tealv">8 / 9</td><td>6 / 0 / 3</td><td class="tealv">0.630</td><td class="tealv">−1.41</td><td>7 / 1 / 1</td></tr>
-                  <tr><td>balanced</td><td>5 / 9</td><td>4 / 1 / 4</td><td>0.926</td><td>−1.71</td><td>7 / 1 / 1</td></tr>
-                  <tr><td><b>全部</b></td><td><b>17 / 27</b></td><td>12 / 3 / 12</td><td>0.861</td><td>−0.83</td><td>14 / 7 / 6</td></tr>
+                  <tr><td>aggressive</td><td>5 / 9</td><td>3 / 3 / 3</td><td>0.966</td><td class="rosev">+0.62</td><td>0 / 4 / 5</td></tr>
+                  <tr><td>defensive</td><td class="tealv">8 / 9</td><td>6 / 0 / 3</td><td class="tealv">0.800</td><td class="tealv">−1.08</td><td>6 / 1 / 2</td></tr>
+                  <tr><td>balanced</td><td>4 / 9</td><td>2 / 5 / 2</td><td>1.227</td><td>−1.45</td><td>4 / 2 / 3</td></tr>
+                  <tr><td><b>全部</b></td><td><b>17 / 27</b></td><td>11 / 8 / 8</td><td>0.982</td><td>−0.64</td><td>10 / 7 / 10</td></tr>
                 </tbody>
               </table>
-              <p class="small faint" style="margin:7px 0 0">方差比 = Var(Defend) / Var(Shrug)（&lt;1 = Defend 更稳）；中位方差比 0.794；P(loss&gt;10) 更低：Defend 14 / Shrug 8。100 seeds；方差比 CI 仅 15/27 显著。</p>
+              <p class="small faint" style="margin:7px 0 0">方差比 = Var(Defend) / Var(Shrug)（&lt;1 = Defend 更稳）；中位方差比 0.920；P(loss&gt;10) 更低：Defend 13 / Shrug 11。1000 seeds；方差比 CI 19/27 显著。</p>
               <div class="row" style="margin-top:10px;gap:10px;align-items:flex-end">
                 <div class="art-col"><img class="card-art xs" src="../assets/images/cards/card_defend_ironclad_plus.png" alt=""><span class="name">Defend+</span></div>
                 <div class="art-col"><img class="card-art xs" src="../assets/images/cards/card_shrug_it_off_plus.png" alt=""><span class="name">Shrug It Off+</span></div>
@@ -672,11 +705,11 @@
             <div class="stack">
               <div class="panel tight">
                 <h3><img class="ico" src="../assets/images/decor/icon_shield.png" alt="">例：方差差异很大</h3>
-                <p class="small muted" style="margin:0"><b class="gold">q5_def / seapunk / defensive</b><br>SD <b>1.68 vs 3.20</b>；方差比 <b class="teal">0.28</b>（CI [0.14, 0.49]）；q95 <b>4 vs 10</b>；均值差仅 <b>−1.87</b>。</p>
+                <p class="small muted" style="margin:0"><b class="gold">q5_def / seapunk / defensive</b><br>SD <b>2.28 vs 3.10</b>；方差比 <b class="teal">0.54</b>（CI [0.45, 0.64]）；q95 <b>7 vs 10</b>；均值差 <b>−1.42</b>。</p>
               </div>
               <div class="panel tight">
                 <h3><img class="ico" src="../assets/images/decor/icon_question.png" alt="">例：均值与方差相反</h3>
-                <p class="small muted" style="margin:0"><b class="gold">q5_atk / shrinker_beetle / balanced</b><br>均值差 <b>−2.53</b>（偏 Defend），但方差比 <b class="rose">1.80</b>（CI [1.31, 2.55]），q95 <b>10 vs 10</b>。</p>
+                <p class="small muted" style="margin:0"><b class="gold">q5_atk / shrinker_beetle / balanced</b><br>均值差 <b>−2.98</b>（偏 Defend），但方差比 <b class="rose">1.48</b>（CI [1.32, 1.67]），q95 <b>8 vs 10</b>。</p>
               </div>
               <div class="sem-row" style="grid-template-columns:1fr 1fr;margin-top:0">
                 <div class="sem"><b>均值</b><span>平均收益 / 期望</span></div>
@@ -687,7 +720,7 @@
               <p class="small" style="margin:0;color:var(--rose)"><b>不能声称“Defend 全面更强”。</b></p>
             </div>
           </div>
-          <div class="source">来源：q5_variance.csv、q5_variance_summary.csv（2026-12-19 补充分析）· 每层 100 对 · 1000 次配对 Bootstrap。</div>
+          <div class="source">来源：results/key1000/q5_variance_1000.csv、q5_variance_summary_1000.csv（2026-12-24 1000 seeds）· 每层 1000 对 · 1000 次配对 Bootstrap。</div>
         </div>
       </article>
 
@@ -821,7 +854,7 @@
             </div>
           </div>
           <div class="panel tight" style="margin-top:14px">
-            <p class="small muted" style="margin:0"><b class="gold">模型边界：</b>单战斗、固定敌人、无地图/药水/经济、仅初始遗物；正式胜率饱和；100 seeds 对尾部仍有抽样不确定性；模拟器存在保真偏差。<b class="rose">模型内的真值 ≠ 玩家体验的真值。</b></p>
+            <p class="small muted" style="margin:0"><b class="gold">两条依赖：</b>上下文依赖（Q1 能量悬崖 + Choker；多组线性插值只能显式化一维轴并给一阶近似）与玩家 AI 依赖（Q5 均值/方差/尾部随策略变化；3 种固定 AI 不代表真实玩家）。<b class="rose">模型内的真值 ≠ 玩家体验的真值。</b></p>
           </div>
           <div class="grid-4" style="margin-top:12px">
             <div class="feat"><h3 style="font-size:16px">更完整的内容</h3><p style="font-size:13.5px">全角色、牌组与遗物；多幕、商店、地图、金币与药水经济。</p></div>
@@ -830,7 +863,7 @@
             <div class="feat"><h3 style="font-size:16px">混合测试流程</h3><p style="font-size:13.5px">MC 筛选高风险改动；真人测试聚焦体验与风格。</p></div>
           </div>
           <div class="quote sm" style="margin-top:12px">蒙特卡洛是玩家测试的前置、补充和回归工具，不是替代品。</div>
-          <div class="source">来源：docs/展示要点.md §7 · 游戏图片仅作非商业课堂展示。</div>
+          <div class="source">来源：docs/报告脚本_给B统稿.md §6 · 1000 seeds 关键实验 · 游戏图片仅作非商业课堂展示。</div>
           <img class="deco-float c" src="../assets/images/decor/icon_search.png" alt="">
         </div>
       </article>
@@ -875,7 +908,7 @@
               <div class="tk">均值与方差/尾部两个点；策略依赖</div>
             </div>
           </div>
-          <div class="source">正式矩阵 171 格 × 100 seeds = 17,100 场 · 13 卡 / 3 敌人 / 3 策略 · 来源 results/。</div>
+          <div class="source">原正式矩阵 171 格 × 100 seeds = 17,100 场；关键实验 1000 seeds · 13 卡 / 3 敌人 / 3 策略 · 来源 results/。</div>
         </div>
       </article>
 
@@ -1048,7 +1081,7 @@
             <img class="relic-art lg" src="../assets/images/relics/relic_philosophers_stone.png" alt="">
           </div>
           <img class="deco-float a" src="../assets/images/decor/icon_star.png" alt="">
-          <div class="source" style="text-align:center">第 4 组：张佳铭 · 谢远方 · 上官嘉怡 · 余宣乐 · 数据：results_2026-12-14_official.csv（171×100）· 游戏图片 © Mega Crit，仅非商业课堂展示。</div>
+          <div class="source" style="text-align:center">第 4 组：张佳铭 · 谢远方 · 上官嘉怡 · 余宣乐 · 数据：results/key1000/（关键实验 1000 seeds）与 results_2026-12-14_official.csv（原 171×100）· 游戏图片 © Mega Crit，仅非商业课堂展示。</div>
         </div>
       </article>
 
