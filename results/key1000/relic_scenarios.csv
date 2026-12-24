@@ -1,0 +1,15 @@
+scenario_index,group,scenario_id,arm,deck_id,enemy_id,enemy_hp,policy
+1,relic_ironclad,relic_iron_baseline,baseline,ironclad_initial,seapunk,48,balanced
+2,relic_ironclad,relic_iron_free_energy,free_energy,ironclad_initial,seapunk,48,balanced
+3,relic_ironclad,relic_iron_philosophers_stone,philosophers_stone,ironclad_initial,seapunk,48,balanced
+4,relic_ironclad,relic_iron_fasting,fasting,ironclad_initial,seapunk,48,balanced
+5,relic_ironclad,relic_iron_fasting_plus,fasting_plus,ironclad_initial,seapunk,48,balanced
+6,relic_ironclad,relic_iron_choker_old,choker_old,ironclad_initial,seapunk,48,balanced
+7,choker_old,choker_a_free_byrdonis,free,choker_deck_a,byrdonis,90,balanced
+8,choker_old,choker_a_choker_byrdonis,choker,choker_deck_a,byrdonis,90,balanced
+9,choker_old,choker_a_free_coral,free,choker_deck_a,coral,80,balanced
+10,choker_old,choker_a_choker_coral,choker,choker_deck_a,coral,80,balanced
+11,choker_old,choker_b_free_byrdonis,free,choker_deck_b,byrdonis,90,balanced
+12,choker_old,choker_b_choker_byrdonis,choker,choker_deck_b,byrdonis,90,balanced
+13,choker_old,choker_b_free_coral,free,choker_deck_b,coral,80,balanced
+14,choker_old,choker_b_choker_coral,choker,choker_deck_b,coral,80,balanced

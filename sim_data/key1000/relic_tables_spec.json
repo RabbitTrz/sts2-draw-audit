@@ -1,0 +1,409 @@
+[
+  {
+    "scenario_id": "relic_iron_baseline",
+    "group": "relic_ironclad",
+    "arm": "baseline",
+    "character_id": "ironclad",
+    "deck_id": "ironclad_initial",
+    "enemy_id": "seapunk",
+    "enemy_hp": 48,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "relic_iron_free_energy",
+    "group": "relic_ironclad",
+    "arm": "free_energy",
+    "character_id": "ironclad",
+    "deck_id": "ironclad_initial",
+    "enemy_id": "seapunk",
+    "enemy_hp": 48,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": 1
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "relic_iron_philosophers_stone",
+    "group": "relic_ironclad",
+    "arm": "philosophers_stone",
+    "character_id": "ironclad",
+    "deck_id": "ironclad_initial",
+    "enemy_id": "seapunk",
+    "enemy_hp": 48,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": 1
+      },
+      {
+        "type": "enemy_strength",
+        "amount": 1
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "relic_iron_fasting",
+    "group": "relic_ironclad",
+    "arm": "fasting",
+    "character_id": "ironclad",
+    "deck_id": "ironclad_initial",
+    "enemy_id": "seapunk",
+    "enemy_hp": 48,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": -1
+      },
+      {
+        "type": "strength",
+        "amount": 3
+      },
+      {
+        "type": "dexterity",
+        "amount": 3
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "relic_iron_fasting_plus",
+    "group": "relic_ironclad",
+    "arm": "fasting_plus",
+    "character_id": "ironclad",
+    "deck_id": "ironclad_initial",
+    "enemy_id": "seapunk",
+    "enemy_hp": 48,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": -1
+      },
+      {
+        "type": "strength",
+        "amount": 4
+      },
+      {
+        "type": "dexterity",
+        "amount": 4
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "relic_iron_choker_old",
+    "group": "relic_ironclad",
+    "arm": "choker_old",
+    "character_id": "ironclad",
+    "deck_id": "ironclad_initial",
+    "enemy_id": "seapunk",
+    "enemy_hp": 48,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": 1
+      },
+      {
+        "type": "max_cards",
+        "amount": 6
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "choker_a_free_byrdonis",
+    "group": "choker_old",
+    "arm": "free",
+    "character_id": "silent",
+    "deck_id": "choker_deck_a",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "dash": 1,
+      "predator": 1,
+      "leg_sweep": 1
+    },
+    "upgrades": {},
+    "enemy_id": "byrdonis",
+    "enemy_hp": 90,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": 1
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "choker_a_choker_byrdonis",
+    "group": "choker_old",
+    "arm": "choker",
+    "character_id": "silent",
+    "deck_id": "choker_deck_a",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "dash": 1,
+      "predator": 1,
+      "leg_sweep": 1
+    },
+    "upgrades": {},
+    "enemy_id": "byrdonis",
+    "enemy_hp": 90,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": 1
+      },
+      {
+        "type": "max_cards",
+        "amount": 6
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "choker_a_free_coral",
+    "group": "choker_old",
+    "arm": "free",
+    "character_id": "silent",
+    "deck_id": "choker_deck_a",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "dash": 1,
+      "predator": 1,
+      "leg_sweep": 1
+    },
+    "upgrades": {},
+    "enemy_id": "coral",
+    "enemy_hp": 80,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": 1
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "choker_a_choker_coral",
+    "group": "choker_old",
+    "arm": "choker",
+    "character_id": "silent",
+    "deck_id": "choker_deck_a",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "dash": 1,
+      "predator": 1,
+      "leg_sweep": 1
+    },
+    "upgrades": {},
+    "enemy_id": "coral",
+    "enemy_hp": 80,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": 1
+      },
+      {
+        "type": "max_cards",
+        "amount": 6
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "choker_b_free_byrdonis",
+    "group": "choker_old",
+    "arm": "free",
+    "character_id": "silent",
+    "deck_id": "choker_deck_b",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "sucker_punch": 1,
+      "cloak_and_dagger": 1,
+      "blade_dance": 1
+    },
+    "upgrades": {
+      "cloak_and_dagger": 1,
+      "blade_dance": 1
+    },
+    "enemy_id": "byrdonis",
+    "enemy_hp": 90,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": 1
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "choker_b_choker_byrdonis",
+    "group": "choker_old",
+    "arm": "choker",
+    "character_id": "silent",
+    "deck_id": "choker_deck_b",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "sucker_punch": 1,
+      "cloak_and_dagger": 1,
+      "blade_dance": 1
+    },
+    "upgrades": {
+      "cloak_and_dagger": 1,
+      "blade_dance": 1
+    },
+    "enemy_id": "byrdonis",
+    "enemy_hp": 90,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": 1
+      },
+      {
+        "type": "max_cards",
+        "amount": 6
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "choker_b_free_coral",
+    "group": "choker_old",
+    "arm": "free",
+    "character_id": "silent",
+    "deck_id": "choker_deck_b",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "sucker_punch": 1,
+      "cloak_and_dagger": 1,
+      "blade_dance": 1
+    },
+    "upgrades": {
+      "cloak_and_dagger": 1,
+      "blade_dance": 1
+    },
+    "enemy_id": "coral",
+    "enemy_hp": 80,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": 1
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "choker_b_choker_coral",
+    "group": "choker_old",
+    "arm": "choker",
+    "character_id": "silent",
+    "deck_id": "choker_deck_b",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "sucker_punch": 1,
+      "cloak_and_dagger": 1,
+      "blade_dance": 1
+    },
+    "upgrades": {
+      "cloak_and_dagger": 1,
+      "blade_dance": 1
+    },
+    "enemy_id": "coral",
+    "enemy_hp": 80,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": 1
+      },
+      {
+        "type": "max_cards",
+        "amount": 6
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  }
+]

@@ -1,0 +1,15 @@
+group,scenario_id,arm,deck_id,enemy_id,enemy_hp,policy,n,hp_mean,hp_sd,hp_var,hp_q95,turns_mean,win_rate
+relic_ironclad,relic_iron_baseline,baseline,ironclad_initial,seapunk,48,balanced,1000,8.160000,2.793242,7.802202,13.000000,4.993000,1.000000
+relic_ironclad,relic_iron_free_energy,free_energy,ironclad_initial,seapunk,48,balanced,1000,4.738000,1.404752,1.973329,6.000000,3.188000,1.000000
+relic_ironclad,relic_iron_philosophers_stone,philosophers_stone,ironclad_initial,seapunk,48,balanced,1000,6.880000,2.728928,7.447047,12.000000,3.560000,1.000000
+relic_ironclad,relic_iron_fasting,fasting,ironclad_initial,seapunk,48,balanced,1000,7.267000,5.224462,27.295006,15.000000,5.892000,1.000000
+relic_ironclad,relic_iron_fasting_plus,fasting_plus,ironclad_initial,seapunk,48,balanced,1000,4.040000,2.529585,6.398799,10.000000,4.498000,1.000000
+relic_ironclad,relic_iron_choker_old,choker_old,ironclad_initial,seapunk,48,balanced,1000,4.738000,1.404752,1.973329,6.000000,3.188000,1.000000
+choker_old,choker_a_free_byrdonis,free,choker_deck_a,byrdonis,90,balanced,1000,7.344000,4.550645,20.708372,16.000000,6.406000,1.000000
+choker_old,choker_a_choker_byrdonis,choker,choker_deck_a,byrdonis,90,balanced,1000,7.344000,4.550645,20.708372,16.000000,6.406000,1.000000
+choker_old,choker_a_free_coral,free,choker_deck_a,coral,80,balanced,1000,4.004000,3.971115,15.769754,13.000000,5.642000,1.000000
+choker_old,choker_a_choker_coral,choker,choker_deck_a,coral,80,balanced,1000,4.004000,3.971115,15.769754,13.000000,5.642000,1.000000
+choker_old,choker_b_free_byrdonis,free,choker_deck_b,byrdonis,90,balanced,1000,10.495000,4.731634,22.388363,19.000000,5.687000,1.000000
+choker_old,choker_b_choker_byrdonis,choker,choker_deck_b,byrdonis,90,balanced,1000,20.055000,6.392248,40.860836,32.000000,6.398000,1.000000
+choker_old,choker_b_free_coral,free,choker_deck_b,coral,80,balanced,1000,5.856000,4.566193,20.850114,15.000000,5.503000,1.000000
+choker_old,choker_b_choker_coral,choker,choker_deck_b,coral,80,balanced,1000,9.065000,5.367456,28.809585,19.000000,5.656000,1.000000

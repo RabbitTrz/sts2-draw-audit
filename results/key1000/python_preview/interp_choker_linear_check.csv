@@ -1,0 +1,5 @@
+mix_index,mix_id,lambda_cloak,arm,actual_delta_mean,endpoint_linear_pred,error_pred_minus_actual
+1,interp_m1,0.333333,choker,-6.7600,-5.7303,1.0297
+1,interp_m1,0.333333,philo,-4.4750,-6.0480,-1.5730
+2,interp_m2,0.666667,choker,-6.8930,-4.0397,2.8533
+2,interp_m2,0.666667,philo,-5.7130,-6.6330,-0.9200

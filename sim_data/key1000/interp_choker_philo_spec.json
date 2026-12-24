@@ -1,0 +1,386 @@
+[
+  {
+    "scenario_id": "interp_m0_none",
+    "group": "interp",
+    "arm": "none",
+    "character_id": "silent",
+    "deck_id": "interp_m0",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "dash": 3
+    },
+    "upgrades": {
+      "dash": 3
+    },
+    "enemy_id": "byrdonis",
+    "enemy_hp": 90,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "interp_m0_choker",
+    "group": "interp",
+    "arm": "choker",
+    "character_id": "silent",
+    "deck_id": "interp_m0",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "dash": 3
+    },
+    "upgrades": {
+      "dash": 3
+    },
+    "enemy_id": "byrdonis",
+    "enemy_hp": 90,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": 1
+      },
+      {
+        "type": "max_cards",
+        "amount": 6
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "interp_m0_philo",
+    "group": "interp",
+    "arm": "philo",
+    "character_id": "silent",
+    "deck_id": "interp_m0",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "dash": 3
+    },
+    "upgrades": {
+      "dash": 3
+    },
+    "enemy_id": "byrdonis",
+    "enemy_hp": 90,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": 1
+      },
+      {
+        "type": "enemy_strength",
+        "amount": 1
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "interp_m1_none",
+    "group": "interp",
+    "arm": "none",
+    "character_id": "silent",
+    "deck_id": "interp_m1",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "dash": 2,
+      "cloak_and_dagger": 1
+    },
+    "upgrades": {
+      "dash": 2,
+      "cloak_and_dagger": 1
+    },
+    "enemy_id": "byrdonis",
+    "enemy_hp": 90,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "interp_m1_choker",
+    "group": "interp",
+    "arm": "choker",
+    "character_id": "silent",
+    "deck_id": "interp_m1",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "dash": 2,
+      "cloak_and_dagger": 1
+    },
+    "upgrades": {
+      "dash": 2,
+      "cloak_and_dagger": 1
+    },
+    "enemy_id": "byrdonis",
+    "enemy_hp": 90,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": 1
+      },
+      {
+        "type": "max_cards",
+        "amount": 6
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "interp_m1_philo",
+    "group": "interp",
+    "arm": "philo",
+    "character_id": "silent",
+    "deck_id": "interp_m1",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "dash": 2,
+      "cloak_and_dagger": 1
+    },
+    "upgrades": {
+      "dash": 2,
+      "cloak_and_dagger": 1
+    },
+    "enemy_id": "byrdonis",
+    "enemy_hp": 90,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": 1
+      },
+      {
+        "type": "enemy_strength",
+        "amount": 1
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "interp_m2_none",
+    "group": "interp",
+    "arm": "none",
+    "character_id": "silent",
+    "deck_id": "interp_m2",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "dash": 1,
+      "cloak_and_dagger": 2
+    },
+    "upgrades": {
+      "dash": 1,
+      "cloak_and_dagger": 2
+    },
+    "enemy_id": "byrdonis",
+    "enemy_hp": 90,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "interp_m2_choker",
+    "group": "interp",
+    "arm": "choker",
+    "character_id": "silent",
+    "deck_id": "interp_m2",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "dash": 1,
+      "cloak_and_dagger": 2
+    },
+    "upgrades": {
+      "dash": 1,
+      "cloak_and_dagger": 2
+    },
+    "enemy_id": "byrdonis",
+    "enemy_hp": 90,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": 1
+      },
+      {
+        "type": "max_cards",
+        "amount": 6
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "interp_m2_philo",
+    "group": "interp",
+    "arm": "philo",
+    "character_id": "silent",
+    "deck_id": "interp_m2",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "dash": 1,
+      "cloak_and_dagger": 2
+    },
+    "upgrades": {
+      "dash": 1,
+      "cloak_and_dagger": 2
+    },
+    "enemy_id": "byrdonis",
+    "enemy_hp": 90,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": 1
+      },
+      {
+        "type": "enemy_strength",
+        "amount": 1
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "interp_m3_none",
+    "group": "interp",
+    "arm": "none",
+    "character_id": "silent",
+    "deck_id": "interp_m3",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "cloak_and_dagger": 3
+    },
+    "upgrades": {
+      "cloak_and_dagger": 3
+    },
+    "enemy_id": "byrdonis",
+    "enemy_hp": 90,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "interp_m3_choker",
+    "group": "interp",
+    "arm": "choker",
+    "character_id": "silent",
+    "deck_id": "interp_m3",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "cloak_and_dagger": 3
+    },
+    "upgrades": {
+      "cloak_and_dagger": 3
+    },
+    "enemy_id": "byrdonis",
+    "enemy_hp": 90,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": 1
+      },
+      {
+        "type": "max_cards",
+        "amount": 6
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  },
+  {
+    "scenario_id": "interp_m3_philo",
+    "group": "interp",
+    "arm": "philo",
+    "character_id": "silent",
+    "deck_id": "interp_m3",
+    "deck": {
+      "strike_silent": 5,
+      "defend_silent": 5,
+      "neutralize": 1,
+      "survivor": 1,
+      "cloak_and_dagger": 3
+    },
+    "upgrades": {
+      "cloak_and_dagger": 3
+    },
+    "enemy_id": "byrdonis",
+    "enemy_hp": 90,
+    "policy": "balanced",
+    "energy": 3,
+    "draw": 5,
+    "modifiers": [
+      {
+        "type": "energy",
+        "amount": 1
+      },
+      {
+        "type": "enemy_strength",
+        "amount": 1
+      }
+    ],
+    "seeds": 1000,
+    "seed_start": 0
+  }
+]

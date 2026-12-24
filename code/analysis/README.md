@@ -74,3 +74,27 @@ C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_ddl2_fdr.m
 - 同种子重跑/重算应一致；Bootstrap 使用固定 `rng(20261214)` 和固定重采样索引 `IDX`。
 - `summary.csv` 的 `first_draw_rate`/`first_play_mean` 仅 Q4 有值；非 Q4 留空。
 - 胜率在官方矩阵中饱和（全胜），主分析看 `combat_hp_loss`/`hp_loss_pct`/`q95`/`turns`。
+
+
+---
+
+## 1000-seed 关键实验（2026-12-24 补充）
+
+关键实验重跑为 1000 seeds，数据在 `sim_data/key1000/`；正式统计仍由北太天元完成，输出在 `results/key1000/`。
+
+在 `code/analysis/` 下运行：
+
+```bash
+python prepare_key1000_input.py
+python prepare_key1000_custom_input.py
+C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_summary_1000.m
+C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q1_1000.m
+C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q5_1000.m
+C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_q5_variance_1000.m
+C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_interp_1000.m
+C:/baltamatica/lib/baltamaticaCLI.exe -ce -m run_relic_1000.m
+```
+
+- 新插值程序数据来自 `sim_data/key1000/interp_choker_philo_spec.json`、`results_interp_1000.csv`；旧遗物表来自 `relic_tables_spec.json`、`results_relic_1000.csv`。
+- Python 脚本 `analyze_key1000.py`、`analyze_interp_relic.py` 只作快速核对/预览（预览输出在 `results/key1000/python_preview/`）；绘图脚本 `plot_report_figures.py`、`plot_interp_choker.py` 读取北太天元正式输出。
+- Q2/Q3a/Q3b/Q4 仍使用原 100-seed 数据和原脚本，不在此次 1000-seed 流程中。

@@ -201,6 +201,12 @@ public static class Program
 
         Dictionary<string, EnemySpec> enemies = LoadEnemies(Path.Combine(dataDir, "enemies.csv"));
         Dictionary<string, IReadOnlyList<Type>> decks = LoadDecks(Path.Combine(dataDir, "decks.csv"));
+        if (args.Contains("--custom", StringComparer.OrdinalIgnoreCase))
+        {
+            string customSpec = arg(args, "--custom", "");
+            string customOut = arg(args, "--out", "custom_results.csv");
+            return await CustomRunner.RunAsync(customSpec, customOut, maxTurns);
+        }
         if (args.Contains("--serve", StringComparer.OrdinalIgnoreCase))
         {
             return await DemoServer.RunAsync(args, maxTurns);
