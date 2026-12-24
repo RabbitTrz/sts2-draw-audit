@@ -18,3 +18,7 @@ tmp/
 
 # 正式运行日志属于交付物，需要提交
 !sim_data/final/run_log.txt
+
+# Local build output / raw original image sources (not committed)
+code/SimRunner/publish/
+code/presentation/assets/img/

@@ -1,0 +1,453 @@
+{
+  "note": "English-named copies for the slides deck; originals remain in assets/img/",
+  "images": {
+    "necessity/DM_20261222144643_001.png": {
+      "file": "cards/card_strike_ironclad.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/DM_20261222144645_001.png": {
+      "file": "cards/card_bash.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/DM_20261222144646_001.png": {
+      "file": "cards/card_defend_ironclad.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/DM_20261222144647_001.png": {
+      "file": "cards/card_twin_strike.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/DM_20261222144657_001.png": {
+      "file": "cards/card_setup_strike.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/DM_20261222144755_001.png": {
+      "file": "cards/card_shrug_it_off.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/DM_20261222144758_001.png": {
+      "file": "cards/card_dismantle.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/DM_20261222145217_001.png": {
+      "file": "cards/card_neutralize.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/DM_20261222145218_001.png": {
+      "file": "cards/card_strike_silent.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/DM_20261222145219_001.png": {
+      "file": "cards/card_defend_silent.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/DM_20261222145220_001.png": {
+      "file": "cards/card_survivor.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/DM_20261222145231_001.png": {
+      "file": "cards/card_sucker_punch.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/DM_20261222145234_001.png": {
+      "file": "cards/card_predator.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/DM_20261222145343_001.png": {
+      "file": "cards/card_anticipate.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/DM_20261222145345_001.png": {
+      "file": "cards/card_blade_dance.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/DM_20261222145346_001.png": {
+      "file": "cards/card_cloak_and_dagger.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/DM_20261222145439_001.png": {
+      "file": "cards/card_flechettes.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/DM_20261222145512_001.png": {
+      "file": "cards/card_dash.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/DM_20261222145623_001.png": {
+      "file": "cards/card_leg_sweep.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/DM_20261222145822_001.png": {
+      "file": "cards/card_shiv.png",
+      "size": [
+        401,
+        500
+      ]
+    },
+    "necessity/ironclad.png": {
+      "file": "characters/character_ironclad.png",
+      "size": [
+        120,
+        177
+      ]
+    },
+    "necessity/silent.png": {
+      "file": "characters/character_silent.png",
+      "size": [
+        120,
+        177
+      ]
+    },
+    "necessity/卡牌_刀刃之舞+.png": {
+      "file": "cards/card_blade_dance_plus.png",
+      "size": [
+        487,
+        640
+      ]
+    },
+    "necessity/卡牌_斗篷与匕首+.png": {
+      "file": "cards/card_cloak_and_dagger_plus.png",
+      "size": [
+        487,
+        640
+      ]
+    },
+    "necessity/卡牌_耸肩无视+.png": {
+      "file": "cards/card_shrug_it_off_plus.png",
+      "size": [
+        487,
+        640
+      ]
+    },
+    "necessity/卡牌_防御+.png": {
+      "file": "cards/card_defend_ironclad_plus.png",
+      "size": [
+        487,
+        640
+      ]
+    },
+    "necessity/天鹅绒项圈.png": {
+      "file": "relics/relic_velvet_choker.png",
+      "size": [
+        96,
+        96
+      ]
+    },
+    "necessity/小啃兽.png": {
+      "file": "enemies/enemy_nibbit.png",
+      "size": [
+        128,
+        76
+      ]
+    },
+    "necessity/异鸟.png": {
+      "file": "enemies/enemy_byrdonis.png",
+      "size": [
+        128,
+        94
+      ]
+    },
+    "necessity/海洋混混.png": {
+      "file": "enemies/enemy_seapunk.png",
+      "size": [
+        128,
+        134
+      ]
+    },
+    "necessity/添水.png": {
+      "file": "relics/relic_sozu.png",
+      "size": [
+        96,
+        96
+      ]
+    },
+    "necessity/灵体外质.png": {
+      "file": "relics/relic_ectoplasm.png",
+      "size": [
+        96,
+        96
+      ]
+    },
+    "necessity/燃烧之血.png": {
+      "file": "relics/relic_burning_blood.png",
+      "size": [
+        96,
+        96
+      ]
+    },
+    "necessity/珊瑚.png": {
+      "file": "enemies/enemy_coral.png",
+      "size": [
+        128,
+        196
+      ]
+    },
+    "necessity/缩小甲虫.png": {
+      "file": "enemies/enemy_shrinker_beetle.png",
+      "size": [
+        128,
+        95
+      ]
+    },
+    "necessity/蛇之戒指.png": {
+      "file": "relics/relic_ring_of_the_snake.png",
+      "size": [
+        96,
+        96
+      ]
+    },
+    "necessity/贤者之石.png": {
+      "file": "relics/relic_philosophers_stone.png",
+      "size": [
+        96,
+        96
+      ]
+    },
+    "necessity/background.jpg": {
+      "file": "bg/background.jpg",
+      "size": [
+        3840,
+        2160
+      ]
+    },
+    "decoration/frame/DM_20261222144230_001.png": {
+      "file": "decor/deco_frame_banner.png",
+      "size": [
+        186,
+        72
+      ]
+    },
+    "decoration/frame/DM_20261222144231_001.png": {
+      "file": "decor/deco_frame_panel.png",
+      "size": [
+        515,
+        181
+      ]
+    },
+    "decoration/icon/DM_20261222144105_001.png": {
+      "file": "decor/icon_question.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    "decoration/icon/DM_20261222144106_001.png": {
+      "file": "decor/icon_exclaim.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    "decoration/icon/DM_20261222144107_001 (1).png": {
+      "file": "decor/icon_book.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    "decoration/icon/DM_20261222144107_001.png": {
+      "file": "decor/icon_key.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    "decoration/icon/DM_20261222144108_001.png": {
+      "file": "decor/icon_scroll.png",
+      "size": [
+        32,
+        29
+      ]
+    },
+    "decoration/icon/DM_20261222144110_001.png": {
+      "file": "decor/icon_emblem.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    "decoration/icon/DM_20261222144112_001.png": {
+      "file": "decor/icon_orb.png",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "decoration/icon/DM_20261222144116_001.png": {
+      "file": "decor/icon_coin.png",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "decoration/icon/DM_20261222144117_001.png": {
+      "file": "decor/icon_snake.png",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "decoration/icon/DM_20261222144118_001.png": {
+      "file": "decor/icon_quill.png",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "decoration/icon/DM_20261222144119_001.png": {
+      "file": "decor/icon_card_green.png",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "decoration/icon/DM_20261222144123_001.png": {
+      "file": "decor/icon_cards.png",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "decoration/icon/DM_20261222144125_001.png": {
+      "file": "decor/icon_shield.png",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "decoration/icon/DM_20261222144130_001.png": {
+      "file": "decor/icon_skull.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    "decoration/icon/DM_20261222144131_001.png": {
+      "file": "decor/icon_ember.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    "decoration/icon/DM_20261222144132_001.png": {
+      "file": "decor/icon_chest.png",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "decoration/icon/DM_20261222144139_001.png": {
+      "file": "decor/icon_leaf.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    "decoration/icon/DM_20261222144141_001.png": {
+      "file": "decor/icon_star.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    "decoration/icon/DM_20261222144146_001.png": {
+      "file": "decor/icon_person.png",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "decoration/icon/DM_20261222144153_001.png": {
+      "file": "decor/icon_search.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    "decoration/icon/DM_20261222144242_001.png": {
+      "file": "decor/icon_check.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "necessity/Slay the Spire 2 2026_12_23 16_12_06.png": {
+      "file": "screenshots/game_combat.png",
+      "size": [
+        1600,
+        900
+      ]
+    },
+    "decoration/卡牌_闪亮登场.png": {
+      "file": "cards/card_flashy_entrance.png",
+      "size": [
+        487,
+        640
+      ]
+    },
+    "decoration/卡牌_华丽收场.png": {
+      "file": "cards/card_grand_finale.png",
+      "size": [
+        487,
+        640
+      ]
+    }
+  }
+}

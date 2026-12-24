@@ -1,6 +1,8 @@
 # sts2-draw-audit
 
-《杀戮尖塔 2》抽牌系统设计审计：单战斗高保真模拟 + 蒙特卡洛 + 设计参数分析。
+**游戏数值设计中的蒙特卡洛方法——以《杀戮尖塔 2》为例**
+
+单战斗高保真模拟 + 蒙特卡洛 + 设计参数分析。
 
 - 组长：张佳铭
 - 组员：谢远方、上官嘉怡、余宣乐
@@ -8,7 +10,7 @@
 - 游戏基线：Slay the Spire 2 v0.114.0
 - 模拟器：`iRyougi/sts2-sim`（MIT，C#/.NET 9），以 git submodule 固定在 `vendor/sts2-sim`
 
-> 本仓库不包含任何游戏本体文件或美术资源。`sts2-sim` 是非官方模拟器，存在已知保真偏差；我们的结论是“设计代理”，不声称与客户端逐位一致。
+> 除课程展示所用的少量卡牌、遗物与战斗截图素材（版权归 Mega Crit，仅课程非商业展示使用）外，本仓库不包含游戏本体文件或美术资源。`sts2-sim` 是非官方模拟器，存在已知保真偏差；我们的结论是“设计代理”，不声称与客户端逐位一致。
 
 ## 目录
 
@@ -106,7 +108,7 @@ C# SimRunner（code/SimRunner）
 
 - 正式 full run 可以由一台机器跑，也可以按 question 分片跑；任何机器只要同一 `sts2-sim` commit、.NET 9、同一 seed 集即可。每片记录 `versions.md`/`run_tag`，合并后核对行数与重叠 seed。
 - CSV 使用 ASCII 表头，不要写 `#` 注释行（北太天元 `readtable` 会读错）。
-- 同种子重跑必须逐字节一致；种子集固定为 `S00000`–`S00099`。
+- 同种子重跑必须逐字节一致；原正式矩阵种子集为 `S00000`–`S00099`，关键实验已扩展到 1000 seeds（`S00000`–`S00999`，见 `results/key1000/README.md`）。
 - 不要提交 `bin/`、`obj/`、大日志；`results.csv`/`summary.csv` 可以提交。
 
 ### 多机/分片跑法（可选）
@@ -126,6 +128,8 @@ C# SimRunner（code/SimRunner）
 
 ## 文档
 
+- `docs/报告脚本_给B统稿.md`、`docs/需求文档_B_统稿.md`、`docs/视频脚本.md`（报告脚本、统稿需求、视频脚本）
+- `results/analysis_report_draft.md`、`results/key1000/README.md`（数据分析完整正文与 1000-seed 北太天元口径）
 - `docs/选题说明_第4组_抽牌系统.md`
 - `docs/实验技术决策.md`
 - `docs/全实验方案.md`

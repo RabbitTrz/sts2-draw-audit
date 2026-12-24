@@ -1,93 +1,134 @@
-# 结果与分析草稿（DDL1 基础内容）
+# 游戏数值设计中的蒙特卡洛方法——以《杀戮尖塔 2》为例
 
-数据：`sim_data/final/results_2026-12-14_official.csv`（171 格 × 100 seeds = 17,100 场）。
-本文件是 B 的 DDL1 结果章节初稿，供组长/B 统稿/展示使用；数字均来自 `results/` 下的 CSV。
+## 数据分析部分正文（B 交付稿，2026-12-24 更新）
 
-## 0. 一句话
+> 说明：本稿取代此前 100-seed 版本的 `analysis_report_draft.md`。关键实验（Q1、Q5、旧遗物/Choker 表、新插值实验）全部使用 1000 seeds；统计输出由北太天元脚本 `code/analysis/run_summary_1000.m`、`run_q1_1000.m`、`run_q5_1000.m`、`run_q5_variance_1000.m`、`run_interp_1000.m`、`run_relic_1000.m` 生成，结果在 `results/key1000/`。Q2、Q3a、Q3b、Q4 与 DDL2 仍为原 100-seed 补充实验，文中单独标注。图表路径：`figures/report/`。
 
-所有格子胜率饱和（17,100 场全胜、无死亡/超时），因此主分析指标是战损（combat_hp_loss / hp_loss_pct）、q95、回合数与 Q4 的首抽/首打回合；胜率只能说明“当前配置下没有失败”，不能作为平衡区分。
+---
 
-## 1. 数据与质检
+### 1. 数据、验证与统计口径
 
-- 171 格 / 17,100 行 / 100 seeds；无重复、无缺失；Q4 `tracked_card_discarded=0`；Q5 2,700 对完整。
-- `win=1` 全 17,100 场；`death=0`；`timeout=0`；最低剩余 HP 13。
-- 详见 `data_qa.md`。
+关键实验的原始数据为 `sim_data/key1000/`。Q1 覆盖 2 种牌组、3 种能量、3 种抽牌数、3 种策略（共 54 格），每格 1000 个种子；Q5 覆盖 3 种牌组、3 个敌人、3 种策略、2 种升级变体（共 54 格），每格 1000 个种子；旧遗物/Choker 对照表共 14 个场景；新插入的多组线性插值实验为 4 种牌组混合比例 × 3 种遗物条件 × 异鸟（90 HP），每格 1000 个种子，共 12,000 场。所有关键实验共约 13.4 万场单战斗，全部获胜、无死亡或超时，因此主指标为战斗内战损 `combat_hp_loss`；胜率在正式环境中饱和，不作为区分指标。所有 1000-seed 关键实验均使用 `S00000`–`S00999`，A/B/对照条件在同一 seed 下配对。
 
-## 2. Q1 参数弹性
+可信度验证包括三层。其一是模拟器自检：11 组 self-test 全部通过，1,000 行 replay 与逐行结果完全一致。其二是与官方基线对齐：1000-seed 重跑的前 100 个种子（`S00000`–`S00099`）与官方 100-seed 结果逐行一致，Q1 与 Q5 各核对 5,400 行，零差异；新插值实验使用的自定义运行路径在 Ironclad baseline 前 100 seeds 上同样与 E0015 逐行一致。其三是统计口径：均值给出 95% Bootstrap 置信区间；分位数用 Bootstrap 估计；配对比较使用同一批种子的差值 $\Delta_s=L_A(s)-L_B(s)$，报告均值与 95% CI；方差比较使用配对 Bootstrap 方差比 CI；多重比较以效应量与 CI 为主。1000-seed 正式统计由北太天元完成，Python 仅负责把 CSV 编码为数值矩阵和做 QA 核对。
 
-Balanced 下 `combat_hp_loss` 均值：
+下文依次报告：实验一（能量、遗物与上下文依赖）、算法内的多组线性插值方案、实验二（升级选择与玩家 AI 依赖）、其余补充实验，以及局限与结论。
 
-| deck | energy=2 | energy=3 | energy=4 |
+---
+
+### 2. 实验一：能量、遗物与上下文依赖
+
+#### 2.1 能量悬崖与控制组
+
+实验使用 Ironclad 牌组，主场景为 Balanced 策略、Seapunk（48 HP）、每回合抽 5 张；牌组 `q1_bash` 为 5 张 Strike、4 张 Defend、1 张 Bash，`q1_twin` 将 Bash 替换为 TwinStrike。图 `fig_q1_energy_context` 给出 1000 seeds 下的能量曲线与控制组配对差。
+
+Balanced、Seapunk、抽 5 时，三档能量的平均战损、q95 与平均回合如下：
+
+| 每回合能量 | Bash 均值 / q95 / 回合 | TwinStrike 均值 / q95 / 回合 |
+|---:|---:|---:|
+| 2 | 33.35 / 48 / 11.19 | 16.30 / 23 / 7.99 |
+| 3 | 8.16 / 13 / 4.99 | 8.12 / 13 / 4.94 |
+| 4 | 4.74 / 6 / 3.19 | 4.74 / 6 / 3.19 |
+
+从 2 能量升到 3 能量，Bash 的平均战损下降 25.19，TwinStrike 下降 8.18；而从 3 能量升到 4 能量只再下降 3.42 与 3.38。2→3 是一段明显的悬崖：低能量时战斗被拖长（Bash 平均 11.19 回合），手牌费用无法有效打空，战损和尾部 q95 同时抬升；3 能量之后卡牌节奏变得可行，4 能量的边际收益迅速变小。策略敏感性同样一致：在抽 5 时，Bash 的 2→3 能量收益在 aggressive 下为 −14.16，在 balanced 下为 −25.19，在 defensive 下为 −29.45；方向一致，幅度依赖玩家策略，这一点也会在实验二中再次出现。
+
+控制组比较 TwinStrike − Bash 的配对战损差（同 seed 配对，负值表示 TwinStrike 战损更低）。在 Balanced 下，2 能量、抽 4/5/6 时差值分别为 −13.15（95% CI [−13.66, −12.61]）、−17.05（[−17.64, −16.53]）与 −21.14（[−21.73, −20.64]），均显著为负；到 3 能量、抽 5 时差值为 −0.04（[−0.21, 0.14]），4 能量时接近 0（−0.003，[−0.007, 0.000]）。这说明差距不能简单归因为“Bash 弱”：在 2 能量下，2 费牌的节奏与选择机会成本被放大；当能量充足到足以打空手牌时，两张牌的平均表现接近。抽牌的边际效应也远小于能量：3 能量、Balanced、Bash 在抽 4/5/6 下的均值为 10.70/8.16/6.90（4→5 变化 −2.54，5→6 变化 −1.26）。
+
+#### 2.2 加费遗物与天鹅绒项圈
+
+能量作用的强非线性引出一个直接的设计问题：游戏中“+1 能量”通常必须搭配负面效果。我们以 Ironclad 初始牌组（E0015 基线：Seapunk，Balanced，3 能量/抽 5）为对象，用修正器复刻遗物效果，跑 1000 seeds，结果如下：
+
+| 设置 | 均值 | q95 | 回合 |
 |---|---:|---:|---:|
-| q1_bash | 34.02 | 8.49 | 4.53 |
-| q1_twin | 17.08 | 7.44 | 4.43 |
+| Baseline | 8.16 | 13 | 4.99 |
+| Free +1 Energy | 4.74 | 6 | 3.19 |
+| Philosopher's Stone（+1 能量，敌人 +1 力量） | 6.88 | 12 | 3.56 |
+| Velvet Choker（旧牌组） | 4.74 | 6 | 3.19 |
 
-- **能量 2→3 是悬崖**：Bash 从 34.02 降到 8.49，TwinStrike 从 17.08 降到 7.44；3→4 的边际收益明显变小（Bash 8.49→4.53，Twin 7.44→4.43）。
-- **2 费 Bash vs 1 费 TwinStrike 控制组**：Balanced、energy=2 时，同 energy/draw 下 `Twin − Bash` 的配对差值约为 −13.2 / −16.0 / −21.6（draw=4/5/6），TwinStrike 显著更低战损；energy=3/4 时差值接近 0（大多在 ±2 内）。说明低能量下 2 费牌的决策/节奏代价很大，高能量下差距缩小。
-- `q1_marginal.csv`：+1 能量、+1 抽牌的配对差值及 CI；`q1_deck_contrast.csv`：Bash vs Twin 的全部 energy×draw×policy 差值；`q1_curves.csv`：54 格曲线。
+Free +1 给出 +1 能量的收益基准：均值从 8.16 降到 4.74，收益为 3.42。Philosopher's Stone 的敌人 +1 力量把收益吃回约 2.14（约 63% 的基准收益），最终均值 6.88、q95 12 仍优于基线。Velvet Choker 在旧 Ironclad 牌组上与 Free +1 逐项相同（4.74/6/3.19）：该牌组每回合出牌数本来就少，6 张上限从不触发，因此这项“负面效果”在该上下文下的代价为 0。
 
-## 3. Q2 Silent ± 一对打防
+同一遗物在不同牌组上的差异更加直接。用旧 Silent 卡组 1（Silent 初始 + Dash + Predator + Leg Sweep，未升级）与卡组 2（Silent 初始 + Sucker Punch + Cloak and Dagger+ + Blade Dance+，小刀组件）分别对异鸟（90 HP）与珊瑚（80 HP）做 Free +1 与 Choker 的对照（1000 seeds）：
 
-同 seed 配对 `combat_hp_loss` 差值（负 = 比 base 战损更低）：
+- 卡组 1 对异鸟：Free +1 与 Choker 均为 7.34/16；对珊瑚均为 4.00/13；上限不触发，代价为 0。
+- 卡组 2 对异鸟：Free +1 为 10.50/19，Choker 为 20.06/32（均值 +9.56、q95 +13）；对珊瑚：5.86/15 → 9.07/19。
 
-| policy | plus − base | minus − base |
-|---|---:|---:|
-| aggressive | +0.78 [−0.15, +1.64] | −1.91 [−2.86, −0.99] |
-| defensive | +0.50 [−0.28, +1.22] | −0.46 [−1.12, +0.12] |
-| balanced | +0.26 [−0.36, +0.86] | −1.24 [−1.85, −0.69] |
+同一个“+1 能量、每回合最多 6 张牌”的遗物，其代价可以从 0 变到均值增加约 9.6 点、q95 增加 13 点。这不是模拟误差，而是同一个设计元素的价值依赖于所在上下文：在能量低、卡牌费用高的牌组里，限制出牌数的负面效果可能完全不可见；在低费/0 费小刀链牌组里，它成为主要成本。我们因此把**上下文依赖**作为蒙特卡洛设计审计的第一条边界。需要说明，卡组 1/2 的差异同时包含牌名、费用与升级差异，不是严格的一维插值；下一节用新的线性混合实验把这一点做成可解释的设计轴。
 
-- 多一对打防（plus）略差但 CI 多含 0；少一对打防（minus）在 aggressive/balanced 下战损显著降低（−1.9 / −1.2）。
-- 解释要谨慎：这不是“防御无用”，而是 Silent 初始牌组里多两张基础牌会稀释关键牌上手；`q2_paired.csv` 含多种指标。
+---
 
-## 4. Q3 角色与敌人平衡
+### 3. 算法限度内的方案：多组线性插值
 
-### Q3a Ironclad vs Silent
+为了在蒙特卡洛框架内部处理上下文依赖，我们把上下文构造成一条一维设计轴，并做多组线性插值实验。牌组总张数固定为 15 张（Silent 初始 12 张 + 3 个特殊牌位），所有特殊卡均升级：极端 A 为 3 张 Dash+（2 费，13 伤害 + 13 格挡），极端 B 为 3 张 Cloak and Dagger+（1 费，6 格挡 + 2 张 0 费小刀）。中间组按整数张数做线性混合：
 
-- `Silent − Ironclad` 的 `combat_hp_loss` 配对差值大多为负；9 个 enemy×policy 层中 **`silent_dominates` 8 个、`tradeoff` 1 个**（seapunk + aggressive）。
-- 例：nibbit/balanced 6.43 vs 2.28；shrinker_beetle/defensive 6.07 vs 1.33；seapunk/balanced 8.16 vs 4.27。
-- `q3_balance.csv` 同时给了 `win`、`combat/net/hp_loss_pct`、`hp_q95`、`hp_loss_pct_q95`、`turns` 与 dominance。注意 `win` 全 1，dominance 实际由战损均值/q95 驱动；`net_hp_loss` 已计入 Ironclad BurningBlood 回 6。
+- M0（λ=0）：3×Dash+；
+- M1（λ=1/3）：2×Dash+ + 1×Cloak and Dagger+；
+- M2（λ=2/3）：1×Dash+ + 2×Cloak and Dagger+；
+- M3（λ=1）：3×Cloak and Dagger+。
 
-### Q3b 敌人难度
+每个混合组都跑三种同种子配对的条件：无遗物基线（3 能量/抽 5）、Velvet Choker（+1 能量、每回合最多 6 张牌）、Philosopher's Stone 对照（+1 能量、敌人 +1 力量）；敌人为异鸟（90 HP）、Balanced、1000 seeds，共 12,000 场。为避免牌组自身强度差异干扰遗物效应，主指标取同一牌组、同一种子下“使用遗物 − 不使用遗物”的配对差 $\Delta_{R,s}=L_{R,s}-L_{\text{none},s}$（负值表示遗物改善战损），再比较 Choker 与 Philosopher's Stone 的组间均值与方差；原始战损与 q95 作为辅助。图 `fig_choker_interp` 给出结果。
 
-- 用 Q3a 的 Ironclad 切片；`q3_enemy.csv` 给出每个 policy 下的 mean/q95 与排名（1=最难）。
-- **Seapunk 的均值排名在 3 个 policy 下都是第 1（最难）**；q95 排名随 policy 变化（如 aggressive 下 shrinker_beetle 的 q95 最高）。因此“谁最难”取决于看均值还是尾部。
-- 例：balanced 下 Seapunk mean 8.16 / q95 13；Nibbit 6.43 / 12；Shrinker 6.26 / 10。
+原始组均值（括号内为方差）与配对差如下（1000 seeds）：
 
-## 5. Q4 牌序方差
+| λ（Cloak+ 比例） | 无遗物 | Choker | Philo | ΔChoker | ΔPhilo | ΔChoker−ΔPhilo [95% CI] | Var(ΔC)/Var(ΔP) [95% CI] |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 9.94 (50.5) | 2.52 (10.3) | 4.48 (14.7) | −7.42 | −5.46 | −1.96 [−2.06, −1.86] | 0.91 [0.88, 0.94] |
+| 1/3 | 10.41 (45.1) | 3.65 (12.6) | 5.94 (17.8) | −6.76 | −4.48 | −2.29 [−2.43, −2.15] | 0.89 [0.84, 0.94] |
+| 2/3 | 13.82 (42.4) | 6.93 (21.2) | 8.11 (20.3) | −6.89 | −5.71 | −1.18 [−1.43, −0.91] | 1.13 [1.04, 1.23] |
+| 1 | 19.00 (45.7) | 16.65 (45.7) | 11.79 (24.2) | −2.35 | −7.22 | **+4.87 [4.41, 5.31]** | **1.96 [1.78, 2.14]** |
 
-`q4_card_summary.csv`（9 个 enemy×policy 层平均）：
+主要发现如下。
 
-| tracked_card | mean hp | mean R²(turn) | mean late−early | mean first play | mean never/100 |
-|---|---:|---:|---:|---:|---:|
-| setup_strike | 8.05 | 0.063 | +0.47 | 1.76 | 0.11 |
-| dismantle | 6.97 | 0.128 | +1.06 | 1.95 | 0.78 |
-| anticipate | 4.70 | 0.121 | +0.14 | 1.95 | 9.11 |
-| flechettes | 4.16 | 0.193 | +0.10 | 2.29 | 9.56 |
+第一，两个遗物相对无遗物的净效应整体都是负的（即改善战损），但 Choker 的净收益随小刀比例升高而明显收缩：ΔChoker 从 −7.42 变为 −2.35；Philosopher's Stone 的 Δ 在 −4.48 到 −7.22 之间波动，没有同样的方向性变化。两个遗物的相对差 ΔChoker−ΔPhilo 从 −1.96 逐步上升，在 λ=1 处变为 +4.87（95% CI [4.41, 5.31]），方向翻转：在最偏小刀的牌组里，Choker 相对贤者之石要让玩家多承受约 4.9 HP 的均值损失。由于两组都带 +1 能量，这一差别主要来自 Choker 的 6 张出牌上限，而不是“有能量收益”。
 
-- **Flechettes 的首次打出回合解释力最高（R²≈0.193）**；**Dismantle 的晚打惩罚最大（late−early≈+1.06 战损）**；SetupStrike 的 R² 最低（0.063）。
-- Anticipate/Flechettes 在部分策略/敌人下约 9/100 场从未打出（`n_never`），说明“能不能用上”本身也是牌序/策略问题。
-- `q4_variance.csv`：36 格的 n_played/n_never、R²、线性 R²、斜率、early/late 均值；`q4_conditional.csv`：按首次抽到/打出回合分组的条件统计；`tracked_card_discarded=0`。
+第二，方差同样依赖上下文。Choker 配对差方差从 λ=0 的 39.2 上升到 λ=1 的 77.5，而 Philosopher's Stone 的配对差方差从 42.9 到 39.7，基本稳定在 40 左右；λ=1 时两者方差比为 1.96（95% CI [1.78, 2.14]，显著大于 1）。原始方差的 Choker/Philo 比也同向从 0.70 上升到 1.89（[1.65, 2.15]）。配对差的 q95 上，Choker 为 0/0/4/12，Philo 为 3/3/3/2；λ=1 时 Choker 的尾部也明显更差。可见 Choker 在极端牌组上不只是均值变差，还变得更不稳定、尾部更重。
 
-## 6. Q5 升级选择
+第三，牌组组成是线性的，但响应不是线性的。Choker 的 Δ 在 λ=0–2/3 近似平台（−7.42、−6.76、−6.89），到 λ=1 才明显恶化（−2.35）。如果只测两个端点并对中间组做线性插值，M1 与 M2 的 ΔChoker 预测分别为 −5.73 与 −4.04，而实际值为 −6.76 与 −6.89，预测误差为 +1.03 与 +2.85 HP；对 Δ~λ 做整体线性拟合的 R² 仅 0.68。这说明多组设计能发现线性外推错过的阈值/非线性；线性插值只能作为一阶近似，阈值附近需要更密的点位（如扩展到 6 个特殊牌位）或分段插值。同时，Philosopher's Stone 的方差稳定与 Choker 的方差翻倍形成对照，说明差异主要来自卡牌上限机制与小刀链的互动，而非牌组自身强度或 +1 能量本身。
 
-`delta = upgrade_defend − upgrade_shrug`（负 = 升级 Defend 战损更低）：
+该方法的意义在于：它仍然完全在蒙特卡洛框架内（不改模拟器、不换估计量），只是把“上下文”从隐含偏差源变成显式的实验设计轴；其边界也同样明确——只覆盖选定的一维轴，端点选择依赖游戏理解，线性/分段为近似，不能处理多维上下文，更不能解决玩家 AI 依赖。
 
-- 27 个 deck×enemy×policy 层中，`better_hp_mean`：**defend 19、shrug 8**。
-- **策略分层明显**：defensive 9/9、balanced 9/9 都是 defend 更好；aggressive 下 8/9 是 shrug 更好（仅 1 层 defend）。
-- Balanced 下按牌组平均 delta：q5_base −1.74、q5_atk −1.18、q5_def −2.20；aggressive 下转为正（+0.3 ~ +0.9），说明“升级哪张”依赖玩家风格，而不是普适答案。
-- `q5_upgrade.csv` 含 ΔHP 均值/q95/turns、CI、`ci_excludes_0`、`better_hp_mean`；`delta_win` 全 0（胜率饱和）。
+---
 
-## 7. DDL2 可选进阶：响应面、优化与多重比较
+### 4. 实验二：升级选择与玩家 AI 依赖
 
-- **Q1 响应面**：按 `deck × policy` 分层拟合二次响应面（每层 9 格、6 参数）。`hp_mean` 的 R² 0.960–0.999、LOO RMSE 0.73–4.72；`hp_q95` 的 R² 0.966–0.995、LOO 2.78–8.86；线性/交互模型更差。见 `q1_response_surface.csv` / `q1_response_diagnostics.csv` / `q1_iso_curves.csv`。
-- **Q1 优化**：离散枚举 9 个格点（energy 2–4、draw 4–6），在 `hp_q95 <= 10/12/15` 约束下最小化预测 `hp_mean`；共 24 行，23 可行、1 不可行（q1_bash/aggressive q95≤10）。预测最优 vs 实际：`hp_mean` 误差 −0.55 ~ +0.08，`hp_q95` 误差 −1.94 ~ +0.89；最优设计多为 energy=4、draw=4–6。q95 约束在多数层不活跃。见 `q1_optimization.csv`。
-- **Q5 响应面**（可选）：`delta_hp_mean` 对 strike_count/enemy/policy 及 strike×policy 的线性模型 R² 0.769、LOO 0.902；仅探索性，不替代 `q5_upgrade.csv`。
-- **BH-FDR**：Q5 27 个配对 t 检验中 14/27 在 q=0.05 下显著（`q5_fdr.csv`）；主结论仍以效应量+CI 为准。
-- 未做：预算 6/2、10/4 子集（需要新模拟）、Sobol/ANOVA、BCa、seed 稳定性表；已用 Bootstrap 1000 次 CI。
+实验 Q5 使用 Ironclad 10 张牌组，围绕“只有一张特殊牌Shrug It Off ”的三种牌组构成：`q5_base`（5 Strike + 4 Defend + 1 Shrug）、`q5_atk`（6 Strike + 3 Defend + 1 Shrug）、`q5_def`（4 Strike + 5 Defend + 1 Shrug）。同一 seed 下比较升级 1 张 Defend（5→8 格挡）与升级 1 张 Shrug（8→11 格挡 + 抽 1），覆盖 3 牌组 × 3 敌人 × 3 策略 × 2 升级 × 1000 seeds，共 27 个配对层。图 `fig_q5_ai_dependency` 给出各层结果。
 
-## 8. 局限
+先看均值。27 层中，升级 Defend 均值更低的有 18 层，升级 Shrug 更低的有 9 层；按策略分层：aggressive 下仅 1/9 层 Defend 更低（8/9 层 Shrug 更低），defensive 下 9/9 层 Defend 更低，balanced 下 8/9 层 Defend 更低。平均配对差（Defend − Shrug）为 overall −0.64，aggressive +0.62、defensive −1.08、balanced −1.45；27 层中有 26 层的均值差 95% CI 不含 0。也就是说，同一道“升级哪张牌”的选择题，换一个玩家策略模型，答案方向就会翻转；aggressive 与 defensive/balanced 的差别不是噪声，而是策略假设带来的系统性差异。
 
-- 胜率饱和；只分析战损/q95/回合/牌序，不能报告胜率平衡结论。
-- 单战斗、固定敌人 HP/序列、无遗物/药水/地图；三种固定 AI，不是真实玩家；结果是对设计参数的代理分析，不是因果或整局胜率。
-- 100 seeds/格；Bootstrap CI 有抽样不确定性；Q4 方差分解排除了 176 行 never-played（保留 n_never 列）。
-- 解释边界与完整方法见 `analysis_notes.md`。
+再看方差、尾部与统计量选择。1000-seed 下，总体上 Defend 方差更低的有 17/27 层，但方差比 CI 显著的层是 11 层偏向 Defend、8 层偏向 Shrug、8 层不显著；几何平均方差比 0.982、中位比 0.920，不能说 Defend 在所有情形下方差更低。分策略看：defensive 下 8/9 层 Defend 方差更低，几何平均 0.800，显著 6/0/3，q95 更低层数为 Defend 6 / Shrug 1 / 相等 2；balanced 下只有 4/9 层 Defend 更低，几何平均 1.227，显著 2/5/2（Shrug 在 5 层显著更低方差），q95 更低为 4/2/3；aggressive 下几何平均 0.966，显著 3/3/3，q95 更低为 0/4/5。尾部风险 P(loss>10) 的排序也随策略改变：overall 更低层数为 Defend 13 / Shrug 11，defensive 6/2，balanced 4/3，aggressive 3/6。
+
+典型层的数字更直观。`q5_def / seapunk / defensive`：Defend 均值 1.14、Shrug 2.56（Δ −1.42，CI [−1.594, −1.238]），但 SD 为 2.28 vs 3.10，方差比 0.54（[0.454, 0.641]），q95 7 vs 10，风险 P(loss>10) 0.005 vs 0.021；在这一层 Defend 在均值、方差、尾部都更好。相反，`q5_atk / shrinker_beetle / balanced`：Defend 均值 2.32、Shrug 5.30（Δ −2.98，CI [−3.171, −2.793]），均值与 q95（8 vs 10）都偏向 Defend，但 SD 为 3.26 vs 2.68，方差比 1.48（[1.316, 1.674]），方差给出相反排序；`q5_base / nibbit / defensive` 则方差比 0.690（[0.632, 0.755]）、q95 9 vs 10、Δ −1.38。可见均值、方差、q95 与风险预算回答的是不同设计问题（期望收益、稳定性、最坏 5% 尾部、风险超标概率），单一指标无法给出“哪张升级更好”的完整答案。
+
+这一实验支持第二条边界：**玩家 AI 依赖**。蒙特卡洛在给定策略下能给出可信的分布与配对比较，但“策略”本身是模型假设；3 个启发式策略无法覆盖真实玩家的学习、适应、风格与体验。需要强调，1000-seed 下原先 100-seed 的“Defend 方差全面更低（几何平均比 0.861，显著 12/3/12）”并不稳健：新结果是显著 11/8/8、几何平均 0.982，且 balanced 下反而 Shrug 在更多层显著更低方差。这本身也说明单一样本量与单一指标的结论必须谨慎；真实玩家的最终判据仍只能由玩家测试提供。
+
+---
+
+### 5. 其余实验（原 100-seed 补充）
+
+以下实验保留原正式矩阵的 100-seed 版本（与上述 1000-seed 主结果分开标注），仅作为方法广度与附录；细节见原 `results/` 与附录。
+
+- **Q2 牌库稀释**：Silent 牌组多/少一对打防。`minus − base` 在 aggressive 与 balanced 下显著降低战损（−1.91 / −1.24），`plus − base` 略差但 CI 多含 0；q95 方向一致。
+- **Q3a 初始遗物翻转**：只看战斗内战损时 Silent 在 8/9 层更低；计入 Ironclad BurningBlood 的净战损（胜利回 6）后，约 5 层 Silent 略低、4 层 Ironclad 更低且多个 CI 含 0。忽略初始遗物会得到“Silent 全面更强”的过强结论。
+- **Q3b 敌人难度**：Seapunk 的均值难度在 3 个策略下均排第 1；q95 排名随策略变化（aggressive 下 Shrinker Beetle 最高、defensive 下 Nibbit 最高），说明“谁最难”取决于看均值还是尾部。
+- **Q4 牌序方差**：`first_play_turn` 对 HP loss 方差的解释力平均约 6%–19%；Flechettes 的 R² 最高（约 0.193），Dismantle 的晚打惩罚最大（late−early ≈ +1.06）；Anticipate/Flechettes 在部分策略/敌人下约 9/100 场从未打出。
+- **DDL2（探索性附录）**：Q1 分层二次响应面与离散约束枚举仅作为探索性反问题试点（小样本、LOO 与 q95 面不稳）；如保留，注明基于原 100-seed 汇总，不作为方法主支柱。
+
+---
+
+### 6. 局限与结论
+
+本报告把蒙特卡洛设计审计的局限收敛为两条依赖，其他技术性口径问题放在数据说明与附录中：
+
+1. **上下文依赖**：估计量 $\hat V(d\mid C,\pi)$ 依赖上下文 $C$。Q1 能量悬崖显示能量作用的非线性；Choker 实验显示同一遗物的代价可随牌组构成从 0 变到均值 +9.6/q95 +13；新插值实验进一步显示响应不是线性的（端点线性插值误差 +1.03/+2.85 HP），并把上下文变成显式一维设计轴。多组线性插值是在算法限度内的可行缓解，但仍受一维、线性/分段近似与端点主观性的限制。
+2. **玩家 AI 依赖**：Q5 显示升级决策的均值方向、方差结论、q95 排序都随策略模型变化；方差优势在 balanced 下甚至反向。3 个启发式策略无法代表真实玩家的学习、适应与风格，多策略包络只能量化范围，不能替代真实玩家测试；玩家的体验与乐趣最终仍需玩家测试提供判据。
+
+结论是：蒙特卡洛适合替代大规模重复试验、参数扫描、同种子配对比较、分布/方差/q95/风险预算与回归验证；不适合替代玩家体验、风格与最终设计判断。带上下文的分布证据 + 多组线性插值把上下文显式化 + 多策略/多指标呈现是本文给出的可操作方法；边界（上下文与玩家 AI）必须与模拟结果一并报告。
+
+---
+
+### 附：交付文件与复现
+
+- 1000-seed 原始结果：`sim_data/key1000/results_q1_1000.csv`、`results_q5_1000.csv`、`results_relic_1000.csv`、`results_interp_1000.csv`。
+- 北太天元正式输出：`results/key1000/summary_1000.csv`、`q1_curves_1000.csv`、`q1_marginal_1000.csv`、`q1_deck_contrast_1000.csv`、`q5_upgrade_1000.csv`、`q5_variance_1000.csv`、`q5_variance_summary_1000.csv`、`interp_choker_contrast.csv`、`interp_choker_linear_check.csv`、`interp_choker_linear_fit.csv`、`relic_table_1000.csv`；Python 编码/预览在 `results/key1000/python_preview/`。
+- 北太天元脚本：`code/analysis/prepare_key1000_input.py`、`prepare_key1000_custom_input.py`、`run_summary_1000.m`、`run_q1_1000.m`、`run_q5_1000.m`、`run_q5_variance_1000.m`、`run_interp_1000.m`、`run_relic_1000.m`。
+- 报告图：`figures/report/fig_q1_energy_context.*`、`fig_choker_interp.*`、`fig_q5_ai_dependency.*`。
+- 复现命令（在 `code/analysis/` 下）：先运行 Python 编码脚本，再依次运行对应的 `baltamaticaCLI.exe -ce -m run_*_1000.m` 脚本。
